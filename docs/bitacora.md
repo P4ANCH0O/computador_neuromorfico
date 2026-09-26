@@ -76,3 +76,13 @@ Cuando un paso cambia según el sistema, se separa en **🐧 Omarchy** y **🪟 
 - [ ] 🐧 Abrir, compilar y flashear el proyecto desde la GUI de MounRiver Studio.
 - [ ] 🪟 Probar `windows.md` en un PC con Windows.
 - [ ] Definir la primera etapa de la investigación del computador neuromórfico.
+
+---
+
+## 2026-09-26 — Incidente: edición web de referencias.md
+
+- **Problema:** el commit `15a3315`, hecho desde la web de GitHub para mejorar R5, dejó 11 filas de `docs/referencias.md` cortadas con `[...]` (se pegó un texto truncado) y cambió `riscv-none-embed-gcc` por `riscv-none-embedded-gcc`, que no existe.
+- **Solución:**
+  1. `git revert` (`962af10`) para volver al contenido de `72ab7ee`, sin reescribir el historial ni forzar el push.
+  2. Se volvió a aplicar solo la mejora de R5 (`576eb01`): `https://www.mounriver.com/`, sección *Downloads*, con un uso más detallado.
+- **Recomendación:** para editar tablas largas en la web de GitHub, usa *Edit* sobre el archivo completo, no pegues texto copiado de una vista previa, y revisa *Preview changes* antes del commit. Antes de trabajar en local, haz `git pull`.
