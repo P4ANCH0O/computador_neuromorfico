@@ -11,7 +11,7 @@ Cada paso tiene su versión para los dos sistemas. Las guías completas son:
 | 1 | IDE MounRiver Studio II | `yay -S mounriverstudio-bin` (con el workaround del 429 de IPFS) | ✅ | Instalador `.exe` desde mounriver.com | ⚠️ |
 | 2 | Toolchain RISC-V GCC8 | `yay -S mounriver-studio-toolchain-riscv-gcc-bin` → `/opt/wch/…` | ✅ | Incluido en el instalador del IDE | ⚠️ |
 | 3 | Acceso USB al WCH-LinkE | Reglas udev del paquete + `usermod -aG uucp` | ✅ | Driver WCH del instalador | ⚠️ |
-| 4 | Puerto serie del Link | `/dev/ttyACM0` (grupo `uucp`) | ✅ | `COMx` (driver CDC de Windows 10/11) | ⚠️ |
+| 4 | Puerto serie del Link | `/dev/ttyACM0` (grupo `uucp`); `printf` leído a 115200 | ✅ | `COMx` (driver CDC de Windows 10/11) | ⚠️ |
 | 5 | Modo RISC-V del Link | Botón ModeS (el IDE también puede) | ✅ | IDE (*Target Mode*), WCH-LinkUtility o botón ModeS | ⚠️ |
 | 6 | Verificar el Link | `lsusb -d 1a86:` → `8010` | ✅ | Administrador de dispositivos → `WCH-Link` | ⚠️ |
 | 7 | Compilar por CLI | `make` | ✅ | `make` en Git Bash | ⚠️ |

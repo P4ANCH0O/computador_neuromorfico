@@ -6,6 +6,21 @@ Se documenta **en paralelo para 🐧 Omarchy/Arch Linux y 🪟 Windows**. El tra
 
 Todo el proceso queda documentado en [docs/bitacora.md](docs/bitacora.md), desde la preparación del entorno.
 
+<table>
+  <tr>
+    <td><img src="docs/img/01-placa-ch32v203-blink.jpeg" alt="Placa CH32V203K8T6 EVT con el blink funcionando" width="100%"></td>
+    <td><img src="docs/img/02-wch-linke-modo-riscv.jpeg" alt="WCH-LinkE en modo RISC-V" width="100%"></td>
+    <td><img src="docs/img/03-placa-jumpers-led-p1.jpeg" alt="Jumpers LED1→PA0 y LED2→PA1 en el header P1" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>CH32V203K8T6 EVT con el blink funcionando (LED2 encendido)</sub></td>
+    <td align="center"><sub>WCH-LinkE en modo RISC-V (LED azul apagado)</sub></td>
+    <td align="center"><sub>Jumpers LED1→PA0 y LED2→PA1 en el header P1</sub></td>
+  </tr>
+</table>
+
+Más fotos en [documentation_photos/](documentation_photos/).
+
 ## Estructura
 
 ```
@@ -19,7 +34,9 @@ computador_neuromorfico/
 │   │   ├── linux-omarchy.md   ← guía Omarchy/Arch (verificada)
 │   │   └── windows.md         ← guía Windows (⚠️ sin verificar)
 │   ├── hardware.md            ← placa, programador, cableado, pinout
-│   └── referencias.md         ← manuales, papers, links
+│   ├── referencias.md         ← manuales, papers, links
+│   └── img/                   ← imágenes usadas en este README
+├── documentation_photos/      ← registro fotográfico del proceso
 └── firmware/
     └── Blink_CH32V203K8T/     ← prueba del entorno (blink LED1/LED2)
 ```

@@ -28,8 +28,8 @@ Cuando un paso cambia según el sistema, se separa en **🐧 Omarchy** y **🪟 
 13. **Remoto en GitHub:** repositorio privado `P4ANCH0O/computador_neuromorfico` (vía `gh`, protocolo ssh).
 
 ### Pendientes
-- [ ] Poner los jumpers LED1→PA0 y LED2→PA1 y confirmar que parpadean.
-- [ ] (Opcional) Conectar PA9 → RX del Link y ver el `printf` con `picocom -b 115200 /dev/ttyACM0`.
+- [x] Poner los jumpers LED1→PA0 y LED2→PA1 y confirmar que parpadean (2026-09-26).
+- [x] (Opcional) Conectar PA9 → RX del Link y ver el `printf` (2026-09-26).
 - [ ] Probar abrir y compilar el proyecto desde la GUI de MounRiver Studio.
 
 ---
@@ -49,4 +49,30 @@ Cuando un paso cambia según el sistema, se separa en **🐧 Omarchy** y **🪟 
 
 ### Pendientes
 - [ ] 🪟 Probar `windows.md` en un PC con Windows y completar los `‹por confirmar›`: ruta de instalación, nombre del driver en el Administrador de dispositivos, y si MRS2 trae `make.exe`.
-- [ ] 🐧/🪟 Poner los jumpers LED1→PA0 y LED2→PA1 y confirmar que parpadean.
+- [x] 🐧 Poner los jumpers LED1→PA0 y LED2→PA1 y confirmar que parpadean (ver la entrada siguiente).
+
+---
+
+## 2026-09-26 — Blink y printf verificados, registro fotográfico
+
+### 🐧 Omarchy (verificado)
+1. **Jumpers puestos:** LED1→PA0 y LED2→PA1 (cables morados). **LED1 y LED2 parpadean alternados** cada 500 ms.
+2. **Cable PA9 → RX del WCH-LinkE** (blanco). Se leyó el puerto serie después de un reset por OpenOCD (`wlink_reset_resume`):
+   ```
+   SystemClk:96000000
+   ChipID:20320510
+   Blink example
+   tick 1
+   tick 0
+   ...
+   ```
+   El reloj del sistema es de 96 MHz. El ChipID `0x20320510` coincide con el CH32V203K8T6. Esto confirma que funciona toda la cadena: compilar → flashear → ejecutar → USART.
+3. **Fotos:** 3 en el README (`docs/img/`) y el resto en [`documentation_photos/`](../documentation_photos/). Se revisaron antes de subirlas: sin EXIF ni GPS, y sin datos sensibles.
+
+### 🪟 Windows
+- ⚠️ Sin verificar. El puerto serie sería `COMx` a 115200 (ver [windows.md §6](instalacion/windows.md#6-puerto-serie-printf)).
+
+### Pendientes
+- [ ] 🐧 Abrir, compilar y flashear el proyecto desde la GUI de MounRiver Studio.
+- [ ] 🪟 Probar `windows.md` en un PC con Windows.
+- [ ] Definir la primera etapa de la investigación del computador neuromórfico.

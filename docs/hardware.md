@@ -54,9 +54,11 @@ LED1 y LED2 (con sus resistencias R2/R3) salen a los pines **`LED1`** y **`LED2`
 | SWCLK | PA14 | depuración/programación |
 | GND | GND | |
 | 3V3 | 3V3 | alimentación (USB-C de la placa desconectado) |
-| RX | PA9 | *(opcional)* USART1_TX → `printf` a 115200 |
+| RX | PA9 | USART1_TX → `printf` a 115200 (verificado 2026-09-26) |
 
 | Jumper en la placa | Uso |
 |---|---|
-| LED1 → PA0 | blink |
-| LED2 → PA1 | blink |
+| LED1 → PA0 | blink (verificado 2026-09-26) |
+| LED2 → PA1 | blink (verificado 2026-09-26) |
+
+Fotos del montaje: [documentation_photos/](../documentation_photos/).
