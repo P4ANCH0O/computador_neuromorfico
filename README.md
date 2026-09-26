@@ -1,33 +1,36 @@
-# MounRiver / CH32 — Workspace
+# Computador neuromórfico
 
-Proyectos con microcontroladores **WCH CH32 (RISC-V)** usando **MounRiver Studio II** y un programador **WCH-LinkE**, en Omarchy (Arch Linux).
-Separado de los entornos de Arduino y ESP32.
+Investigación paso a paso para construir un computador neuromórfico con microcontroladores **WCH CH32 (RISC-V)**, desarrollado con **MounRiver Studio II** y el programador **WCH-LinkE** en Omarchy (Arch Linux).
+
+Todo el proceso queda documentado en [docs/bitacora.md](docs/bitacora.md), desde la preparación del entorno.
 
 ## Estructura
 
 ```
-~/Embedded/mounriver/
-├── README.md                 ← este archivo
-├── CLAUDE.md                 ← instrucciones para Claude Code (mantener bitácora)
+computador_neuromorfico/
+├── README.md
+├── CLAUDE.md                  ← instrucciones para Claude Code (mantener bitácora)
 ├── docs/
-│   ├── bitacora.md           ← registro cronológico de todo lo hecho
-│   ├── instalacion.md        ← guía reproducible de instalación en Arch/Omarchy
-│   ├── hardware.md           ← placa, programador, cableado, pinout
-│   └── referencias.md        ← manuales, esquemáticos, links
-└── workspace/
-    └── Blink_CH32V203K8T/    ← proyecto de prueba (blink LED1/LED2)
+│   ├── bitacora.md            ← registro cronológico de la investigación
+│   ├── instalacion.md         ← entorno: MRS2, toolchain, udev, WCH-LinkE
+│   ├── hardware.md            ← placa, programador, cableado, pinout
+│   └── referencias.md         ← manuales, papers, links
+└── firmware/
+    └── Blink_CH32V203K8T/     ← prueba del entorno (blink LED1/LED2)
 ```
 
-## Uso rápido
+Cada etapa del firmware va en su propia carpeta dentro de `firmware/`.
+
+## Compilar y flashear
 
 ```bash
-cd workspace/Blink_CH32V203K8T
+cd firmware/Blink_CH32V203K8T
 make          # compila → obj/CH32V203K8T6.hex
 make flash    # borra, graba, verifica y resetea vía WCH-LinkE
 make clean
 ```
 
-El proyecto también se abre en MounRiver Studio (`mounriverstudio`), que usa los archivos `.project` y `.cproject`.
+Los proyectos también se abren en MounRiver Studio (`mounriverstudio`), que usa sus archivos `.project` y `.cproject`.
 
 ## Hardware actual
 

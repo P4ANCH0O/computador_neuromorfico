@@ -1,6 +1,6 @@
 # Bitácora
 
-Registro cronológico de todo lo hecho en este workspace. La entrada más reciente va al final.
+Registro cronológico de la investigación del computador neuromórfico. La entrada más reciente va al final.
 
 ---
 
@@ -21,10 +21,11 @@ Registro cronológico de todo lo hecho en este workspace. La entrada más recien
    - `make` compiló sin warnings: text 8288 B, data 152 B, bss 2068 B.
    - `make flash` hizo erase de los sectores 0–63, luego programó y verificó (`Verified OK`).
 10. **Los LEDs no parpadeaban:** los LEDs integrados no están cableados a GPIO, salen a los pines `LED1`/`LED2` del header P1. Se confirmó con el manual oficial (pág. 6). **Pendiente:** poner los jumpers LED1→PA0 y LED2→PA1.
-11. **Repositorio git** creado en `~/Embedded/mounriver/` con esta documentación.
+11. **Repositorio git** creado con esta documentación, al principio en `~/Embedded/mounriver/`.
+12. **Reorganización como proyecto `computador_neuromorfico`.** El repo pasó a `~/Embedded/mounriver/computador_neuromorfico/`, fuera de `workspace/`, para que otros proyectos no queden dentro de él. El firmware ahora vive en `firmware/`. `workspace/` queda libre para proyectos sin relación.
+13. **Remoto en GitHub:** repositorio privado `P4ANCH0O/computador_neuromorfico` (vía `gh`, protocolo ssh).
 
 ### Pendientes
 - [ ] Poner los jumpers LED1→PA0 y LED2→PA1 y confirmar que parpadean.
 - [ ] (Opcional) Conectar PA9 → RX del Link y ver el `printf` con `picocom -b 115200 /dev/ttyACM0`.
 - [ ] Probar abrir y compilar el proyecto desde la GUI de MounRiver Studio.
-- [ ] Conectar el repo a un remoto (GitHub).
