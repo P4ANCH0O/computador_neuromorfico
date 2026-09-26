@@ -17,7 +17,7 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 | R2 | [CH32V20x Evaluation Board Reference, V1.4](http://5.imimg.com/data5/SELLER/Doc/2025/9/545982163/DG/FA/XW/21854127/ch32v203c6t6-development-board.pdf) | — | Versión más nueva de R1 (copia de un tercero) | 2026-09-26 | 🔎 |
 | R3 | [Página del producto CH32V203 (WCH)](https://www.wch-ic.com/products/CH32V203.html) | Downloads | Datasheet, reference manual (RM), CH32V203EVT.ZIP (esquemáticos y ejemplos) | 2026-09-26 | 🔎 |
 | R4 | [openwch/ch32v20x (GitHub)](https://github.com/openwch/ch32v20x) | `EVT/EXAM/` | Ejemplos oficiales. Se buscaron esquemáticos de la EVT y no están en el repo (solo los de demos de aplicación) | 2026-09-26 | ✅ |
-| R5 | [MounRiver Studio](http://www.mounriver.com/) | — | IDE MRS2 2.5.0 y toolchain V240 | 2026-09-26 | ✅ |
+| R5 | [MounRiver Studio (sitio oficial)](https://www.mounriver.com/) | Downloads | IDE MRS2 2.5.0, toolchain V240, SDK del CH32V203, OpenOCD; descargas y documentación técnica | 2026-09-26 | ✅ |
 
 ## Comunidad
 

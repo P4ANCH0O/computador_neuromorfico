@@ -4,7 +4,7 @@
 
 ## 1. MounRiver Studio II
 
-1. Descarga el instalador para Windows desde <http://www.mounriver.com/> (sección *Download*) [R5].
+1. Descarga el instalador para Windows desde <https://www.mounriver.com/> (sección *Download*) [R5].
 2. Ejecútalo como administrador. El instalador incluye el IDE, los toolchains GCC8/12/15, el OpenOCD de WCH y los drivers del WCH-Link, así que **no hace falta instalar el toolchain aparte**, a diferencia de Linux.
 3. Ruta de instalación: `‹por confirmar›`. Anótala aquí, porque el `Makefile` la necesita (§5).
 
