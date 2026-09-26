@@ -1,0 +1,30 @@
+# Bitácora
+
+Registro cronológico de todo lo hecho en este workspace. La entrada más reciente va al final.
+
+---
+
+## 2026-09-25/26 — Instalación de MounRiver Studio II y primer blink
+
+**Objetivo:** instalar MRS2 y el toolchain RISC-V con yay, dejar el WCH-LinkE reconocido por udev, y compilar y flashear un blink en la CH32V203K8T6-EVT. Todo en un workspace separado de Arduino/ESP32.
+
+### Pasos
+1. **Revisión inicial.** yay v13.0.1 ya instalado, sin paquetes previos de MounRiver, sin `lsusb`, y el usuario no estaba en el grupo `uucp`.
+2. **Revisión de los PKGBUILD** (`yay -G`). Los dos usan el mismo dummy vacío de IPFS (`QmbFMke1KX…`, sha256 `e3b0c442…`). El trick está también en `mounriverstudio-bin`, no solo en el toolchain.
+3. **IPFS respondió 429.** Se clonaron los repos en `~/.cache/yay/` y se creó el archivo vacío en ambos (ver [instalacion.md §2](instalacion.md#2-particularidad-de-los-pkgbuild-dummy-en-ipfs)). Ya existía un intento previo fallido a las 23:17.
+4. **Precompilación sin sudo** con `makepkg -d` en la caché de yay: toolchain V240 (~392 MB) e IDE 2.5.0 (~638 MB). Ambos compilaron bien (exit 0).
+5. **Instalación** por el usuario: `yay -S mounriverstudio-bin mounriver-studio-toolchain-riscv-gcc-bin usbutils`. Java: `jdk-openjdk`. yay terminó con código ≠ 0 al final, lo que cortó el `&& usermod …` encadenado, pero los paquetes quedaron instalados.
+6. **udev:** `60-openocd-mrs2.rules` dejó `/dev/bus/usb/…` como `root:uucp rw-rw-rw-+` con ACL para el usuario. Se detectó el bug `=` vs `==` en `50-mrs2.rules` (sin impacto).
+7. **Grupo `uucp`:** `sudo usermod -aG uucp $USER`. El primer intento se escribió como `! sudo …` en la terminal normal; en bash el `!` invierte el código de salida, por eso aparecía ✗ aunque funcionó.
+8. **WCH-LinkE en modo ARM** (`1a86:8012`, LED azul). `openocd-mrs2-riscv` fallaba con `open failed`. OpenOCD no tiene un comando para cambiar el modo. **Solución:** abrir la carcasa y mantener ModeS mientras se conecta, con lo que pasó a `1a86:8010`, LED azul apagado, `mode:RV version 2.18`.
+9. **Proyecto `Blink_CH32V203K8T`:** plantilla `CH32V203K8T.zip` del SDK de MRS2 + `main.c` (PA0/PA1 alternados cada 500 ms, `printf` por USART1/PA9) + un `Makefile` con los flags de la plantilla (`-march=rv32imac -mabi=ilp32 -msave-restore -Os`, startup D6, nano/nosys specs).
+   - `make` compiló sin warnings: text 8288 B, data 152 B, bss 2068 B.
+   - `make flash` hizo erase de los sectores 0–63, luego programó y verificó (`Verified OK`).
+10. **Los LEDs no parpadeaban:** los LEDs integrados no están cableados a GPIO, salen a los pines `LED1`/`LED2` del header P1. Se confirmó con el manual oficial (pág. 6). **Pendiente:** poner los jumpers LED1→PA0 y LED2→PA1.
+11. **Repositorio git** creado en `~/Embedded/mounriver/` con esta documentación.
+
+### Pendientes
+- [ ] Poner los jumpers LED1→PA0 y LED2→PA1 y confirmar que parpadean.
+- [ ] (Opcional) Conectar PA9 → RX del Link y ver el `printf` con `picocom -b 115200 /dev/ttyACM0`.
+- [ ] Probar abrir y compilar el proyecto desde la GUI de MounRiver Studio.
+- [ ] Conectar el repo a un remoto (GitHub).

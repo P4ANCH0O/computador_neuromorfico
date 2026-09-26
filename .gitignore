@@ -1,0 +1,19 @@
+# Build output (make / MounRiver Studio)
+obj/
+Debug/*.o
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+
+# IDE local state
+.vscode/
+.settings/
+.mrs/
+*.launch.bak
+
+# Reference PDFs are large binaries; links live in docs/referencias.md
+docs/*.pdf

@@ -1,0 +1,94 @@
+# Instalación de MounRiver Studio II en Omarchy / Arch Linux
+
+Guía reproducible. Probada el 2026-09-26 con `yay v13.0.1`.
+
+## 1. Paquetes
+
+| Paquete AUR | Versión | Qué instala |
+|---|---|---|
+| `mounriverstudio-bin` | 250-3 (MRS2 2.5.0) | IDE en `/usr/share/MRS2`, reglas udev, wrappers `openocd-mrs2-riscv` / `openocd-mrs2-arm`, lanzador `mounriverstudio` |
+| `mounriver-studio-toolchain-riscv-gcc-bin` | 240-6 | GCC8 de WCH (`riscv-none-embed-gcc`) en `/opt/wch/mounriver-studio-toolchain-riscv-gcc/bin` |
+
+Además se instalaron de los repos oficiales: `usbutils` (para `lsusb`) y `jdk-openjdk` (proveedor de `java-runtime`, que exige el IDE).
+
+## 2. Particularidad de los PKGBUILD: dummy en IPFS
+
+Los dos PKGBUILD (`mounriverstudio-bin` y el pkgbase `mounriver-studio-toolchain-bin`) declaran como `source` un archivo **vacío** alojado en IPFS:
+
+```
+source=('https://ipfs.io/ipfs/QmbFMke1KXqnYyBBWxB74N4c5SBnJMVAiMNRcGu6x1AwQH')
+sha256sums=('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')  # sha256 de un archivo vacío
+```
+
+Solo existe para pasar las validaciones de `makepkg`. El software real se descarga en `prepare()` desde la API de MounRiver, con URLs firmadas de corta duración.
+
+**Problema:** `ipfs.io` responde **HTTP 429** (rate limit), y entonces falla la descarga.
+
+**Solución:** crear el archivo vacío a mano en la carpeta de build de yay, *después* de que yay haya clonado el repo:
+
+```bash
+cd ~/.cache/yay
+for p in mounriverstudio-bin mounriver-studio-toolchain-bin; do
+  [ -d "$p/.git" ] || yay -G "$p"
+  : > "$p/QmbFMke1KXqnYyBBWxB74N4c5SBnJMVAiMNRcGu6x1AwQH"
+done
+```
+
+`makepkg` muestra `Found QmbFMke…` → `sha256 … Passed` y continúa directo al `prepare()`.
+
+> ⚠️ Cuando yay pregunte `Packages to cleanBuild?`, responde **N**. Un clean build borra la carpeta y se pierde el archivo dummy.
+
+`mounriver-studio-toolchain-riscv-gcc-bin` es un *split package*: se compila todo el pkgbase (GCC8, GCC12, GCC15, ARM y OpenOCD, unos 400 MB comprimidos), pero solo se instala el paquete que pediste.
+
+## 3. Instalación
+
+```bash
+yay -S mounriverstudio-bin mounriver-studio-toolchain-riscv-gcc-bin usbutils
+```
+
+Respuestas a los prompts:
+
+| Prompt | Respuesta | Por qué |
+|---|---|---|
+| `Packages to cleanBuild?` | `N` | conserva el dummy |
+| `Diffs to show?` | `N` | PKGBUILDs ya revisados |
+| proveedor `java-runtime` | Enter (default) | el IDE necesita Java |
+| `Proceed with installation?` | `Y` | |
+
+> En esta sesión los paquetes se precompilaron con `makepkg -d` en `~/.cache/yay/<pkg>` (sin sudo), y yay mostró `already made -- skipping build`. Aun así, yay vuelve a ejecutar `prepare()` y descarga de nuevo, lo cual es normal.
+
+## 4. Permisos USB (udev) y grupo
+
+El paquete instala:
+- `/usr/lib/udev/rules.d/60-openocd-mrs2.rules`: `1a86:8010/8011/8012` con `GROUP="uucp"` y `TAG+="uaccess"`. **Esta es la que funciona.**
+- `/usr/lib/udev/rules.d/50-mrs2.rules`: tiene un bug de origen (`ATTR{idVendor}="1a86"` con un solo `=`), pero no afecta porque la regla 60 cubre los mismos dispositivos.
+
+Agregar el usuario al grupo `uucp`, que también da acceso a `/dev/ttyACM*` (puerto serie del Link y de las placas Arduino/ESP32):
+
+```bash
+sudo usermod -aG uucp $USER    # se aplica desde el próximo inicio de sesión
+```
+
+Verificación:
+
+```bash
+lsusb -d 1a86:                      # → 1a86:8010 QinHeng Electronics WCH-Link
+ls -l /dev/bus/usb/BBB/DDD          # → crw-rw-rw-+ root uucp
+getent group uucp                   # → uucp:x:984:fjmm
+```
+
+## 5. Modo del WCH-LinkE
+
+El WCH-LinkE puede venir en **modo ARM/DAP** (`1a86:8012`, LED azul encendido). Para CH32V (RISC-V) necesita **modo RISC-V** (`1a86:8010`, LED azul apagado).
+
+- **Botón:** desconectar el Link, mantener presionado **ModeS**, conectarlo al USB y soltar. En la carcasa transparente el botón queda adentro, así que hay que abrirla (sale a presión).
+- El OpenOCD de WCH **no** tiene un comando para cambiar el modo. MRS2 lo hace internamente (`mrsSetRVLinkMode` → `libmcuupdate.so`).
+
+Con el Link en modo ARM, `openocd-mrs2-riscv` falla con `Error: open failed`.
+
+## 6. Prueba rápida de conexión
+
+```bash
+openocd-mrs2-riscv -c init -c exit
+# Esperado: "WCH-LinkE mode:RV version 2.18", "Examined RISC-V core; found 1 harts"
+```
