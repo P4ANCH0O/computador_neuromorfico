@@ -34,6 +34,8 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 | R9 | [AUR: mounriver-studio-toolchain-bin](https://aur.archlinux.org/pkgbase/mounriver-studio-toolchain-bin) | PKGBUILD 240-6 (split) | Toolchain GCC8 (`riscv-gcc-bin`), OpenOCD | 2026-09-26 | ✅ |
 | R10 | [Dummy vacío en IPFS](https://ipfs.io/ipfs/QmbFMke1KXqnYyBBWxB74N4c5SBnJMVAiMNRcGu6x1AwQH) | sha256 `e3b0c442…b855` | Fuente declarada por R8/R9. Respondió HTTP 429, por eso se reemplazó por un archivo vacío local | 2026-09-26 | ✅ |
 | R11 | API MounRiver: `api.mounriver.com/mountriver/api/version/fetchRecent2` y `fetchRecentOpenOcd` | — | La consultan los `prepare()` de R8/R9 para descargar el IDE y el toolchain | 2026-09-26 | ✅ |
+| R12 | [WCH-Link User Manual, V2.4](https://www.olimex.com/Products/RISC-V/WCH/WCH-LinkE/resources/WCH-LinkUserManual.PDF) | [pág. 2](https://www.olimex.com/Products/RISC-V/WCH/WCH-LinkE/resources/WCH-LinkUserManual.PDF#page=2): cambio de modo · [pág. 3](https://www.olimex.com/Products/RISC-V/WCH/WCH-LinkE/resources/WCH-LinkUserManual.PDF#page=3): puerto serie/CDC · [pág. 6](https://www.olimex.com/Products/RISC-V/WCH/WCH-LinkE/resources/WCH-LinkUserManual.PDF#page=6): pines SWD por chip | 3 formas de cambiar el modo RISC-V/ARM (IDE, WCH-LinkUtility, ModeS). El LED azul está apagado en modo RISC-V. Driver CDC solo en Win7. SWDIO=PA13 y SWCLK=PA14 en CH32V20x | 2026-09-26 | ✅ |
+| R13 | [WCH-LinkUtility (descarga, Windows)](https://www.wch.cn/downloads/WCH-LinkUtility_ZIP.html) | — | Herramienta de Windows para cambiar el modo del Link y actualizar su firmware (citada en R12) | 2026-09-26 | 🔎 |
 
 ## Referencias locales (instaladas en el sistema)
 
@@ -45,6 +47,7 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 | L4 | Config OpenOCD WCH RISC-V | `…/components/WCH/OpenOCD/OpenOCD/bin/wch-riscv.cfg` | `make flash` (driver `wlinke`, transporte `sdi`, flash bank `wch_riscv`) |
 | L5 | Reglas udev | `/usr/lib/udev/rules.d/60-openocd-mrs2.rules`, `50-mrs2.rules` | Permisos del WCH-LinkE (`1a86:8010/8012`) |
 | L6 | Copia local de R1 | `docs/CH32V20x-Evaluation-Board-Reference-EN.pdf` (no está en git) | Lectura offline |
+| L7 | Copia local de R12 | `docs/WCH-LinkUserManual-V2.4.pdf` (no está en git) | Lectura offline |
 
 ### Rutas útiles del sistema
 

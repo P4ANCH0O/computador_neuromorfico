@@ -1,0 +1,55 @@
+# Entorno en Windows
+
+> ⚠️ **Estado: sin verificar.** Esta guía está armada a partir de la documentación oficial ([R5], [R12]). Todavía no se ha probado en un PC con Windows. Cuando se ejecute cada paso, cambia su estado en la tabla de [README.md](README.md), anota lo que pasó en la [bitácora](../bitacora.md) y reemplaza los `‹por confirmar›` por los valores reales.
+
+## 1. MounRiver Studio II
+
+1. Descarga el instalador para Windows desde <http://www.mounriver.com/> (sección *Download*) [R5].
+2. Ejecútalo como administrador. El instalador incluye el IDE, los toolchains GCC8/12/15, el OpenOCD de WCH y los drivers del WCH-Link, así que **no hace falta instalar el toolchain aparte**, a diferencia de Linux.
+3. Ruta de instalación: `‹por confirmar›`. Anótala aquí, porque el `Makefile` la necesita (§5).
+
+## 2. Drivers del WCH-LinkE
+
+- En modo RISC-V, el WCH-LinkE usa un driver de WCH que viene con MounRiver Studio. Después de instalar y conectar el Link, en el **Administrador de dispositivos** debería aparecer como `WCH-Link` sin signo de advertencia: `‹por confirmar›`.
+- Puerto serie del Link (RX/TX): en Windows 10/11 aparece como un puerto **COMx** con el driver CDC de Windows. Solo Windows 7 necesita instalar un driver CDC aparte [R12, pág. 3].
+- **Equivalente a los permisos udev de Linux:** en Windows no hay que hacer nada de esto; lo cubre el driver.
+
+## 3. Modo del WCH-LinkE (RISC-V vs ARM)
+
+El Link debe estar en **modo RISC-V**, con el LED azul apagado en reposo [R12, pág. 2]. En Windows hay tres formas de cambiarlo:
+
+| Forma | Pasos |
+|---|---|
+| **MounRiver Studio** | Flecha junto al botón de descarga en la barra de herramientas → ventana de configuración de descarga → **Target Mode** → *Query* para ver el modo actual → elegir RISC-V → *Apply* |
+| **WCH-LinkUtility** (solo Windows) [R13] | *Active WCH-Link mode* → *Get* → elegir el modo → *Set*. Mientras está abierto, ocupa el Link. |
+| **Botón ModeS** | Igual que en Linux: mantenerlo presionado mientras se conecta el USB |
+
+El Link recuerda el modo aunque se desconecte [R12, pág. 2].
+
+## 4. Crear y compilar el proyecto desde el IDE
+
+1. En MounRiver Studio, abre la carpeta `firmware\Blink_CH32V203K8T\` del repo (los proyectos traen `.project`/`.cproject`).
+2. Compila con *Build*. Debería salir `obj\CH32V203K8T6.hex`, con un tamaño cercano a text 8288 B.
+3. Descarga con *Download*. Debería terminar en `Verify OK`.
+
+## 5. Compilar desde la terminal (opcional, mismo `Makefile` que en Linux)
+
+El `Makefile` detecta Windows (`OS=Windows_NT`) y busca el toolchain y OpenOCD que trae MounRiver Studio.
+
+1. Necesitas `make` y una shell tipo Unix, porque el `Makefile` usa `rm -rf` y `mkdir -p`:
+   - [Git for Windows](https://git-scm.com/download/win) (trae Git Bash), y
+   - `make`: revisa si MounRiver Studio trae `make.exe` (`‹por confirmar›`); si no, instálalo con `winget install ezwinports.make`.
+2. En Git Bash:
+   ```bash
+   cd firmware/Blink_CH32V203K8T
+   make
+   make flash
+   ```
+3. Si MounRiver Studio no quedó en la ruta por defecto del `Makefile`, indica la ruta real:
+   ```bash
+   make MRS_WCH="C:/ruta/real/resources/app/resources/win32/components/WCH"
+   ```
+
+## 6. Puerto serie (`printf`)
+
+Con PA9 conectado al RX del Link, abre el puerto `COMx` a 115200 baudios con cualquier terminal serie (PuTTY, el monitor serie del IDE de Arduino, o el del mismo MounRiver Studio).

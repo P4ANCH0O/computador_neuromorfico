@@ -2,12 +2,23 @@
 # Usage: make | make flash | make clean
 
 TARGET    := CH32V203K8T6
+
+ifeq ($(OS),Windows_NT)
+# Windows: toolchain and OpenOCD bundled with MounRiver Studio II (run from Git Bash).
+# Default path not yet verified; override with make MRS_WCH="C:/.../components/WCH" (see docs/instalacion/windows.md)
+MRS_WCH   ?= C:/MounRiver/MounRiver_Studio2/resources/app/resources/win32/components/WCH
+TOOLCHAIN ?= $(MRS_WCH)/Toolchain/RISC-V Embedded GCC/bin
+OPENOCD   ?= "$(MRS_WCH)/OpenOCD/OpenOCD/bin/openocd.exe" -f "$(MRS_WCH)/OpenOCD/OpenOCD/bin/wch-riscv.cfg"
+else
+# Linux (Omarchy/Arch): AUR package mounriver-studio-toolchain-riscv-gcc-bin + wrapper from mounriverstudio-bin
 TOOLCHAIN ?= /opt/wch/mounriver-studio-toolchain-riscv-gcc/bin
-PREFIX    := $(TOOLCHAIN)/riscv-none-embed-
-CC        := $(PREFIX)gcc
-OBJCOPY   := $(PREFIX)objcopy
-SIZE      := $(PREFIX)size
 OPENOCD   ?= openocd-mrs2-riscv
+endif
+
+PREFIX    := $(TOOLCHAIN)/riscv-none-embed-
+CC        := "$(PREFIX)gcc"
+OBJCOPY   := "$(PREFIX)objcopy"
+SIZE      := "$(PREFIX)size"
 
 BUILD := obj
 

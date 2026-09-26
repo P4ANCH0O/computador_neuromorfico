@@ -1,0 +1,28 @@
+# Instalación del entorno: Omarchy/Arch y Windows en paralelo
+
+Cada paso tiene su versión para los dos sistemas. Las guías completas son:
+- 🐧 [linux-omarchy.md](linux-omarchy.md): verificada en Omarchy el 2026-09-26
+- 🪟 [windows.md](windows.md): ⚠️ sin verificar, armada desde la documentación oficial
+
+**Estado:** ✅ verificado · ⚠️ sin verificar · ❌ falló (ver bitácora)
+
+| # | Paso | 🐧 Omarchy / Arch | Estado | 🪟 Windows | Estado |
+|---|---|---|---|---|---|
+| 1 | IDE MounRiver Studio II | `yay -S mounriverstudio-bin` (con el workaround del 429 de IPFS) | ✅ | Instalador `.exe` desde mounriver.com | ⚠️ |
+| 2 | Toolchain RISC-V GCC8 | `yay -S mounriver-studio-toolchain-riscv-gcc-bin` → `/opt/wch/…` | ✅ | Incluido en el instalador del IDE | ⚠️ |
+| 3 | Acceso USB al WCH-LinkE | Reglas udev del paquete + `usermod -aG uucp` | ✅ | Driver WCH del instalador | ⚠️ |
+| 4 | Puerto serie del Link | `/dev/ttyACM0` (grupo `uucp`) | ✅ | `COMx` (driver CDC de Windows 10/11) | ⚠️ |
+| 5 | Modo RISC-V del Link | Botón ModeS (el IDE también puede) | ✅ | IDE (*Target Mode*), WCH-LinkUtility o botón ModeS | ⚠️ |
+| 6 | Verificar el Link | `lsusb -d 1a86:` → `8010` | ✅ | Administrador de dispositivos → `WCH-Link` | ⚠️ |
+| 7 | Compilar por CLI | `make` | ✅ | `make` en Git Bash | ⚠️ |
+| 8 | Flashear por CLI | `make flash` (`openocd-mrs2-riscv`) | ✅ | `make flash` (`openocd.exe` del IDE) | ⚠️ |
+| 9 | Compilar y flashear desde el IDE | pendiente | ⚠️ | *Build* / *Download* | ⚠️ |
+
+## Diferencias clave
+
+| Tema | 🐧 Omarchy / Arch | 🪟 Windows |
+|---|---|---|
+| Permisos USB | udev + grupo `uucp` | driver (sin permisos extra) |
+| Cambiar el modo del Link sin botón | solo desde el IDE (OpenOCD no puede) | IDE o WCH-LinkUtility |
+| Rutas del SDK de WCH | `/usr/share/MRS2/…/resources/linux/components/WCH/` | `‹instalación›\…\resources\win32\components\WCH\` (por confirmar) |
+| Finales de línea | los archivos de WCH vienen en CRLF; mantenerlos así | nativo |

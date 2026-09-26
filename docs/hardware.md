@@ -42,8 +42,9 @@ LED1 y LED2 (con sus resistencias R2/R3) salen a los pines **`LED1`** y **`LED2`
 
 ## Programador: WCH-LinkE R0-1v3
 
-- Firmware 2.18. Debe estar en **modo RISC-V** (`1a86:8010`); ver [instalacion.md §5](instalacion.md#5-modo-del-wch-linke).
-- Expone un puerto serie USB-CDC en `/dev/ttyACM0`, que conecta con sus pines RX/TX.
+- Firmware 2.18. Debe estar en **modo RISC-V** (`1a86:8010`); ver [instalación](instalacion/README.md) (paso 5, cómo hacerlo en cada sistema) [R12, pág. 2].
+- Expone un puerto serie USB-CDC conectado a sus pines RX/TX: 🐧 `/dev/ttyACM0` · 🪟 `COMx`.
+- SWDIO = PA13 y SWCLK = PA14 para CH32V20x, confirmado en [R12, pág. 6].
 
 ## Cableado actual
 

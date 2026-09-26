@@ -1,4 +1,4 @@
-# Instalación de MounRiver Studio II en Omarchy / Arch Linux
+# Entorno en Omarchy / Arch Linux
 
 Guía reproducible. Probada el 2026-09-26 con `yay v13.0.1`.
 

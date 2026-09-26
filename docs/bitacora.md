@@ -2,6 +2,7 @@
 
 Registro cronológico de la investigación del computador neuromórfico. La entrada más reciente va al final.
 Las fuentes se citan con su ID de [referencias.md](referencias.md), por ejemplo [R1, pág. 6].
+Cuando un paso cambia según el sistema, se separa en **🐧 Omarchy** y **🪟 Windows**, y se indica si se verificó.
 
 ---
 
@@ -12,7 +13,7 @@ Las fuentes se citan con su ID de [referencias.md](referencias.md), por ejemplo 
 ### Pasos
 1. **Revisión inicial.** yay v13.0.1 ya instalado, sin paquetes previos de MounRiver, sin `lsusb`, y el usuario no estaba en el grupo `uucp`.
 2. **Revisión de los PKGBUILD** (`yay -G`) [R8, R9]. Los dos usan el mismo dummy vacío de IPFS (`QmbFMke1KX…`, sha256 `e3b0c442…`). El trick está también en `mounriverstudio-bin`, no solo en el toolchain.
-3. **IPFS respondió 429** [R10]. Se clonaron los repos en `~/.cache/yay/` y se creó el archivo vacío en ambos (ver [instalacion.md §2](instalacion.md#2-particularidad-de-los-pkgbuild-dummy-en-ipfs)). Ya existía un intento previo fallido a las 23:17.
+3. **IPFS respondió 429** [R10]. Se clonaron los repos en `~/.cache/yay/` y se creó el archivo vacío en ambos (ver [linux-omarchy.md §2](instalacion/linux-omarchy.md#2-particularidad-de-los-pkgbuild-dummy-en-ipfs)). Ya existía un intento previo fallido a las 23:17.
 4. **Precompilación sin sudo** con `makepkg -d`, que descarga desde la API de MounRiver [R11], en la caché de yay: toolchain V240 (~392 MB) e IDE 2.5.0 (~638 MB). Ambos compilaron bien (exit 0).
 5. **Instalación** por el usuario: `yay -S mounriverstudio-bin mounriver-studio-toolchain-riscv-gcc-bin usbutils`. Java: `jdk-openjdk`. yay terminó con código ≠ 0 al final, lo que cortó el `&& usermod …` encadenado, pero los paquetes quedaron instalados.
 6. **udev** [L5]: `60-openocd-mrs2.rules` dejó `/dev/bus/usb/…` como `root:uucp rw-rw-rw-+` con ACL para el usuario. Se detectó el bug `=` vs `==` en `50-mrs2.rules` (sin impacto).
@@ -30,3 +31,22 @@ Las fuentes se citan con su ID de [referencias.md](referencias.md), por ejemplo 
 - [ ] Poner los jumpers LED1→PA0 y LED2→PA1 y confirmar que parpadean.
 - [ ] (Opcional) Conectar PA9 → RX del Link y ver el `printf` con `picocom -b 115200 /dev/ttyACM0`.
 - [ ] Probar abrir y compilar el proyecto desde la GUI de MounRiver Studio.
+
+---
+
+## 2026-09-26 — Documentación paralela Omarchy ↔ Windows
+
+**Objetivo:** documentar cada paso para los dos sistemas. El trabajo se hace en Omarchy porque es el equipo disponible, pero todo debe poder repetirse en Windows.
+
+### Cambios
+1. `docs/instalacion.md` → `docs/instalacion/linux-omarchy.md`.
+2. Nuevo `docs/instalacion/windows.md`, armado desde la documentación oficial [R5, R12]: instalador de MRS2, drivers, puerto COM, 3 formas de cambiar el modo del Link (IDE *Target Mode*, WCH-LinkUtility [R13], botón ModeS) [R12, pág. 2], compilación desde el IDE y desde Git Bash.
+3. Nuevo `docs/instalacion/README.md`: tabla paso a paso 🐧/🪟 con el estado de cada paso (✅/⚠️/❌).
+4. `Makefile` multiplataforma: con `OS=Windows_NT` usa el toolchain y el `openocd.exe` que trae MRS2 (variable `MRS_WCH`, que se puede cambiar).
+   - 🐧 Verificado: `make` produce el mismo binario (8288 B).
+   - 🪟 Simulado en Linux con `make OS=Windows_NT MRS_WCH=<ruta del IDE en Linux>`: compila igual, con la ruta con espacios `RISC-V Embedded GCC`. Falta probarlo en Windows real.
+5. El manual del WCH-Link [R12, pág. 6] confirma el cableado SWDIO=PA13 / SWCLK=PA14.
+
+### Pendientes
+- [ ] 🪟 Probar `windows.md` en un PC con Windows y completar los `‹por confirmar›`: ruta de instalación, nombre del driver en el Administrador de dispositivos, y si MRS2 trae `make.exe`.
+- [ ] 🐧/🪟 Poner los jumpers LED1→PA0 y LED2→PA1 y confirmar que parpadean.
