@@ -48,6 +48,8 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 | L5 | Reglas udev | `/usr/lib/udev/rules.d/60-openocd-mrs2.rules`, `50-mrs2.rules` | Permisos del WCH-LinkE (`1a86:8010/8012`) |
 | L6 | Copia local de R1 | `docs/CH32V20x-Evaluation-Board-Reference-EN.pdf` (no está en git) | Lectura offline |
 | L7 | Copia local de R12 | `docs/WCH-LinkUserManual-V2.4.pdf` (no está en git) | Lectura offline |
+| L8 | Manual de `picocom` (`man picocom`) | paquete `picocom` 3.1-3, repo `extra` | Confirmar las combinaciones para salir: `C-a C-x` sale y resetea el puerto, `C-a C-q` sale sin resetearlo |
+| L9 | Manual de GNU Screen (`man screen`) | paquete `screen` 5.0.2-2, repo `extra` | Confirmar las combinaciones de una sesión serie: `C-a k` mata la ventana (cierra `screen` si es la única), `C-a d` la desengancha, `screen -r`/`screen -X quit` para reenganchar o terminarla desde afuera |
 
 ### Rutas útiles del sistema
 

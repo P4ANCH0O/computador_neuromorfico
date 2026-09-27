@@ -92,3 +92,49 @@ Con el Link en modo ARM, `openocd-mrs2-riscv` falla con `Error: open failed`.
 openocd-mrs2-riscv -c init -c exit
 # Esperado: "WCH-LinkE mode:RV version 2.18", "Examined RISC-V core; found 1 harts"
 ```
+
+## 7. Monitor de puerto serie: `picocom` / `screen`
+
+Para revisar por terminal los mensajes que llegan por UART (por ejemplo, confirmar que el firmware manda `led on` / `led off` al prender y apagar el LED) se usa `picocom` o `screen` sobre `/dev/ttyACM0`. Cualquiera de los dos sirve; con el grupo `uucp` del paso 4 alcanza, no hace falta `sudo` para abrirlos.
+
+### Instalación
+
+`picocom` y `screen` están en los repos **oficiales** de Arch (`extra`), no en AUR, así que se instalan con `pacman` y no con `yay` (regla del proyecto: AUR → `yay`, resto → `pacman`). Como `pacman -S` pide contraseña, este comando lo ejecuta el usuario:
+
+```bash
+sudo pacman -S picocom screen
+```
+
+### `picocom`: abrir y cerrar
+
+Abrir (115200 baudios, mismo puerto y velocidad que usa el `printf` del firmware):
+
+```bash
+picocom -b 115200 /dev/ttyACM0
+```
+
+Los mensajes recibidos (`led on`, `led off`, etc.) se ven tal cual llegan por UART. Para salir, con la tecla de escape `C-a` (`Ctrl+A`) seguida de una función:
+
+| Combinación | Efecto |
+|---|---|
+| `C-a` luego `C-x` | Sale y resetea el puerto serie a su configuración original (forma normal de cerrar) [L8] |
+| `C-a` luego `C-q` | Sale sin resetear el puerto (deja las líneas de control como estaban) [L8] |
+
+### `screen`: abrir y cerrar
+
+Abrir (dispositivo y baudrate como argumentos):
+
+```bash
+screen /dev/ttyACM0 115200
+```
+
+`screen` no imprime un prompt propio: la salida de la placa aparece directamente en la pantalla. Para cerrar la sesión, la tecla de escape también es `C-a`:
+
+| Combinación | Efecto |
+|---|---|
+| `C-a` luego `k`, y confirmar con `y` | Mata la ventana actual; si es la única (el caso típico acá), cierra `screen` por completo [L9] |
+| `C-a` luego `d` | Solo la desengancha (*detach*), la sesión sigue viva en segundo plano |
+| `screen -r` | Reengancha (*reattach*) una sesión desenganchada |
+| `screen -X quit` (desde otra terminal, sin reengancharla) | Termina una sesión desenganchada sin volver a entrar a ella [L9] |
+
+> Si `screen -r` avisa que hay más de una sesión, hay que indicar cuál con el prefijo `pid.tty.host` que lista `screen -ls`.

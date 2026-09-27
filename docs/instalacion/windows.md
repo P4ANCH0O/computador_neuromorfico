@@ -53,3 +53,12 @@ El `Makefile` detecta Windows (`OS=Windows_NT`) y busca el toolchain y OpenOCD q
 ## 6. Puerto serie (`printf`)
 
 Con PA9 conectado al RX del Link, abre el puerto `COMx` a 115200 baudios con cualquier terminal serie (PuTTY, el monitor serie del IDE de Arduino, o el del mismo MounRiver Studio).
+
+## 7. Monitor de puerto serie: equivalente a `picocom` / `screen`
+
+En 🐧 Omarchy, para revisar los mensajes UART (por ejemplo `led on` / `led off`) se usan `picocom` y `screen` (ver [linux-omarchy.md §7](linux-omarchy.md#7-monitor-de-puerto-serie-picocom--screen)). Son programas de terminal de Unix/Linux; **no tienen instalador nativo para Windows**, así que no se documentan acá como tal.
+
+El equivalente en Windows es el mismo que ya está en el §6 de esta guía: abrir el `COMx` a 115200 baudios con **PuTTY** (modo *Serial*) o con el monitor serie del IDE de Arduino / MounRiver Studio. Cualquiera de esos muestra los mensajes recibidos igual que `picocom`/`screen` en Linux.
+
+- ⚠️ Sin verificar en un PC con Windows real.
+- `‹por confirmar›`: si se instala Git for Windows / MSYS2 (§5), en teoría trae o se le puede instalar `screen` vía `pacman` de MSYS2; no se probó ni hay fuente oficial citada para eso, así que no se recomienda como reemplazo mientras no se confirme.
