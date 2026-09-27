@@ -38,10 +38,13 @@ computador_neuromorfico/
 │   └── img/                   ← imágenes usadas en este README
 ├── documentation_photos/      ← registro fotográfico del proceso
 └── firmware/
-    └── Blink_CH32V203K8T/     ← prueba del entorno (blink LED1/LED2)
+    ├── manual/                ← proyectos que escribe el usuario desde cero, para aprender
+    │   └── Blink_CH32V203K8T/
+    └── claude/                ← proyectos armados por Claude Code
+        └── Blink_CH32V203K8T/ ← prueba del entorno (blink LED1/LED2)
 ```
 
-Cada etapa del firmware va en su propia carpeta dentro de `firmware/`.
+Cada etapa del firmware va en su propia carpeta dentro de `firmware/manual/` o `firmware/claude/`, según quién la escribió.
 
 ## Compilar y flashear
 

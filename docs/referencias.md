@@ -41,7 +41,7 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 
 | ID | Qué | Ruta | Usada para |
 |---|---|---|---|
-| L1 | Plantilla CH32V203K8T (NoneOS) | `/usr/share/MRS2/MRS-linux-x64/resources/app/resources/linux/components/WCH/SDK/default/RISC-V/CH32V203/NoneOS/CH32V203K8T.zip` | Base de `firmware/Blink_CH32V203K8T` |
+| L1 | Plantilla CH32V203K8T (NoneOS) | `/usr/share/MRS2/MRS-linux-x64/resources/app/resources/linux/components/WCH/SDK/default/RISC-V/CH32V203/NoneOS/CH32V203K8T.zip` | Base de `firmware/claude/Blink_CH32V203K8T` y `firmware/manual/Blink_CH32V203K8T` |
 | L2 | Configuración de procesador CH32V203 | `…/SDK/default/RISC-V/CH32V203/NoneOS/CH32V203-targetProcessor.json` | Flags `-march`/`-mabi` del Makefile, toolchain por defecto GCC8 |
 | L3 | SVD CH32V203 | `…/SDK/default/RISC-V/CH32V203/NoneOS/CH32V203xx.svd` | Mapa de registros (para depurar) |
 | L4 | Config OpenOCD WCH RISC-V | `…/components/WCH/OpenOCD/OpenOCD/bin/wch-riscv.cfg` | `make flash` (driver `wlinke`, transporte `sdi`, flash bank `wch_riscv`) |

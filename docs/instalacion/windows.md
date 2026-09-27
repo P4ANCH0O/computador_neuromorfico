@@ -28,7 +28,7 @@ El Link recuerda el modo aunque se desconecte [R12, pág. 2].
 
 ## 4. Crear y compilar el proyecto desde el IDE
 
-1. En MounRiver Studio, abre la carpeta `firmware\Blink_CH32V203K8T\` del repo (los proyectos traen `.project`/`.cproject`).
+1. En MounRiver Studio, abre la carpeta `firmware\claude\Blink_CH32V203K8T\` del repo (los proyectos traen `.project`/`.cproject`).
 2. Compila con *Build*. Debería salir `obj\CH32V203K8T6.hex`, con un tamaño cercano a text 8288 B.
 3. Descarga con *Download*. Debería terminar en `Verify OK`.
 
@@ -41,7 +41,7 @@ El `Makefile` detecta Windows (`OS=Windows_NT`) y busca el toolchain y OpenOCD q
    - `make`: revisa si MounRiver Studio trae `make.exe` (`‹por confirmar›`); si no, instálalo con `winget install ezwinports.make`.
 2. En Git Bash:
    ```bash
-   cd firmware/Blink_CH32V203K8T
+   cd firmware/claude/Blink_CH32V203K8T
    make
    make flash
    ```

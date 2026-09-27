@@ -86,3 +86,25 @@ Cuando un paso cambia según el sistema, se separa en **🐧 Omarchy** y **🪟 
   1. `git revert` (`962af10`) para volver al contenido de `72ab7ee`, sin reescribir el historial ni forzar el push.
   2. Se volvió a aplicar solo la mejora de R5 (`576eb01`): `https://www.mounriver.com/`, sección *Downloads*, con un uso más detallado.
 - **Recomendación:** para editar tablas largas en la web de GitHub, usa *Edit* sobre el archivo completo, no pegues texto copiado de una vista previa, y revisa *Preview changes* antes del commit. Antes de trabajar en local, haz `git pull`.
+
+---
+
+## 2026-09-27 — Separación `manual/` vs `claude/` en `firmware/`
+
+**Objetivo:** el usuario quiere, de ahora en adelante, escribir su propio firmware desde cero (razonando antes de programar, con Claude como apoyo para explicar/revisar, no para escribir el código) y guardar esas versiones separadas de las que arma Claude. Motivo concreto: al abrir en MRS2 el proyecto Blink que había armado Claude, no pudo revisar la configuración de flash, así que rehizo el blink a mano desde la plantilla del SDK para entender mejor cada paso.
+
+### Cambios
+1. **Nueva convención de repo** (actualizada en `CLAUDE.md`): `firmware/<autor>/<Etapa>_<MCU>/`, con `<autor>` = `manual` (código del usuario; Claude no lo edita salvo que se le pida) o `claude` (código armado por Claude).
+2. `firmware/Blink_CH32V203K8T/` → `firmware/claude/Blink_CH32V203K8T/` (`git mv`, conserva el historial).
+3. Nuevo `firmware/manual/Blink_CH32V203K8T/`: copiado desde `~/mounriver-studio-projects/Maunual_Blink_CH32V203K8T_MRS2/` (proyecto hecho a mano por el usuario desde la plantilla `CH32V203K8T.zip` [L1]). Se copiaron solo `.cproject .project .template .launch Core/ Debug/ Ld/ Peripheral/ Startup/ User/` — nunca `obj/`, `.mrs/` ni `*.wvproj` (estado de build/IDE local). Se agregó el mismo `Makefile` multiplataforma que usa `firmware/claude/Blink_CH32V203K8T`.
+4. **Corregido el nombre interno del proyecto Eclipse/MRS2** en el `.project`/`.cproject`/`.launch` copiados: tenían `Maunual_Blink_CH32V203K8T_MRS2` (nombre del proyecto original en el workspace del usuario), lo que iba a chocar con el otro proyecto si se abren los dos a la vez en MRS2, y el `.launch` apuntaba a un `.elf` que el `Makefile` no genera (`obj/Maunual_Blink_CH32V203K8T_MRS2.elf` en vez de `obj/CH32V203K8T6.elf`, que es el nombre real que produce el `Makefile`). Se renombró a `Blink_CH32V203K8T_manual` y se corrigió la ruta del `.elf` en el `.launch`. Sigue pendiente probar el *Debug* desde la GUI de MRS2 (nunca se probó tampoco con la versión de Claude).
+5. Actualizadas las rutas en `README.md`, `docs/instalacion/windows.md` y `docs/referencias.md` (L1).
+6. `make` compiló los dos proyectos sin warnings: `firmware/claude/Blink_CH32V203K8T` da 8288 B de `text` (igual que antes), `firmware/manual/Blink_CH32V203K8T` da 6356 B — el usuario debería revisar por qué su versión pesa menos (posible diferencia en cómo llama a `USART_Printf_Init`/`Delay_Init` u otras funciones de `debug.c`).
+
+### Nota (no corregida, solo detectada)
+- `firmware/manual/Blink_CH32V203K8T/User/main.c` tiene comentarios con tildes guardados en Latin-1/ISO-8859-1 en vez de UTF-8 (se ven como `librer��a` en vez de `librería` en herramientas que asumen UTF-8, aunque en el propio editor del usuario probablemente se vean bien). No se tocó el contenido porque es código del usuario. Si molesta, configurar el editor de MRS2/VS Code para guardar en UTF-8.
+
+### Pendientes
+- [ ] Revisar por qué `firmware/manual/Blink_CH32V203K8T` compila más chico que `firmware/claude/Blink_CH32V203K8T`.
+- [ ] Probar abrir y compilar/debuggear ambos proyectos desde la GUI de MounRiver Studio (pendiente de hace rato).
+- [ ] Guardar `User/main.c` del proyecto manual en UTF-8 si el usuario quiere evitar el problema de encoding.
