@@ -158,3 +158,7 @@ Al renombrar un proyecto de MRS2 copiado desde `~/mounriver-studio-projects/`, n
 - [ ] 🐧 Probar F8 de nuevo con la corrección y confirmar `Verified OK`.
 - [ ] Probar *Debug* desde la GUI (sigue pendiente de sesiones anteriores).
 - [ ] Aplicar la misma revisión de `.template` si se corrige o renombra `firmware/claude/Blink_CH32V203K8T` en el futuro (hoy no tiene `.wvproj` ni pasó por el asistente de MRS2, así que no aplica todavía).
+
+### Nota: trabajar directo desde el repo, sin carpeta intermedia
+El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS2 estando ubicado directamente dentro del repo git (en vez de en `~/mounriver-studio-projects/`). **No genera error:** el F7/F8 de esta misma entrada ya corrieron así, directo sobre `firmware/manual/Blink_CH32V203K8T/`; a MRS2 no le importa que la carpeta esté dentro de un repo git, solo necesita que `.project`/`.cproject`/`.template`/`.wvproj` tengan los nombres internos correctos (que es justo lo que se rompe si se copia un proyecto y no se corrigen todos esos archivos).
+- [ ] `‹por confirmar›`: si el asistente de "New Project" de MRS2 permite elegir la ubicación (`Location`) directamente dentro de `firmware/manual/` o `firmware/claude/` al crear el proyecto. Si se puede, se evitaría todo el paso de copiar desde `~/mounriver-studio-projects/` y corregir nombres — y de paso se evita esta clase de bug de raíz. No verificado todavía.
