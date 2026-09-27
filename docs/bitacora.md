@@ -108,3 +108,11 @@ Cuando un paso cambia según el sistema, se separa en **🐧 Omarchy** y **🪟 
 - [ ] Revisar por qué `firmware/manual/Blink_CH32V203K8T` compila más chico que `firmware/claude/Blink_CH32V203K8T`.
 - [ ] Probar abrir y compilar/debuggear ambos proyectos desde la GUI de MounRiver Studio (pendiente de hace rato).
 - [ ] Guardar `User/main.c` del proyecto manual en UTF-8 si el usuario quiere evitar el problema de encoding.
+
+### Corrección: el `.wvproj` sí había que copiarlo
+
+Al explicarle al usuario por qué se excluyen `obj/`, `.mrs/` y `.wvproj` al copiar un proyecto MRS2 al repo, se abrió el contenido real de cada uno en vez de asumir:
+- `obj/` y `.mrs/` sí correspondía excluirlos: `obj/` se regenera con `make` y sus `.d` traen rutas absolutas de la carpeta vieja (`/home/fjmm/mounriver-studio-projects/...`); `.mrs/` es sesión/estado local del IDE (`.mrs-workspace` también con la ruta absoluta vieja).
+- **`*.wvproj` no correspondía excluirlo.** Es el descriptor propio de MRS2 (distinto de `.cproject`/`.project`, que son del motor Eclipse/CDT de abajo) y contiene la sección `flashConfig` (MCU, dirección `0x08000000`, erase/program/verify/reset, `disablecodeprotect`, etc.) — exactamente el panel *Flash Configuration* que el usuario no pudo revisar en el proyecto que había armado Claude. Se confirmó que el `.zip` de la plantilla del SDK (`CH32V203K8T.zip`, [L1]) **no incluye `.wvproj`**: MRS2 lo genera solo cuando el proyecto se crea/abre pasando por su asistente. El proyecto de Claude se armó descomprimiendo la plantilla directamente, sin pasar por el asistente, así que nunca tuvo ese archivo — por eso no había nada que revisar.
+- **Corregido:** se copió `Maunual_Blink_CH32V203K8T_MRS2.wvproj` a `firmware/manual/Blink_CH32V203K8T/Blink_CH32V203K8T_manual.wvproj`, con `projectName`, `target_path` y `reserve.PROGRAM_NAME`/`reserve.PROJECT_ATTR` corregidos al nombre nuevo y al artefacto real del `Makefile` (`obj/CH32V203K8T6.elf`/`.hex`). Se actualizó `CLAUDE.md` con la instrucción correcta.
+- `firmware/claude/Blink_CH32V203K8T` sigue sin `.wvproj` (nunca pasó por el asistente de MRS2, así que no hay uno "real" para copiar). Si el usuario quiere que ese proyecto también tenga el panel de Flash Configuration, la opción más simple es abrirlo una vez en MRS2 vía *Import Project* para que el propio IDE lo genere.
