@@ -40,7 +40,7 @@
   <stringAttribute key="org.eclipse.cdt.debug.gdbjtag.core.stopAt" value="handle_reset"/>
   <stringAttribute key="org.eclipse.cdt.debug.gdbjtag.core.pcRegister" value=""/>
   <stringAttribute key="com.mounriver.debug.gdbjtag.svdPath" value="${eclipse_home}template/wizard/WCH/RISC-V/CH32V203/NoneOS/CH32V203xx.svd"/>
-  <stringAttribute key="org.eclipse.cdt.launch.PROGRAM_NAME" value="obj/CH32V203K8T6.elf"/>
+  <stringAttribute key="org.eclipse.cdt.launch.PROGRAM_NAME" value="obj/Blink_CH32V203K8T_manual.elf"/>
   <stringAttribute key="org.eclipse.cdt.launch.PROJECT_ATTR" value="Blink_CH32V203K8T_manual"/>
   <stringAttribute key="org.eclipse.cdt.launch.PROJECT_BUILD_CONFIG_ID_ATTR" value=""/>
   <stringAttribute key="org.eclipse.cdt.debug.gdbjtag.core.jtagDevice" value="GNU MCU OpenOCD"/>

@@ -323,7 +323,7 @@
 	"flashConfig": {
 		"mcutype": "CH32V20x",
 		"address": "0x08000000",
-		"target_path": "obj/CH32V203K8T6.hex",
+		"target_path": "obj/Blink_CH32V203K8T_manual.hex",
 		"clkSpeed": "High",
 		"debug_interface_mode": "",
 		"erase": true,
@@ -404,7 +404,7 @@
 			"showDebugOutputTimestamps": true
 		},
 		"reserve": {
-			"PROGRAM_NAME": "obj\\CH32V203K8T6.elf",
+			"PROGRAM_NAME": "obj\\Blink_CH32V203K8T_manual.elf",
 			"PROJECT_ATTR": "Blink_CH32V203K8T_manual",
 			"PROJECT_BUILD_CONFIG_AUTO_ATTR": true,
 			"PROJECT_BUILD_CONFIG_ID_ATTR": "",

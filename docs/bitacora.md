@@ -131,3 +131,30 @@ Al explicarle al usuario por qué se excluyen `obj/`, `.mrs/` y `.wvproj` al cop
 
 ### Pendientes
 - [ ] 🪟 Confirmar en un PC con Windows real si conviene documentar `screen` vía MSYS2 como alternativa, con fuente oficial.
+
+---
+
+## 2026-09-27 — Corrección: `.template` con el nombre viejo rompía el flash desde MRS2
+
+**Objetivo:** el usuario probó por primera vez *Build* (F7) y *Download/Flash* (F8) de `firmware/manual/Blink_CH32V203K8T` desde la GUI de MRS2. F7 compiló bien; F8 falló con `Error: Target File obj/Maunual_Blink_CH32V203K8T_MRS2.hex not found!`.
+
+### Diagnóstico
+- F7 (*Build*) no usa el `Makefile` del repo: usa el *managed build* interno de Eclipse/CDT (config del `.cproject`), que nombra el artefacto como `${ProjName}` → generó `obj/Blink_CH32V203K8T_manual.elf/.hex`. Esto se confirmó viendo el Output (`riscv-none-embed-size ... "Blink_CH32V203K8T_manual.elf"`) y el contenido real de `obj/`.
+- F8 (*Download*) no lee ese nombre: lee el "Target Path" guardado en `.template`, que **seguía con el nombre original de antes de renombrar el proyecto** (`obj/Maunual_Blink_CH32V203K8T_MRS2.hex`, de cuando el proyecto vivía en `~/mounriver-studio-projects/Maunual_Blink_CH32V203K8T_MRS2/`). Ese archivo nunca existe en el proyecto renombrado, de ahí el error.
+- Se detectó además que la corrección anterior (ver la entrada del 2026-09-27 sobre el `.wvproj`) había dejado `target_path`/`PROGRAM_NAME` apuntando a `obj/CH32V203K8T6.hex`/`.elf` — el nombre que usa el `Makefile`/CLI (`make`, `make flash`), **no** el que genera el build propio de la GUI. Coexisten ambos artefactos en `obj/` (`CH32V203K8T6.*` del `Makefile`, `Blink_CH32V203K8T_manual.*` del build de MRS2) porque son dos sistemas de build independientes sobre la misma carpeta.
+
+### Corrección
+Se actualizaron los tres archivos que guardan esa ruta para que apunten al artefacto real que produce el build de la GUI (`Blink_CH32V203K8T_manual`), no al del `Makefile`:
+- `.template`: `Target Path=obj/Blink_CH32V203K8T_manual.hex`.
+- `Blink_CH32V203K8T_manual.wvproj`: `flashConfig.target_path` y `reserve.PROGRAM_NAME` → `obj/Blink_CH32V203K8T_manual.hex`/`.elf`.
+- `.launch`: `org.eclipse.cdt.launch.PROGRAM_NAME` → `obj/Blink_CH32V203K8T_manual.elf` (para que el *Debug* desde la GUI cargue el símbolo/imagen correctos, no solo el flash).
+
+Se preservó el CRLF de `.template` (los otros dos ya estaban en LF antes de tocarlos, no se les cambió el final de línea).
+
+### Lección
+Al renombrar un proyecto de MRS2 copiado desde `~/mounriver-studio-projects/`, no basta con corregir `.project`/`.cproject`/`.launch`/`*.wvproj`: **`.template` también guarda una ruta de artefacto** (`Target Path=`) y hay que revisarlo. Además, el `Makefile` del repo y el *managed build* propio de MRS2 producen artefactos con **nombres distintos** en el mismo `obj/` (`CH32V203K8T6.*` vs `${ProjName}.*`); para que *Build*+*Download*+*Debug* desde la GUI funcionen entre sí, las rutas de `.template`/`.wvproj`/`.launch` deben apuntar al nombre que usa la GUI (`${ProjName}`), no al del `Makefile`.
+
+### Pendientes
+- [ ] 🐧 Probar F8 de nuevo con la corrección y confirmar `Verified OK`.
+- [ ] Probar *Debug* desde la GUI (sigue pendiente de sesiones anteriores).
+- [ ] Aplicar la misma revisión de `.template` si se corrige o renombra `firmware/claude/Blink_CH32V203K8T` en el futuro (hoy no tiene `.wvproj` ni pasó por el asistente de MRS2, así que no aplica todavía).
