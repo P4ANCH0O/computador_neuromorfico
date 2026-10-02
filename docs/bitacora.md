@@ -198,8 +198,52 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
 ### Pendientes
 - [ ] Confirmar la marca/frecuencia del cristal Y1 mirando la placa.
 - [ ] Preguntar de dónde viene la idea de "abusar del reloj interno" (¿profesor? ¿paper?) y agregar esa fuente.
-- [ ] E1 (leer `HSICAL`/`HSITRIM`) y E2 (medir el HSI contra el cristal con MCO→PA8→PA0/TIM2_ETR) en un proyecto `manual/`.
-- [ ] E3: medir la tolerancia UART real variando `HSITRIM`.
+- [x] E1 y E2: hechos en `firmware/claude/RelojHSI_CH32V203K8T` con el método del EVT, sin jumper (ver la entrada siguiente).
+- [x] E3: hecho, con E3b para encontrar el límite (ver la entrada siguiente).
 - [ ] E4: dos nodos con *spikes* por EXTI (requiere una segunda placa).
 - [ ] Leer R17 y R18.
 - [ ] EXTI: revisar el `.wvproj` vacío y agregar el `Makefile`.
+
+---
+
+## 2026-10-02 — Proyecto `claude/RelojHSI_CH32V203K8T`: E1–E3 medidos y el HSI se engancha al cristal
+
+**Objetivo:** el usuario pidió implementar los experimentos de la entrada anterior en `firmware/claude/` (proyectos que arma Claude), a partir de los EVT de WCH.
+
+### Qué se hizo
+1. **Base:** el EVT `RCC/HSI_Calibration` [L13] ya resuelve el problema de medir el HSI sin cables. El RTC cuenta el cristal (HSE/128 o /512) y TIM1, que va con el HSI, abre ventanas de tiempo. Se adoptó ese método en lugar de la propuesta original (MCO → jumper → TIM2_ETR), y se tomó MCO = HSI en PA8 del EVT `RCC/MCO`.
+2. **Proyecto:** `firmware/claude/RelojHSI_CH32V203K8T/`, creado desde la plantilla del SDK [L1].
+   - Metadatos de MRS2 (`.cproject`, `.project`, `.launch`, `.template`, `.wvproj`) copiados de `manual/Blink_CH32V203K8T`, con el nombre cambiado a `RelojHSI_CH32V203K8T` en los cinco archivos.
+   - `Makefile` igual al de `claude/Blink_CH32V203K8T`.
+   - `SYSCLK_FREQ_96MHz_HSI` en `system_ch32v20x.c`.
+   - `main.c` nuevo, en CRLF como los archivos de WCH.
+3. **Experimentos (los resultados están en el `README.md` del proyecto y en [conceptos/relojes-hsi-hse.md](conceptos/relojes-hsi-hse.md), pasos 10 y 11):**
+   - **E1:** imprime el estado del reloj.
+   - **E2:** barrido de `HSITRIM` de 0 a 31.
+   - **E3:** UART con cada trim.
+   - Al ver los resultados se agregaron **E3b** (desajustar el BRR para encontrar el límite de la UART), **E2b** (¿el HSE cambia al HSI?, usando el LSI como regla) y **E2c** (prueba de fase de 64 s).
+4. **Verificación:** `make` sin advertencias (14,7 KB). `make flash` → `Verified OK`. Salida leída de `/dev/ttyACM0` con `stty` + `cat` en 4 corridas.
+
+### Resultados principales
+- `HSICAL = 110`. El HSI con el trim de fábrica va a **−0,55 %**. `HSITRIM` cubre de **−4,05 % a +2,81 %**, con un paso promedio de **17,7 kHz** (el manual dice "~20 kHz"). Los pasos no son uniformes (10–26 kHz) y el patrón es repetible.
+- La UART hacia el WCH-LinkE funcionó con **todos** los trims. Con E3b, el receptor del Link tolera de **−4,77 % a +6,15 %**.
+- **Hallazgo:** con el HSE encendido, el HSI se acelera **+300 a +950 ppm** (E2b). En trim 18 queda **enganchado en fase** al cristal (E2c): 1 000 000 tics exactos en 64 s y 0 ventanas repetidas, mientras que en trims 17 y 19 corre libre (−3594 y +1023 ppm).
+
+### Problemas y cómo se resolvieron
+- **Primera lectura del monitor falsa (−1,18 %):** esa ventana incluía el cambio de trim del final de E3. Se descarta la primera ventana.
+- **Monitor siempre en "8 000 000 Hz exactos":** con HSE/512 y ventanas de 1 s la resolución era de 64 ppm. Se pasó a un promedio móvil de 8 s (8 ppm), pero seguía exacto. Eso llevó a sospechar del enganche y a diseñar E2b y E2c.
+- **En E3 la UART nunca falló:** el rango de `HSITRIM` es menor que la tolerancia del receptor. Se agregó E3b.
+- **El EVT tiene un detalle:** `TIM_Period = 10000` da 10 001 tics por ventana (sesgo de 100 ppm). Aquí se usa `ARR = N − 1`.
+
+### Decisiones
+- El método de E2 cambió (sin jumper). Se actualizó la guía de conceptos (paso 10) y se marcó lo medido (✅) frente a lo supuesto.
+- La explicación del enganche (*injection locking* por acoplamiento en la alimentación o el sustrato) queda como **interpretación**: WCH no la documenta.
+- Consecuencia práctica documentada: **calibrar el HSI con el HSE encendido sesga la medición** cerca de 8 MHz. En un nodo sin cristal, el trim 18 iría a ≈ −0,08 %.
+
+### Pendientes
+- [ ] 🪟 Probar `make flash` del proyecto en Windows (⚠️).
+- [ ] Abrir `RelojHSI_CH32V203K8T` en MRS2 y confirmar que F7/F8 funcionan con el `.wvproj` adaptado.
+- [ ] Medir el rango de enganche con más detalle. Con pasos de 2200 ppm no se puede barrer fino; una idea es variar la temperatura (dedo o aire tibio) en trim 18 y ver cuándo se suelta.
+- [ ] Repetir E2 en caliente y en frío para ver la deriva térmica real.
+- [ ] Medir la tolerancia del receptor de un **CH32** (lazo USART1 → USART2 con un BRR desajustado, requiere un jumper PA9 → PA3).
+- [ ] E4 con una segunda placa: ¿dos CH32V203 conectados se enganchan entre sí?

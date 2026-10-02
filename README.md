@@ -40,9 +40,11 @@ computador_neuromorfico/
 ├── documentation_photos/      ← registro fotográfico del proceso
 └── firmware/
     ├── manual/                ← proyectos que escribe el usuario desde cero, para aprender
-    │   └── Blink_CH32V203K8T/
+    │   ├── Blink_CH32V203K8T/
+    │   └── EXTI_CH32V203K8T/
     └── claude/                ← proyectos armados por Claude Code
-        └── Blink_CH32V203K8T/ ← prueba del entorno (blink LED1/LED2)
+        ├── Blink_CH32V203K8T/ ← prueba del entorno (blink LED1/LED2)
+        └── RelojHSI_CH32V203K8T/ ← mide el HSI contra el cristal (E1–E3, enganche HSI↔HSE)
 ```
 
 Cada etapa del firmware va en su propia carpeta dentro de `firmware/manual/` o `firmware/claude/`, según quién la escribió.

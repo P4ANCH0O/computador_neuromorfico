@@ -6,6 +6,8 @@
 - Cristal externo Y1, interruptor de alimentación S2, botón RST S1, USB-A (P6) y USB-C (P7) en PA11/PA12
 - **Relojes** (detalle en [conceptos/relojes-hsi-hse.md](conceptos/relojes-hsi-hse.md)):
   - **HSI**: RC interno de 8 MHz, calibrado de fábrica. Precisión de −1,0/+1,6 % entre 0 y 70 °C [R15, pág. 47]. Es el reloj con el que el chip **siempre arranca**.
+    - **Medido en esta placa** (2026-10-02, temperatura ambiente, [`RelojHSI_CH32V203K8T`](../firmware/claude/RelojHSI_CH32V203K8T/README.md)): `HSICAL = 110` (0x6E). Con el trim de fábrica (16) va a **−0,55 %** (≈7,955 MHz). `HSITRIM` cubre de −4,05 % a +2,81 %, en pasos de ~17,7 kHz. Con el HSE encendido, el HSI se acelera +300 a +950 ppm, y en trim 18 se **engancha en fase** al cristal.
+    - Este chip divide el HSE por **512** hacia el RTC (registro `0x40022030`, bits 27:24 = 0).
   - **LSI**: RC interno de ~40 kHz (de 25 a 60 kHz) [R15, pág. 47].
   - **HSE**: cristal Y1 en OSC_IN/OSC_OUT (PD0/PD1). Es de **8 MHz**: así lo asume `HSE_VALUE` del SDK, y `SystemClk:96000000` con UART legible lo confirma de forma indirecta. ‹por confirmar› la marca impresa en el cristal. Si no se usa el HSE, PD0/PD1 se pueden remapear como GPIO [R14, pág. 135–136].
   - **LSE**: **no disponible**. El encapsulado LQFP32 no tiene pines OSC32_IN/OUT ni VBAT [R15, pág. 23].
@@ -50,6 +52,7 @@ LED1 y LED2 (con sus resistencias R2/R3) salen a los pines **`LED1`** y **`LED2`
 
 - Firmware 2.18. Debe estar en **modo RISC-V** (`1a86:8010`); ver [instalación](instalacion/README.md) (paso 5, cómo hacerlo en cada sistema) [R12, pág. 2].
 - Expone un puerto serie USB-CDC conectado a sus pines RX/TX: 🐧 `/dev/ttyACM0` · 🪟 `COMx`.
+- Su receptor UART tolera un desajuste de baud de **−4,77 % a +6,15 %** (medido a 115200 con E3b, 2026-10-02).
 - SWDIO = PA13 y SWCLK = PA14 para CH32V20x, confirmado en [R12, pág. 6].
 
 ## Cableado actual
