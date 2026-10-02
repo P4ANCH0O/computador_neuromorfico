@@ -34,6 +34,7 @@ computador_neuromorfico/
 │   │   ├── linux-omarchy.md   ← guía Omarchy/Arch (verificada)
 │   │   └── windows.md         ← guía Windows (⚠️ sin verificar)
 │   ├── hardware.md            ← placa, programador, cableado, pinout
+│   ├── conceptos/             ← explicaciones de fondo (p. ej. relojes HSI vs HSE)
 │   ├── referencias.md         ← manuales, papers, links
 │   └── img/                   ← imágenes usadas en este README
 ├── documentation_photos/      ← registro fotográfico del proceso

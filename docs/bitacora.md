@@ -163,3 +163,43 @@ Al renombrar un proyecto de MRS2 copiado desde `~/mounriver-studio-projects/`, n
 El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS2 estando ubicado directamente dentro del repo git (en vez de en `~/mounriver-studio-projects/`). **No genera error:** el F7/F8 de esta misma entrada ya corrieron así, directo sobre `firmware/manual/Blink_CH32V203K8T/`; a MRS2 no le importa que la carpeta esté dentro de un repo git, solo necesita que `.project`/`.cproject`/`.template`/`.wvproj` tengan los nombres internos correctos (que es justo lo que se rompe si se copia un proyecto y no se corrigen todos esos archivos).
 
 **Confirmado por el usuario:** el asistente "New Project" de MRS2 sí permite elegir la ubicación (`Location`) directamente dentro de `firmware/<autor>/<Etapa>_<MCU>/`. De ahora en adelante los proyectos nuevos se crean ahí directo, sin pasar por `~/mounriver-studio-projects/` ni por el paso de copiar/renombrar — el proyecto nace con el nombre y la ruta finales, así que no puede volver a pasar el bug del `Target Path` viejo de esta entrada. Se actualizó `CLAUDE.md` con esta forma de trabajo como la preferida (se deja igual documentado el método de copiar+renombrar, por si algún proyecto ya existente hay que traerlo al repo).
+
+---
+
+## 2026-10-02 — Relojes del CH32V203: oscilador interno (HSI) vs externo (HSE)
+
+**Objetivo:** el usuario quiere entender a fondo el reloj del CH32V203K8T6, tomando como contexto el proyecto `firmware/manual/EXTI_CH32V203K8T/`. Preguntas: (1) si hay oscilador interno; (2) cómo se comporta y cómo se controla según el manual y el datasheet; (3) en qué se diferencia del reloj externo y por qué conviene el interno para comunicar varios MCUs en un computador neuromórfico.
+
+### Qué se hizo
+1. Se leyó el capítulo 3 (RCC) completo del manual de referencia [R14, pág. 30–63], más los modos de bajo consumo [R14, pág. 24–25], el `EXTEN_CTR` [R14, pág. 618–619], el remapeo de PD0/PD1 [R14, pág. 135–136] y la tolerancia de la USART [R14, pág. 295].
+2. El datasheet CH32V203DS0 no se pudo bajar de wch-ic.com por CLI (la página es una SPA de JavaScript). Se usó la copia V2.8 en inglés de LCSC [R15]: tablas 4-9 a 4-16 de los osciladores, el PLL y el despertar [R15, pág. 45–48], y las tablas de pines [R15, pág. 23–25]. Las URLs oficiales se confirmaron en [R16].
+3. Se siguió en el código real la secuencia desde el reset hasta `main()` [L12]: `startup_ch32v20x_D6.S` → `SystemInit()` → `SetSysClockTo96_HSE()`.
+4. Se escribió la explicación paso a paso en [`docs/conceptos/relojes-hsi-hse.md`](conceptos/relojes-hsi-hse.md), separando lo que dice el fabricante (con cita), los principios generales y las interpretaciones propias.
+5. Se agregaron los datos de reloj de la placa a `docs/hardware.md`, y R14–R18 y L10–L12 a `docs/referencias.md`. Copias locales de los PDF en `docs/` (ignoradas por git).
+
+### Hallazgos principales
+- **Sí hay oscilador interno, y son dos:** HSI de 8 MHz (RC calibrado de fábrica) y LSI de ~40 kHz (de 25 a 60 kHz). El chip **siempre arranca con el HSI** [R14, pág. 38 y 42; R15, pág. 47].
+- **Precisión del HSI:** −1,0/+1,6 % entre 0 y 70 °C y ±2,2 % entre −40 y 85 °C. Arranca en 8 µs, contra 2,5 ms del cristal [R15, pág. 46–47]. Se calibra con `HSICAL[7:0]` (fábrica, solo lectura) más `HSITRIM[4:0]` (usuario, por defecto 16, ~20 kHz por paso) [R14, pág. 36 y 42].
+- **Al despertar de Stop/Standby, el hardware fuerza el HSI** y apaga el HSE [R14, pág. 33 y 42]. Despertar de Stop toma ~23 µs [R15, pág. 48]. Es un argumento fuerte a favor del HSI en nodos dirigidos por eventos.
+- **UART entre dos nodos con HSI:** la tolerancia del receptor es ≥ 3 % [R14, pág. 295], y el peor caso entre dos HSI es de 2,6 % (0–70 °C) a ~4,5 % (−40–85 °C). Funciona, pero al límite.
+- **El K8T6 (LQFP32) no tiene LSE ni VBAT** [R15, pág. 23]. **MCO sale por PA8** [R15, pág. 25].
+- **Cristal Y1 = 8 MHz**, deducido de `HSE_VALUE` y del `SystemClk:96000000` con UART legible. ‹por confirmar› la marca del cristal.
+- En `SetSysClockTo96_HSE()`, si el HSE no arranca, el código **se queda en HSI a 8 MHz sin avisar** (el `else` está vacío). El `printf("SystemClk:…")` después de `SystemCoreClockUpdate()` sirve para detectarlo.
+
+### Decisiones
+- La razón para usar el HSI en el computador neuromórfico se documentó como **interpretación**, porque no viene de una fuente del proyecto. La idea: una red de MCUs con su propio HSI es un sistema GALS sin reloj global, como SpiNNaker [R17, 🔎]; los nodos despiertan rápido por eventos y no necesitan cristales. Además, la imprecisión (heterogeneidad, deriva, `HSITRIM`) puede usarse como recurso, por ejemplo para sincronizar nodos por pulsos al estilo Mirollo–Strogatz [R18, 🔎].
+- Los experimentos E1–E4 quedaron **propuestos, no implementados**. Van en `firmware/manual/`, así que los escribe el usuario.
+
+### Observaciones sobre el proyecto EXTI (no se tocó)
+- `User/main.c` todavía es el ejemplo `printf` de la plantilla, sin código EXTI.
+- `EXTI_CH32V203K8T.wvproj` está **vacío (0 bytes)** en el commit `bc68f10`. Si el panel *Flash Configuration* de MRS2 no carga, esta puede ser la causa.
+- Le falta el `Makefile` multiplataforma que pide `CLAUDE.md`.
+
+### Pendientes
+- [ ] Confirmar la marca/frecuencia del cristal Y1 mirando la placa.
+- [ ] Preguntar de dónde viene la idea de "abusar del reloj interno" (¿profesor? ¿paper?) y agregar esa fuente.
+- [ ] E1 (leer `HSICAL`/`HSITRIM`) y E2 (medir el HSI contra el cristal con MCO→PA8→PA0/TIM2_ETR) en un proyecto `manual/`.
+- [ ] E3: medir la tolerancia UART real variando `HSITRIM`.
+- [ ] E4: dos nodos con *spikes* por EXTI (requiere una segunda placa).
+- [ ] Leer R17 y R18.
+- [ ] EXTI: revisar el `.wvproj` vacío y agregar el `Makefile`.

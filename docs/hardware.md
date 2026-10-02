@@ -4,6 +4,12 @@
 
 - MCU: **CH32V203K8T6**, LQFP32, RISC-V (QingKe V4B), 64 KB flash, 20 KB SRAM, `device id = 0x1b21abcd`
 - Cristal externo Y1, interruptor de alimentación S2, botón RST S1, USB-A (P6) y USB-C (P7) en PA11/PA12
+- **Relojes** (detalle en [conceptos/relojes-hsi-hse.md](conceptos/relojes-hsi-hse.md)):
+  - **HSI**: RC interno de 8 MHz, calibrado de fábrica. Precisión de −1,0/+1,6 % entre 0 y 70 °C [R15, pág. 47]. Es el reloj con el que el chip **siempre arranca**.
+  - **LSI**: RC interno de ~40 kHz (de 25 a 60 kHz) [R15, pág. 47].
+  - **HSE**: cristal Y1 en OSC_IN/OSC_OUT (PD0/PD1). Es de **8 MHz**: así lo asume `HSE_VALUE` del SDK, y `SystemClk:96000000` con UART legible lo confirma de forma indirecta. ‹por confirmar› la marca impresa en el cristal. Si no se usa el HSE, PD0/PD1 se pueden remapear como GPIO [R14, pág. 135–136].
+  - **LSE**: **no disponible**. El encapsulado LQFP32 no tiene pines OSC32_IN/OUT ni VBAT [R15, pág. 23].
+  - **MCO** (salida de reloj): PA8, en el header P1 [R15, pág. 25].
 - Plantilla de MRS2: `CH32V203K8T.zip`, startup `startup_ch32v20x_D6.S`, toolchain por defecto GCC8
 
 ### LEDs integrados: NO están conectados a ningún GPIO

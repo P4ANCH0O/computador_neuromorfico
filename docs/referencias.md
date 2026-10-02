@@ -18,6 +18,9 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 | R3 | [Página del producto CH32V203 (WCH)](https://www.wch-ic.com/products/CH32V203.html) | Downloads | Datasheet, reference manual (RM), CH32V203EVT.ZIP (esquemáticos y ejemplos) | 2026-09-26 | 🔎 |
 | R4 | [openwch/ch32v20x (GitHub)](https://github.com/openwch/ch32v20x) | `EVT/EXAM/` | Ejemplos oficiales. Se buscaron esquemáticos de la EVT y no están en el repo (solo los de demos de aplicación) | 2026-09-26 | ✅ |
 | R5 | [MounRiver Studio (sitio oficial)](https://www.mounriver.com/) | Downloads | IDE MRS2 2.5.0, toolchain V240, SDK del CH32V203, OpenOCD; descargas y documentación técnica | 2026-09-26 | ✅ |
+| R14 | [CH32FV2x_V3x Reference Manual (RM), V2.5 (EN)](https://www.wch-ic.com/downloads/CH32FV2x_V3xRM_PDF.html) (página de descarga; copia local L10) | pág. 24–25: modos de bajo consumo · pág. 30–40: cap. 3 RCC (árbol de reloj fig. 3-3, HSI/HSE, PLL, MCO, CSS) · pág. 41–48: `RCC_CTLR`, `RCC_CFGR0`, `RCC_INTR` · pág. 135–136: OSC_IN/OSC_OUT como PD0/PD1 · pág. 247: timer, modo de reloj externo 2 · pág. 295: tolerancia de la USART (≥ 3 %) · pág. 618–619: `EXTEN_CTR.HSIPRE`. *Páginas del visor PDF; las impresas son 5 menos* | Explicar el HSI (calibración `HSICAL`/`HSITRIM`), el HSE, el PLL, la secuencia de cambio de reloj, el CSS, la vuelta a HSI al despertar de Stop, la MCO y la tolerancia UART ([conceptos/relojes-hsi-hse.md](conceptos/relojes-hsi-hse.md)) | 2026-10-02 | ✅ |
+| R15 | [CH32V203DS0 Datasheet, V2.8 (EN)](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2403141433_WCH-Jiangsu-Qin-Heng-CH32V203G6U6_C5142280.pdf) (copia de LCSC; la [página oficial](https://www.wch-ic.com/downloads/CH32V203DS0_PDF.html) es JavaScript y no se pudo descargar por CLI; copia local L11) | [pág. 11](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2403141433_WCH-Jiangsu-Qin-Heng-CH32V203G6U6_C5142280.pdf#page=11) y [pág. 17](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2403141433_WCH-Jiangsu-Qin-Heng-CH32V203G6U6_C5142280.pdf#page=17): fuentes de reloj · [pág. 23–25](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2403141433_WCH-Jiangsu-Qin-Heng-CH32V203G6U6_C5142280.pdf#page=23): pines (sin LSE en LQFP32, PA0 = TIM2_ETR, PA8 = MCO) · [pág. 45–47](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2403141433_WCH-Jiangsu-Qin-Heng-CH32V203G6U6_C5142280.pdf#page=45): tablas 4-9 a 4-14 (HSE, HSI, LSI) · [pág. 48](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2403141433_WCH-Jiangsu-Qin-Heng-CH32V203G6U6_C5142280.pdf#page=48): tabla 4-15 PLL y 4-16 despertar. *Páginas del visor PDF* | Precisión del HSI (−1,0/+1,6 % de 0 a 70 °C; ±2,2 % de −40 a 85 °C), arranque (8 µs vs 2,5 ms), consumo, PLL y tiempos de despertar | 2026-10-02 | ✅ |
+| R16 | [openwch/ch32v20x: `Datasheet/README.md`](https://github.com/openwch/ch32v20x/blob/main/Datasheet/README.md) | — | Nombres y URLs oficiales del RM, del datasheet (`CH32V20x_30xDS0`) y del manual del núcleo QingKe V4 | 2026-10-02 | ✅ |
 
 ## Comunidad
 
@@ -50,6 +53,9 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 | L7 | Copia local de R12 | `docs/WCH-LinkUserManual-V2.4.pdf` (no está en git) | Lectura offline |
 | L8 | Manual de `picocom` (`man picocom`) | paquete `picocom` 3.1-3, repo `extra` | Confirmar las combinaciones para salir: `C-a C-x` sale y resetea el puerto, `C-a C-q` sale sin resetearlo |
 | L9 | Manual de GNU Screen (`man screen`) | paquete `screen` 5.0.2-2, repo `extra` | Confirmar las combinaciones de una sesión serie: `C-a k` mata la ventana (cierra `screen` si es la única), `C-a d` la desengancha, `screen -r`/`screen -X quit` para reenganchar o terminarla desde afuera |
+| L10 | Copia local de R14 | `docs/CH32FV2x_V3xRM-V2.5-EN.pdf` (no está en git; original en `~/Downloads/CH32FV2x_V3xRM.PDF`) | Lectura offline del RM (cap. 3 RCC y cap. 33 EXTEN) |
+| L11 | Copia local de R15 | `docs/CH32V203DS0-V2.8-EN.pdf` (no está en git) | Lectura offline del datasheet (tablas eléctricas de los osciladores) |
+| L12 | Código de arranque y reloj del proyecto EXTI (viene de la plantilla L1) | `firmware/manual/EXTI_CH32V203K8T/Startup/startup_ch32v20x_D6.S` (l. 249 `jal SystemInit`), `User/system_ch32v20x.c` (`SystemInit`, `SetSysClockTo96_HSE`, `SetSysClockTo96_HSI`, `SystemCoreClockUpdate`), `Peripheral/inc/ch32v20x.h` (`HSE_VALUE`, `HSI_VALUE`, `HSE_STARTUP_TIMEOUT`) | Seguir la secuencia real de reloj desde el reset hasta `main()` |
 
 ### Rutas útiles del sistema
 
@@ -65,7 +71,9 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 
 ## Investigación: computador neuromórfico
 
-*(Aún vacía. Aquí van los papers, libros, datasheets y artículos que se vayan usando: modelos de neuronas, SNN, hardware neuromórfico, etc.)*
+*(Aquí van los papers, libros, datasheets y artículos que se vayan usando: modelos de neuronas, SNN, hardware neuromórfico, etc.)*
 
 | ID | Referencia | Página / sección | Usada para | Fecha | Estado |
 |---|---|---|---|---|---|
+| R17 | [Furber et al., "The SpiNNaker Project", *Proc. IEEE* 102(5), 2014, pp. 652–665](https://apt.cs.manchester.ac.uk/apt/publications/papers/SFurber_ProcIEEE14.php) (DOI 10.1109/JPROC.2014.2304638) | — | Ejemplo de sistema neuromórfico **GALS** (islas síncronas con su propio reloj, comunicadas por una red asíncrona de paquetes). Solo se vio el resumen en una búsqueda; falta leerlo | 2026-10-02 | 🔎 |
+| R18 | [Mirollo y Strogatz, "Synchronization of pulse-coupled biological oscillators", *SIAM J. Appl. Math.* 50(6), 1990, pp. 1645–1662](https://www.iasi.cnr.it/~vbonifaci/semcn/Mirollo1990.pdf) | — | Modelo de osciladores integrate-and-fire acoplados por pulsos que se sincronizan (luciérnagas): idea para sincronizar nodos por *spikes* ajustando `HSITRIM`. Solo se vio el resumen en una búsqueda; falta leerlo | 2026-10-02 | 🔎 |
