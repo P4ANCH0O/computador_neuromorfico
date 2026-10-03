@@ -273,6 +273,12 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
      - El código es idéntico a la plantilla [L1], con el reloj del sistema desde el HSE (`SYSCLK_FREQ_96MHz_HSE`).
    - F7 + F8 → `Verify Finished`. La placa imprimió `SystemClk:96000000`, `ChipID:20320510` y `This is printf example`.
 4. **Terminal y monitor serie de MRS2:** documentados en [instalacion/linux-omarchy.md §8](instalacion/linux-omarchy.md) y en la fila 11 de [instalacion/README.md](instalacion/README.md). La fila 9 (compilar y flashear desde el IDE) pasa a ✅ en Linux.
+5. **Guía de estudio del proyecto manual:** a pedido del usuario, que quiere seguir estudiando con este formato, se escribió [`firmware/manual/CLK_CH32V203K8T6_v1/README.md`](../firmware/manual/CLK_CH32V203K8T6_v1/README.md). Contiene:
+   - el ciclo de estudio de cada paso: leer, predecir, escribir, flashear, verificar, comparar, responder, revisar con Claude y registrar;
+   - una hoja de herramientas para Linux y Windows;
+   - el mapa de pasos con su estado;
+   - el paso 1 completo, y los pasos 2 a 6 resumidos, con las páginas del manual verificadas en [L10] (RTC: págs. 38, 55 y 71–75; `DBP`: pág. 27; TIM1: págs. 211 y 238; USART: págs. 293–295 y 303; LSI: pág. 56);
+   - una sección *Mis notas* para que el usuario anote sus predicciones, mediciones y respuestas.
 
 ### Problemas y cómo se resolvieron
 - **Proyecto creado fuera del repo:** como todavía no tenía cambios, se recreó con *Location* en `firmware/manual/`. Era más simple que copiarlo y corregir el nombre en cinco archivos.
