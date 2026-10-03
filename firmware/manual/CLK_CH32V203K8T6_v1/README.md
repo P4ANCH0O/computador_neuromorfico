@@ -61,7 +61,7 @@ Cada paso tiene siempre las mismas partes:
 | Paso | Perilla | Qué se debería ver | Estado |
 |---|---|---|---|
 | [0](#paso-0-crear-el-proyecto) | Ninguna (la plantilla) | `SystemClk:96000000` | ✅ 2026-10-03 |
-| [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ en curso |
+| [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03, falta 1b |
 | [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ⬜ |
 | [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7856 tics por ventana → f_HSI | ⬜ |
 | [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ⬜ |

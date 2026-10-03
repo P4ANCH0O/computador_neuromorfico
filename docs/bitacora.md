@@ -279,6 +279,12 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
    - el mapa de pasos con su estado;
    - el paso 1 completo, y los pasos 2 a 6 resumidos, con las páginas del manual verificadas en [L10] (RTC: págs. 38, 55 y 71–75; `DBP`: pág. 27; TIM1: págs. 211 y 238; USART: págs. 293–295 y 303; LSI: pág. 56);
    - una sección *Mis notas* para que el usuario anote sus predicciones, mediciones y respuestas.
+6. **Paso 1a.** A pedido explícito del usuario, Claude escribió `imprimir_registros_reloj()` en `User/main.c` del proyecto manual, con CRLF y comentarios ASCII. La función imprime `RCC_CTLR`, `RCC_CFGR0` y `EXTEN_CTR` en hex y campo por campo, con `(registro & MÁSCARA) >> posición`. `make` compila sin advertencias. Claude no leyó la placa, para no adelantarle los valores al usuario antes de su predicción. El usuario flasheó con F8 y pegó la salida del monitor de MRS2:
+   - `RCC_CTLR = 0x03036e83`: `HSION=1`, `HSIRDY=1`, `HSITRIM=16`, `HSICAL=110`, `HSEON=1`, `HSERDY=1`, `PLLON=1`, `PLLRDY=1`.
+   - `RCC_CFGR0 = 0x0029040a`: `SWS=2`, `PLLSRC=1`, `PLLMUL=10` (×12, [L10, pág. 44]). `EXTEN_CTR.HSIPRE=0`.
+   - El valor de `RCC_CFGR0` es exactamente el OR de las macros que escribe `SetSysClockTo96_HSE()`: `RCC_SW_PLL | RCC_SWS_PLL | RCC_PPRE1_DIV2 | RCC_PLLSRC_HSE | RCC_PLLMULL12` (`ch32v20x.h`, l. 3904–3988).
+   - Con el reloj en HSE, **el HSI sigue encendido**: `SystemInit()` lo enciende (l. 113 de `system_ch32v20x.c`) y nadie lo apaga.
+   - Frente a la corrida con HSI de `claude/RelojHSI` (`0x03006e83` / `0x0528040a`, con MCO), solo cambian `HSEON`/`HSERDY` y `PLLSRC` (y `MCO`, que activaba aquel programa).
 
 ### Problemas y cómo se resolvieron
 - **Proyecto creado fuera del repo:** como todavía no tenía cambios, se recreó con *Location* en `firmware/manual/`. Era más simple que copiarlo y corregir el nombre en cinco archivos.
