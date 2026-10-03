@@ -284,6 +284,7 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
 ### Decisiones
 - El usuario eligió el nombre `CLK_CH32V203K8T6_v1`, que no sigue exactamente el formato `<Etapa>_<MCU>` de los otros proyectos manuales.
 - Se descarta el modelo en Verilog.
+- **El `Makefile` del repo no interfiere con MRS2.** F7 compila con el `.cproject` y genera su propio `obj/makefile` ("Automatically-generated file. Do not edit!", con rutas absolutas de este PC). F8 graba según el `.wvproj`. El `Makefile` de la raíz solo lo usan `make` y `make flash` desde la terminal: hace el mismo borrado, programación y verificación, y no mejora el flasheo. El usuario temía perder F8 si lo agregaba, pero `manual/Blink_CH32V203K8T` ya tenía las dos formas funcionando. El problema de Flash que recordaba del Blink de Claude fue la falta del `.wvproj` (entrada del 2026-09-27), no el `Makefile`. A pedido del usuario, Claude lo copió al proyecto.
 - **Plan del proyecto manual:** una perilla por paso. El usuario escribe el código; Claude explica y revisa. La última columna indica dónde compararlo en `claude/RelojHSI_CH32V203K8T/User/main.c`:
 
 | Paso | Perilla | Qué se debería ver | Para comparar |
@@ -297,7 +298,8 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
 | 6 | HSE encendido/apagado, con el LSI como regla | El enganche | `e2b_enganche()`, `e2c_fase()` |
 
 ### Pendientes
-- [ ] Paso 0, punto 5: copiar el `Makefile` de `claude/Blink_CH32V203K8T` al proyecto y probar `make flash` (lo hace el usuario).
+- [x] Paso 0, punto 5: `Makefile` copiado sin cambios desde `claude/Blink_CH32V203K8T` (lo hizo Claude a pedido del usuario). `make flash` → `Verified OK`. En `obj/` conviven `CH32V203K8T6.hex` (de `make`) y `CLK_CH32V203K8T6_v1.hex` (de F7).
+- [ ] Confirmar que F8 en MRS2 sigue funcionando con el `Makefile` agregado (se espera que sí, como en `manual/Blink_CH32V203K8T`).
 - [ ] Paso 1 del plan.
 - [ ] Probar `Terminal: Create New Terminal`, `Open New External Terminal` y el guardado del log del monitor serie de MRS2.
 - [ ] `‹por confirmar›` si el monitor serie de MRS2 pide la velocidad o usa 115200 por defecto.
