@@ -285,6 +285,13 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
    - El valor de `RCC_CFGR0` es exactamente el OR de las macros que escribe `SetSysClockTo96_HSE()`: `RCC_SW_PLL | RCC_SWS_PLL | RCC_PPRE1_DIV2 | RCC_PLLSRC_HSE | RCC_PLLMULL12` (`ch32v20x.h`, l. 3904–3988).
    - Con el reloj en HSE, **el HSI sigue encendido**: `SystemInit()` lo enciende (l. 113 de `system_ch32v20x.c`) y nadie lo apaga.
    - Frente a la corrida con HSI de `claude/RelojHSI` (`0x03006e83` / `0x0528040a`, con MCO), solo cambian `HSEON`/`HSERDY` y `PLLSRC` (y `MCO`, que activaba aquel programa).
+7. **`main.c` comentado línea por línea.** El usuario no entendía expresiones como `(unsigned)((ctlr & RCC_HSITRIM) >> 3)`, y pidió comentar cada línea.
+   - El encabezado de `imprimir_registros_reloj()` explica la extracción de un campo en tres pasos, con el valor medido (`0x03036E83 & 0x000000F8 = 0x80`, `0x80 >> 3 = 16`).
+   - Cada argumento lleva su máscara, sus bits y su rango. Las líneas de la plantilla quedaron explicadas (`NVIC_PriorityGroupConfig`, `SystemCoreClockUpdate`, `Delay_Init`, `USART_Printf_Init`, `DBGMCU_GetCHIPID`, `while(1)`), y el encabezado de WCH quedó intacto.
+   - Se comprobó con `gcc -fpreprocessed` que, sin comentarios, el código es idéntico al del commit anterior. `make` compila sin advertencias.
+   - **Dos correcciones de Claude:**
+     - Había dicho que sin `(unsigned)` aparecen advertencias de formato. Con los flags del proyecto (`-Wunused -Wuninitialized`) no aparecen; solo con `-Wall` (`-Wformat`), porque en este compilador `uint32_t` es `long unsigned int`. Se corrigió el consejo del `README.md` del proyecto.
+     - Había dicho que el mismo `ChipID` probaba que era el mismo chip. `DBGMCU_GetCHIPID()` identifica el modelo y la revisión (`CH32V203K8T-0x203205x0`, `ch32v20x_dbgmcu.c` l. 110), no cada chip.
 
 ### Problemas y cómo se resolvieron
 - **Proyecto creado fuera del repo:** como todavía no tenía cambios, se recreó con *Location* en `firmware/manual/`. Era más simple que copiarlo y corregir el nombre en cinco archivos.

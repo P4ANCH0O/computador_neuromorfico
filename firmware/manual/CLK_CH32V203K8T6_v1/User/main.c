@@ -20,6 +20,8 @@
  *con la configuracion de la plantilla (SYSCLK = HSE x 12 = 96 MHz).
  */
 
+/* debug.h trae printf por la UART y Delay_Ms/Delay_Us. A traves de
+ * ch32v20x.h trae tambien todos los registros y mascaras del chip. */
 #include "debug.h"
 
 /* Global typedef */
@@ -33,45 +35,73 @@
  *
  * @brief   Paso 1: imprime RCC_CTLR, RCC_CFGR0 y EXTEN_CTR, primero el
  *          valor crudo (hex) y despues cada campo por separado.
- *          Cada campo se extrae con (registro & MASCARA) >> posicion,
- *          donde posicion es el bit mas bajo del campo. Las mascaras
- *          estan en Peripheral/inc/ch32v20x.h.
+ *
+ *          Como se extrae un campo:  (registro & MASCARA) >> posicion
+ *          Ejemplo con HSITRIM y el valor medido en el paso 1a
+ *          (ctlr = 0x03036E83):
+ *
+ *          1) AND con la mascara: deja solo los bits del campo y pone en
+ *             0 todos los demas.
+ *               RCC_HSITRIM = 0x000000F8 = ...0000 1111 1000 (bits 7..3)
+ *               0x03036E83 & 0x000000F8 = 0x00000080 = 1000 0000
+ *
+ *          2) Corrimiento a la derecha (>>): baja el campo hasta el bit 0
+ *             para leerlo como un numero normal. Se corre tantas
+ *             posiciones como el numero del bit mas bajo del campo (3).
+ *               0x00000080 >> 3 = 0x10 = 1 0000 = 16   -> HSITRIM = 16
+ *
+ *          3) (unsigned): convierte el resultado a unsigned int, que es lo
+ *             que espera %u en printf. En este compilador uint32_t es
+ *             "long unsigned int": mide lo mismo (32 bits), pero es otro
+ *             tipo. Con los flags actuales no hay aviso; con -Wall el
+ *             compilador lo marcaria como error de formato.
+ *
+ *          Las mascaras estan en Peripheral/inc/ch32v20x.h (l. 3886-3988)
+ *          y el dibujo de cada registro en el manual de referencia.
  *
  * @return  none
  */
 void imprimir_registros_reloj(void)
 {
-    /* Se leen una sola vez, para que todos los campos sean del mismo instante */
-    uint32_t ctlr = RCC->CTLR;
-    uint32_t cfgr0 = RCC->CFGR0;
-    uint32_t exten = EXTEN->EXTEN_CTR;
+    /* RCC es un puntero a la estructura de registros del RCC, que esta en la
+     * direccion 0x40021000 (ch32v20x.h, l. 919). RCC->CTLR lee el registro
+     * real del hardware. Cada registro se lee una sola vez y se guarda en
+     * una variable, para que todos los campos impresos sean del mismo
+     * instante. */
+    uint32_t ctlr = RCC->CTLR;          /* Clock Control Register         [RM pag. 41-42]   */
+    uint32_t cfgr0 = RCC->CFGR0;        /* Clock Configuration Register 0 [RM pag. 43-45]   */
+    uint32_t exten = EXTEN->EXTEN_CTR;  /* Extended Control Register      [RM pag. 618-619] */
 
+    /* \r\n = retorno de carro + salto de linea: el fin de linea que esperan
+     * los monitores serie */
     printf("\r\n== Paso 1: registros del reloj ==\r\n");
 
-    /* RCC_CTLR: encendido (ON) y listo (RDY) de cada oscilador [RM pag. 41-42] */
+    /* RCC_CTLR: encendido (ON) y listo (RDY) de cada oscilador.
+     * %08x = hexadecimal con 8 digitos, rellenado con ceros a la izquierda */
     printf("RCC_CTLR  = 0x%08x\r\n", (unsigned)ctlr);
     printf("  HSION=%u HSIRDY=%u HSITRIM=%u HSICAL=%u\r\n",
-           (unsigned)((ctlr & RCC_HSION) >> 0),
-           (unsigned)((ctlr & RCC_HSIRDY) >> 1),
-           (unsigned)((ctlr & RCC_HSITRIM) >> 3),
-           (unsigned)((ctlr & RCC_HSICAL) >> 8));
+           (unsigned)((ctlr & RCC_HSION) >> 0),     /* 0x00000001: bit 0       -> 0 o 1 (>> 0 no mueve nada) */
+           (unsigned)((ctlr & RCC_HSIRDY) >> 1),    /* 0x00000002: bit 1       -> 0 o 1   */
+           (unsigned)((ctlr & RCC_HSITRIM) >> 3),   /* 0x000000F8: bits 7..3   -> 0..31   */
+           (unsigned)((ctlr & RCC_HSICAL) >> 8));   /* 0x0000FF00: bits 15..8  -> 0..255  */
     printf("  HSEON=%u HSERDY=%u PLLON=%u PLLRDY=%u\r\n",
-           (unsigned)((ctlr & RCC_HSEON) >> 16),
-           (unsigned)((ctlr & RCC_HSERDY) >> 17),
-           (unsigned)((ctlr & RCC_PLLON) >> 24),
-           (unsigned)((ctlr & RCC_PLLRDY) >> 25));
+           (unsigned)((ctlr & RCC_HSEON) >> 16),    /* 0x00010000: bit 16      -> 0 o 1   */
+           (unsigned)((ctlr & RCC_HSERDY) >> 17),   /* 0x00020000: bit 17      -> 0 o 1   */
+           (unsigned)((ctlr & RCC_PLLON) >> 24),    /* 0x01000000: bit 24      -> 0 o 1   */
+           (unsigned)((ctlr & RCC_PLLRDY) >> 25));  /* 0x02000000: bit 25      -> 0 o 1   */
 
-    /* RCC_CFGR0: quien maneja el sistema y como se arma el PLL [RM pag. 43-45].
+    /* RCC_CFGR0: quien maneja el sistema y como se arma el PLL.
      * PLLMUL se imprime como el numero del campo: la tabla de la pag. 44
-     * dice a que multiplicador corresponde. */
+     * dice a que multiplicador corresponde (1010 = 10 -> x12). */
     printf("RCC_CFGR0 = 0x%08x\r\n", (unsigned)cfgr0);
     printf("  SWS=%u (0=HSI 1=HSE 2=PLL)  PLLSRC=%u (0=HSI 1=HSE)  PLLMUL=%u (campo)\r\n",
-           (unsigned)((cfgr0 & RCC_SWS) >> 2),
-           (unsigned)((cfgr0 & RCC_PLLSRC) >> 16),
-           (unsigned)((cfgr0 & RCC_PLLMULL) >> 18));
+           (unsigned)((cfgr0 & RCC_SWS) >> 2),      /* 0x0000000C: bits 3..2   -> 0..3    */
+           (unsigned)((cfgr0 & RCC_PLLSRC) >> 16),  /* 0x00010000: bit 16      -> 0 o 1   */
+           (unsigned)((cfgr0 & RCC_PLLMULL) >> 18)); /* 0x003C0000: bits 21..18 -> 0..15  */
 
-    /* EXTEN_CTR.HSIPRE: 1 = el HSI entra al PLL sin dividir por 2 [RM pag. 618-619] */
-    printf("EXTEN_CTR.HSIPRE=%u\r\n", (unsigned)((exten & EXTEN_PLL_HSI_PRE) >> 4));
+    /* EXTEN_CTR.HSIPRE: 1 = el HSI entra al PLL sin dividir por 2 */
+    printf("EXTEN_CTR.HSIPRE=%u\r\n",
+           (unsigned)((exten & EXTEN_PLL_HSI_PRE) >> 4)); /* 0x00000010: bit 4 -> 0 o 1 */
 }
 
 /*********************************************************************
@@ -83,16 +113,39 @@ void imprimir_registros_reloj(void)
  */
 int main(void)
 {
+    /* Reparte los bits de prioridad de las interrupciones: 1 bit para
+     * preempcion y el resto para subprioridad. Solo guarda la opcion; la usa
+     * NVIC_Init cuando se configure una interrupcion (paso 3, TIM1). */
     NVIC_PriorityGroupConfig(NVIC_PriorityGroup_1);
+
+    /* Calcula SystemCoreClock a partir de los registros del RCC y de las
+     * constantes HSI_VALUE y HSE_VALUE (8 MHz). No mide nada
+     * (system_ch32v20x.c, l. 130). */
     SystemCoreClockUpdate();
+
+    /* Prepara Delay_Us/Delay_Ms con el SysTick, a partir de SystemCoreClock.
+     * Si el reloj real no es el calculado, los retardos tampoco son exactos
+     * (eso se mide en el paso 2). */
     Delay_Init();
+
+    /* Configura USART1: TX en PA9, 115200 baudios, 8N1, y manda printf por
+     * ahi. PA9 va al RX del WCH-LinkE, que lo entrega al PC como /dev/ttyACM0. */
     USART_Printf_Init(115200);
+
+    /* Frecuencia calculada (no medida) del reloj del sistema */
     printf("SystemClk:%d\r\n", SystemCoreClock);
+    /* Identifica el modelo y la revision del chip (CH32V203K8T: 0x203205x0,
+     * ch32v20x_dbgmcu.c l. 110). No es un numero de serie: todos los K8T de
+     * la misma revision dan el mismo valor. */
     printf( "ChipID:%08x\r\n", DBGMCU_GetCHIPID() );
     printf("This is printf example\r\n");
 
+    /* Paso 1a. Va despues de USART_Printf_Init, porque antes printf no tiene
+     * por donde salir. */
     imprimir_registros_reloj();
 
+    /* Sin sistema operativo, main no debe terminar: no hay a donde volver.
+     * Este lazo vacio mantiene el programa vivo. */
     while(1)
     {
     }

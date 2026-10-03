@@ -116,7 +116,9 @@ En tu `main.c`, después de los `printf` de la plantilla:
 
 3. **Antes de flashear,** anota qué valores esperas según el manual. Después flashea y compara.
 
-**Consejo:** al imprimir con `%u` o `%x`, convierte cada valor a `(unsigned)`. En este compilador, `uint32_t` no es exactamente `unsigned int`, y sin la conversión aparecen advertencias de formato.
+**Consejo:** al imprimir con `%u` o `%x`, convierte cada valor a `(unsigned)`. En este compilador, `uint32_t` es `long unsigned int`: mide lo mismo que `unsigned int` (32 bits), pero es otro tipo. Con los flags actuales del proyecto no aparece ningún aviso. Con `-Wall`, el compilador lo marca como error de formato (`-Wformat`). La conversión deja el tipo correcto en cualquier caso.
+
+**Código comentado:** `User/main.c` tiene cada línea del paso 1a comentada. El encabezado de `imprimir_registros_reloj()` explica, con el valor medido `0x03036E83`, cómo se extrae un campo en tres pasos: AND con la máscara, corrimiento y conversión.
 
 ### 1b. Mover la perilla: de HSE a HSI
 
