@@ -41,7 +41,8 @@ computador_neuromorfico/
 └── firmware/
     ├── manual/                ← proyectos que escribe el usuario desde cero, para aprender
     │   ├── Blink_CH32V203K8T/
-    │   └── EXTI_CH32V203K8T/
+    │   ├── EXTI_CH32V203K8T/
+    │   └── CLK_CH32V203K8T6_v1/ ← perillas del reloj paso a paso (en curso)
     └── claude/                ← proyectos armados por Claude Code
         ├── Blink_CH32V203K8T/ ← prueba del entorno (blink LED1/LED2)
         └── RelojHSI_CH32V203K8T/ ← mide el HSI contra el cristal (E1–E3, enganche HSI↔HSE)

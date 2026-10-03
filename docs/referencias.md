@@ -44,7 +44,7 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 
 | ID | Qué | Ruta | Usada para |
 |---|---|---|---|
-| L1 | Plantilla CH32V203K8T (NoneOS) | `/usr/share/MRS2/MRS-linux-x64/resources/app/resources/linux/components/WCH/SDK/default/RISC-V/CH32V203/NoneOS/CH32V203K8T.zip` | Base de `firmware/claude/Blink_CH32V203K8T` y `firmware/manual/Blink_CH32V203K8T` |
+| L1 | Plantilla CH32V203K8T (NoneOS) | `/usr/share/MRS2/MRS-linux-x64/resources/app/resources/linux/components/WCH/SDK/default/RISC-V/CH32V203/NoneOS/CH32V203K8T.zip` | Base de `firmware/claude/Blink_CH32V203K8T`, `firmware/manual/Blink_CH32V203K8T` y `firmware/manual/CLK_CH32V203K8T6_v1` (2026-10-03: el proyecto nuevo es idéntico a la plantilla; trae `#define SYSCLK_FREQ_96MHz_HSE` en la l. 25 de `User/system_ch32v20x.c`). En `Peripheral/inc/ch32v20x_dbgmcu.h` (l. 29) está `DBGMCU_TIM1_STOP`, que congela TIM1 cuando el depurador detiene la CPU |
 | L2 | Configuración de procesador CH32V203 | `…/SDK/default/RISC-V/CH32V203/NoneOS/CH32V203-targetProcessor.json` | Flags `-march`/`-mabi` del Makefile, toolchain por defecto GCC8 |
 | L3 | SVD CH32V203 | `…/SDK/default/RISC-V/CH32V203/NoneOS/CH32V203xx.svd` | Mapa de registros (para depurar) |
 | L4 | Config OpenOCD WCH RISC-V | `…/components/WCH/OpenOCD/OpenOCD/bin/wch-riscv.cfg` | `make flash` (driver `wlinke`, transporte `sdi`, flash bank `wch_riscv`) |
@@ -57,6 +57,8 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 | L11 | Copia local de R15 | `docs/CH32V203DS0-V2.8-EN.pdf` (no está en git) | Lectura offline del datasheet (tablas eléctricas de los osciladores) |
 | L12 | Código de arranque y reloj del proyecto EXTI (viene de la plantilla L1) | `firmware/manual/EXTI_CH32V203K8T/Startup/startup_ch32v20x_D6.S` (l. 249 `jal SystemInit`), `User/system_ch32v20x.c` (`SystemInit`, `SetSysClockTo96_HSE`, `SetSysClockTo96_HSI`, `SystemCoreClockUpdate`), `Peripheral/inc/ch32v20x.h` (`HSE_VALUE`, `HSI_VALUE`, `HSE_STARTUP_TIMEOUT`) | Seguir la secuencia real de reloj desde el reset hasta `main()` |
 | L13 | Paquete EVT de WCH `CH32V20xEVT.ZIP` (versión 2026.07, igual a `EVT/EXAM/` de R4) | `~/Downloads/CH32V20xEVT/EVT/EXAM/RCC/HSI_Calibration/User/main.c` y `…/RCC/MCO/User/main.c` (no está en git) | Base de `firmware/claude/RelojHSI_CH32V203K8T`: medir el HSI con el RTC en HSE/128 y una ventana de TIM1, la detección de /128 o /512 por el registro `0x40022030` y MCO = HSI en PA8. Se detectó que su `TIM_Period = 10000` da 10 001 tics por ventana (sesgo de 100 ppm) |
+| L14 | Archivos de la aplicación MounRiver Studio II | `/usr/share/MRS2/MRS-linux-x64/resources/app/product.json` (`nameLong: MounRiver Studio 2`, base VS Code 1.80) y `…/resources/app/node_modules.asar.unpacked/node-pty` | Saber que MRS2 es un derivado de VS Code con terminal integrada (oculta en los menús, accesible con `Ctrl+Shift+P`) |
+| L15 | Información de paquetes de Arch (`pacman -Si`, 2026-10-03) | `pulseview` 0.4.2-21, `sigrok-cli` 0.7.2-3, `iverilog` 13.0-1, `gtkwave` 3.3.128-1, `verilator` 5.052-1, todos en el repo `extra` | Evaluar herramientas para ver relojes en el tiempo: analizador lógico (PulseView) y simulación HDL (descartada) |
 
 ### Rutas útiles del sistema
 

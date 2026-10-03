@@ -61,4 +61,5 @@ En 🐧 Omarchy, para revisar los mensajes UART (por ejemplo `led on` / `led off
 El equivalente en Windows es el mismo que ya está en el §6 de esta guía: abrir el `COMx` a 115200 baudios con **PuTTY** (modo *Serial*) o con el monitor serie del IDE de Arduino / MounRiver Studio. Cualquiera de esos muestra los mensajes recibidos igual que `picocom`/`screen` en Linux.
 
 - ⚠️ Sin verificar en un PC con Windows real.
+- **Monitor serie de MounRiver Studio II:** en Linux no está en los menús; se abre con `Ctrl+Shift+P` → `open serial terminal` → elegir el puerto (ver [linux-omarchy.md §8](linux-omarchy.md#8-dentro-de-mounriver-studio-ii-compilar-flashear-monitor-serie-y-terminal)). En Windows debería ser igual, eligiendo el `COMx` del WCH-LinkE. ⚠️ Verificado solo en Linux.
 - `‹por confirmar›`: si se instala Git for Windows / MSYS2 (§5), en teoría trae o se le puede instalar `screen` vía `pacman` de MSYS2; no se probó ni hay fuente oficial citada para eso, así que no se recomienda como reemplazo mientras no se confirme.

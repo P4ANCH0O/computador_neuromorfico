@@ -16,8 +16,9 @@ Cada paso tiene su versión para los dos sistemas. Las guías completas son:
 | 6 | Verificar el Link | `lsusb -d 1a86:` → `8010` | ✅ | Administrador de dispositivos → `WCH-Link` | ⚠️ |
 | 7 | Compilar por CLI | `make` | ✅ | `make` en Git Bash | ⚠️ |
 | 8 | Flashear por CLI | `make flash` (`openocd-mrs2-riscv`) | ✅ | `make flash` (`openocd.exe` del IDE) | ⚠️ |
-| 9 | Compilar y flashear desde el IDE | pendiente | ⚠️ | *Build* / *Download* | ⚠️ |
+| 9 | Compilar y flashear desde el IDE | F7 (*Build Project*) / F8 (*Flash Download*); el resultado sale en *Output* → *Download Output* (ver linux-omarchy.md §8) | ✅ | *Build* / *Download* | ⚠️ |
 | 10 | Monitor de puerto serie (leer mensajes UART) | `picocom` / `screen` (repos oficiales, `sudo pacman -S picocom screen`) | ✅ | Sin equivalente nativo; usar PuTTY u otro programa de terminal serie sobre `COMx` (ya descrito en windows.md §6) | ⚠️ |
+| 11 | Monitor serie y terminal **dentro** de MRS2 | No hay menú *Terminal*: `Ctrl+Shift+P` → `open serial terminal` → `/dev/ttyACM0` (ver linux-omarchy.md §8) | ✅ | Igual, con el puerto `COMx` (ver windows.md §7) | ⚠️ |
 
 ## Diferencias clave
 
@@ -27,4 +28,4 @@ Cada paso tiene su versión para los dos sistemas. Las guías completas son:
 | Cambiar el modo del Link sin botón | solo desde el IDE (OpenOCD no puede) | IDE o WCH-LinkUtility |
 | Rutas del SDK de WCH | `/usr/share/MRS2/…/resources/linux/components/WCH/` | `‹instalación›\…\resources\win32\components\WCH\` (por confirmar) |
 | Finales de línea | los archivos de WCH vienen en CRLF; mantenerlos así | nativo |
-| Monitor de puerto serie | `picocom`/`screen` (paquetes oficiales, `pacman`, no AUR) | PuTTY / monitor del IDE (Arduino, MRS2) |
+| Monitor de puerto serie | `picocom`/`screen` (paquetes oficiales, `pacman`, no AUR) o el monitor de MRS2 (`open serial terminal`) | PuTTY / monitor del IDE (Arduino, MRS2) |

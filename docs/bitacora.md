@@ -247,3 +247,59 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
 - [ ] Repetir E2 en caliente y en frío para ver la deriva térmica real.
 - [ ] Medir la tolerancia del receptor de un **CH32** (lazo USART1 → USART2 con un BRR desajustado, requiere un jumper PA9 → PA3).
 - [ ] E4 con una segunda placa: ¿dos CH32V203 conectados se enganchan entre sí?
+
+---
+
+## 2026-10-03 — Repaso de los relojes y proyecto `manual/CLK_CH32V203K8T6_v1` (paso 0)
+
+**Objetivo:** entender qué hace `claude/RelojHSI_CH32V203K8T` y qué "perillas" mueve, y empezar un proyecto propio en `firmware/manual/` para reproducirlo paso a paso. En este proyecto el usuario escribe el código y Claude solo da instrucciones.
+
+### Qué se hizo
+1. **Repaso de RelojHSI.** Respecto de la plantilla [L1] solo cambian dos cosas: `SYSCLK_FREQ_96MHz_HSI` y un `main.c` nuevo.
+   - Medición: TIM1, que va con el HSI, abre ventanas de 500 ms, y el RTC (HSE/512) cuenta tics del cristal durante cada ventana.
+   - Perillas: `HSITRIM`, el `BRR` de la USART1, y el HSE encendido o apagado (con el LSI como regla).
+2. **¿Se pueden ver los relojes paso a paso, como en una simulación de Vivado?** El usuario viene de SystemVerilog con Xilinx. Conclusión:
+   - WCH no publica el RTL, y los osciladores son analógicos: ningún simulador digital reproduce el enganche HSI↔HSE.
+   - Al detener la CPU con el depurador, los osciladores y el RTC siguen corriendo. TIM1 también, salvo que se active `DBGMCU_TIM1_STOP` [L1, `Peripheral/inc/ch32v20x_dbgmcu.h` l. 29]. Un breakpoint en la interrupción de TIM1 arruina la medición.
+   - Equivalentes por nivel:
+     - **Configuración:** depurador de MRS2 recorriendo `SetSysClockTo96_HSI()` y mirando los registros del RCC [L3].
+     - **Señal real:** analizador lógico + PulseView [L15].
+     - **Modelo:** Verilog simulado en Icarus + GTKWave [L15]. **El usuario lo descartó.**
+3. **Proyecto `firmware/manual/CLK_CH32V203K8T6_v1/`**, creado por el usuario con el asistente de MRS2.
+   - El primer intento (`CLK_CH32V203K8T6_v0`) quedó en `~/mounriver-studio-projects/` porque no se cambió *Location*. Se recreó como `_v1` con *Location* en `firmware/manual/`.
+   - Revisión de Claude:
+     - El nombre interno es el mismo en `.project`, `.template`, `.launch` y `.wvproj`, y ninguno apunta a la carpeta vieja.
+     - `obj/` y `.mrs/` quedan ignorados, y el CRLF está intacto.
+     - El código es idéntico a la plantilla [L1], con el reloj del sistema desde el HSE (`SYSCLK_FREQ_96MHz_HSE`).
+   - F7 + F8 → `Verify Finished`. La placa imprimió `SystemClk:96000000`, `ChipID:20320510` y `This is printf example`.
+4. **Terminal y monitor serie de MRS2:** documentados en [instalacion/linux-omarchy.md §8](instalacion/linux-omarchy.md) y en la fila 11 de [instalacion/README.md](instalacion/README.md). La fila 9 (compilar y flashear desde el IDE) pasa a ✅ en Linux.
+
+### Problemas y cómo se resolvieron
+- **Proyecto creado fuera del repo:** como todavía no tenía cambios, se recreó con *Location* en `firmware/manual/`. Era más simple que copiarlo y corregir el nombre en cinco archivos.
+- **No se encontraba la terminal de MRS2:**
+  - La barra de menús no tiene *Terminal* ni *View*, y el panel solo muestra *Problems*, *Output* y *Debug Console*.
+  - ``Ctrl+Shift+` `` no hace nada con el teclado `latam`, y *Output* no es una terminal.
+  - Claude primero dijo que el IDE traía la terminal visible y después que no la tenía. La paleta de comandos (`Ctrl+Shift+P`) mostró que existe pero está oculta [L14]: `open serial terminal` es el monitor serie (✅ verificado), y `Terminal: Create New Terminal` es un shell (sin probar).
+
+### Decisiones
+- El usuario eligió el nombre `CLK_CH32V203K8T6_v1`, que no sigue exactamente el formato `<Etapa>_<MCU>` de los otros proyectos manuales.
+- Se descarta el modelo en Verilog.
+- **Plan del proyecto manual:** una perilla por paso. El usuario escribe el código; Claude explica y revisa. La última columna indica dónde compararlo en `claude/RelojHSI_CH32V203K8T/User/main.c`:
+
+| Paso | Perilla | Qué se debería ver | Para comparar |
+|---|---|---|---|
+| 0 | Ninguna (la plantilla) | `SystemClk:96000000` ✅ | — |
+| 1 | Fuente del reloj del sistema (`SYSCLK_FREQ_96MHz_HSE` → `_HSI`), imprimiendo `RCC_CTLR` y `RCC_CFGR0` | `SWS=2`, `PLLSRC=0`, `HSITRIM=16` y el `HSICAL` del chip | `e1_estado()` |
+| 2 | La regla: el RTC contando HSE/512 | Unos 15 700 tics por `Delay_Ms(1000)`, en lugar de 15 625 | `rtc_init()` |
+| 3 | Ventana de 500 ms con la interrupción de TIM1 | Unos 7856 tics por ventana → f_HSI | `tim1_ventana_init()`, `hsi_hz()` |
+| 4 | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | `trim_ir_a()`, `e2_barrido()` |
+| 5 | `BRR` de la USART1 | El límite de la UART | `e3b_brr()` |
+| 6 | HSE encendido/apagado, con el LSI como regla | El enganche | `e2b_enganche()`, `e2c_fase()` |
+
+### Pendientes
+- [ ] Paso 0, punto 5: copiar el `Makefile` de `claude/Blink_CH32V203K8T` al proyecto y probar `make flash` (lo hace el usuario).
+- [ ] Paso 1 del plan.
+- [ ] Probar `Terminal: Create New Terminal`, `Open New External Terminal` y el guardado del log del monitor serie de MRS2.
+- [ ] `‹por confirmar›` si el monitor serie de MRS2 pide la velocidad o usa 115200 por defecto.
+- [ ] 🪟 Probar el monitor serie de MRS2 en Windows (⚠️).
+- [ ] El usuario decide si borra `~/mounriver-studio-projects/CLK_CH32V203K8T6_v0/` (está fuera del repo).

@@ -138,3 +138,30 @@ screen /dev/ttyACM0 115200
 | `screen -X quit` (desde otra terminal, sin reengancharla) | Termina una sesión desenganchada sin volver a entrar a ella [L9] |
 
 > Si `screen -r` avisa que hay más de una sesión, hay que indicar cuál con el prefijo `pid.tty.host` que lista `screen -ls`.
+
+## 8. Dentro de MounRiver Studio II: compilar, flashear, monitor serie y terminal
+
+Verificado el 2026-10-03 con el proyecto `firmware/manual/CLK_CH32V203K8T6_v1`, abierto directamente desde el repo.
+
+### Compilar y flashear
+
+- **F7** (*Build Project*) compila y **F8** (*Flash Download*) graba la placa por el WCH-LinkE.
+- El resultado sale en el panel de abajo, pestaña **Output**. El desplegable de la derecha elige qué registro se ve: *Build Output*, *Debug Output* o *Download Output*. Un flasheo correcto termina con `Erase Finished`, `Program Finished`, `Verify Finished`, `Reset Finished` y `Operations Finished`.
+- *Output* **no es una terminal**: es solo para leer, no se puede escribir en ella.
+
+### Monitor serie (equivalente a `picocom`) ✅
+
+MRS2 **no muestra el menú *Terminal*** (la barra tiene *File, Edit, Project, Debug, Tools, Flash, Window, Help*), y el atajo de VS Code ``Ctrl+Shift+` `` no hace nada con el teclado `latam` de Omarchy. Todo se abre desde la **paleta de comandos**:
+
+1. `Ctrl+Shift+P` y escribir `terminal`.
+2. Elegir **`open serial terminal`**.
+3. En la lista de puertos, elegir **`/dev/ttyACM0  wch.cn`** (el puerto serie del WCH-LinkE). Los `/dev/ttyS*` son puertos del PC sin nada conectado.
+4. Aparece una pestaña **Terminal** con `PORT: /dev/ttyACM0` y el mensaje `(/dev/ttyACM0) CONNECTED`. Al resetear o flashear se ve la salida del `printf` (115200 baudios). `‹por confirmar›` si el IDE pide la velocidad o usa 115200 por defecto: en la prueba la salida se leyó bien.
+
+Cuidados:
+- Solo un programa a la vez puede abrir `/dev/ttyACM0`: si `picocom` está abierto en otra terminal, hay que cerrarlo antes.
+- La paleta también ofrece *Save the log of the current terminal* y *Stop saving the log…* para guardar lo recibido en un archivo. ⚠️ Sin probar.
+
+### Terminal de comandos integrada ⚠️
+
+MRS2 está construido sobre VS Code 1.80 y trae el componente de terminal (`node-pty`) [L14]. La paleta muestra **`Terminal: Create New Terminal`** (un shell dentro del IDE, en la carpeta del proyecto) y **`Open New External Terminal`** (`Ctrl+Shift+C`, abre un programa de terminal del sistema). ⚠️ Ninguna de las dos se probó todavía. Usar la terminal de Omarchy es equivalente.
