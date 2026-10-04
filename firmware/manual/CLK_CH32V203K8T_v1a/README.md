@@ -61,7 +61,7 @@ Cada paso tiene siempre las mismas partes:
 | Paso | Perilla | Qué se debería ver | Estado |
 |---|---|---|---|
 | [0](#paso-0-crear-el-proyecto) | Ninguna (la plantilla) | `SystemClk:96000000` | ✅ 2026-10-03 |
-| [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03 · 1b ✅ 2026-10-04 (en `CLK_CH32V203K8T_v1b`) · 1c opcional |
+| [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03 · 1b ✅ 2026-10-04 (`CLK_CH32V203K8T_v1b`) · 1c: traza ✅ (`CLK_CH32V203K8T_v1c`), falta el depurador |
 | [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ⬜ |
 | [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7856 tics por ventana → f_HSI | ⬜ |
 | [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ⬜ |
@@ -144,6 +144,8 @@ Compila, flashea y compara con lo que obtuviste en 1a.
 ### Opcional: con el depurador
 
 Pon un breakpoint en `SetSysClockTo96_HSI()` (línea 874 de `system_ch32v20x.c`) y entra a depurar. Avanza línea por línea mirando `RCC_CTLR` y `RCC_CFGR0` en la vista de registros de periféricos: verás `PLLON`, luego `PLLRDY`, luego `SW` y al final `SWS`. `‹por confirmar›` cómo se llama esa vista en MRS2.
+
+> **Paso 1c, listo en [`CLK_CH32V203K8T_v1c`](../CLK_CH32V203K8T_v1c/)** (2026-10-04). Es el 1b más una **traza**: `SetSysClockTo96_HSI()` guarda los registros después de cada paso, y `main()` los imprime como tabla. Ahí la función empieza en la **l. 898** y la primera instrucción está en la **l. 900**. En el depurador puedes agregar `traza_reloj` y `traza_n` al panel Watch, en lugar de buscar la vista de registros. Lo más interesante es comparar la fila 4 de la traza (`PLLON=1`, `PLLRDY=0`: el PLL tardó 184 vueltas en engancharse) con lo que ves al avanzar paso a paso.
 
 ### Preguntas para pensar
 

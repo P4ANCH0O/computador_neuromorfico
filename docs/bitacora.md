@@ -389,9 +389,41 @@ A pedido del usuario, el proyecto del paso 1a se renombró para formar serie con
 - **Verificación:** el XML de `.project` y `.launch` es válido, el nombre interno coincide con la carpeta en los cuatro archivos, y `make` compila sin advertencias. Falta que el usuario abra el proyecto en MRS2 desde la ruta nueva y pruebe F7/F8. La lista de recientes de MRS2 todavía muestra la ruta vieja.
 - **Hallazgo: `make` y F7 comparten los `.o`.** Los dos sistemas de build escriben en las mismas rutas (`obj/User/main.o`, etc.), y `make` reutiliza un `.o` si es más nuevo que su fuente. Con el mismo código, el binario del 1a medía 8512 bytes antes de `make clean` y 8564 después. Lo más probable es que antes se enlazaran objetos compilados por MRS2 (`-march=rv32imacxw`). Funcionaba, pero el resultado de `make` dependía de cuál de los dos compiló al último. Hasta corregir el `Makefile`, conviene hacer `make clean` antes de `make flash` si se compiló con F7.
 
+### Paso 1c: proyecto `CLK_CH32V203K8T_v1c` con una traza de la secuencia
+El usuario creó `CLK_CH32V203K8T_v1c` con el asistente de MRS2: la plantilla [L1], con nombre interno coherente. Pidió dejarlo listo para revisar el paso 1c.
+- **Base:** `main.c`, `system_ch32v20x.c` (HSI activo) y `Makefile` copiados de `_v1b`.
+- **Traza agregada por Claude** (marcada `/* Paso 1c */`, sin tocar las líneas de WCH):
+  - `system_ch32v20x.h`: el tipo `traza_reloj_t` y las declaraciones `extern`.
+  - `system_ch32v20x.c`: las variables `traza_reloj[8]`, `traza_n`, `espera_pllrdy` y `espera_sws`, y la función `traza()` (l. 74–94). `SetSysClockTo96_HSI()` (l. 898) llama a `traza()` después de cada paso (l. 900–936), y cuenta las vueltas de los dos `while` de espera.
+  - Se puede guardar en variables globales durante `SystemInit()` porque el arranque limpia `.bss` antes de llamarla (`startup_ch32v20x_D6.S`, l. 226–233 y l. 249).
+  - `main.c`: `imprimir_traza_reloj()` imprime la secuencia como tabla.
+- **Verificado con `make flash`:**
+
+```
+paso                              RCC_CTLR   RCC_CFGR0  HSIPRE PLLSRC PLLMUL PLLON PLLRDY SW SWS
+0 inicio (despues de SystemInit)  0x00006e83 0x00000000      0      0      0     0      0  0   0
+1 HSIPRE=1                        0x00006e83 0x00000000      1      0      0     0      0  0   0
+2 prescalers HPRE PPRE2 PPRE1     0x00006e83 0x00000400      1      0      0     0      0  0   0
+3 PLLSRC=HSI PLLMUL=x12           0x00006e83 0x00280400      1      0     10     0      0  0   0
+4 PLLON=1                         0x01006e83 0x00280400      1      0     10     1      0  0   0
+5 PLLRDY=1                        0x03006e83 0x00280400      1      0     10     1      1  0   0
+6 SW=PLL                          0x03006e83 0x0028040a      1      0     10     1      1  2   2
+7 SWS=PLL                         0x03006e83 0x0028040a      1      0     10     1      1  2   2
+Vueltas esperando PLLRDY=1 : 184
+Vueltas esperando SWS=PLL  : 0
+```
+
+- **Qué muestra la traza:**
+  - El valor de reset que se dedujo en la sesión del 2026-10-03 (`0x00006E83`, `0x00000000`) es correcto.
+  - El PLL **no** está enganchado justo después de `PLLON=1` (fila 4: `PLLRDY=0`). Tardó 184 vueltas del `while`, con la CPU todavía en el HSI a 8 MHz.
+  - El cambio de `SW` a `SWS` es tan rápido que la fila 6 ya muestra `SWS=2`, y el `while` de espera dio 0 vueltas.
+  - Con el depurador esto no se puede ver: mientras la CPU está detenida, el PLL se engancha igual.
+- **`.cproject` sin cambios:** se quería bajar la optimización de `-Os` a `-Og` para depurar, pero no se encontró en MRS2 la lista de valores válidos de esa opción, y editarla a mano podría romper la compilación del IDE. Si se cambia, se hace desde la configuración del proyecto en MRS2.
+- **`make clean` después de verificar**, para que el F7 de MRS2 compile sus propios objetos y no reutilice los de `make` (ver "`make` y F7 comparten los `.o`").
+
 ### Pendientes
 - [ ] El usuario responde las preguntas del paso 1b en *Mis notas*: ¿por qué `SystemClk` sigue en 96 MHz?, ¿qué tienen que ver `HSIPRE=1` y `RCC_PLLSRC_HSI_Div2`?, ¿el cristal sigue encendido?
-- [ ] Paso 1c (opcional): recorrer `SetSysClockTo96_HSI()` (l. 876) con el depurador, que se detiene en `handle_reset` según el `.launch`, y armar la tabla de la secuencia HSI. El usuario creó `CLK_CH32V203K8T_v1c` para esto (sin versionar).
+- [ ] Paso 1c con el depurador, en `_v1c`: breakpoint en la l. 900 de `system_ch32v20x.c`, Watch de `traza_reloj` y `traza_n`, y comparar lo que se ve al avanzar paso a paso con la traza (sobre todo la fila 4).
 - [ ] Paso 2: el RTC contando el cristal.
 - [ ] Abrir `CLK_CH32V203K8T_v1a` en MRS2 desde la ruta nueva y confirmar F7/F8.
 - [ ] Evaluar que el `Makefile` compile en una carpeta propia (por ejemplo, `obj-cli/`) para no mezclar objetos con MRS2. Afecta a todos los proyectos y al `.gitignore`.
