@@ -4,6 +4,8 @@
 
 Solo cubre el **CH32V203K8T6** (familia `CH32V20x_D6`, LQFP32). Lo que el manual describe para otros chips de la familia está listado aparte, en la página de notas.
 
+> **Generado con Claude.** El esquema, el generador (`fuente/generar_esquema.py`) y este README los hizo Claude Code (modelo Claude Opus 5.5, de Anthropic) el 2026-10-04, a pedido del usuario. Claude buscó y verificó los datos en las copias locales del datasheet y del manual de referencia, escribió el código que dibuja las láminas y revisó cada lámina renderizada. Como cualquier documento generado, conviene contrastarlo con las fuentes citadas: cada bloque lleva su referencia `[n]` para hacerlo fácil.
+
 ## Contenido
 
 | Pág. | Lámina | Pregunta que responde |
