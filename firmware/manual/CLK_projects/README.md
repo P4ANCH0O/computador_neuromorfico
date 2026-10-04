@@ -12,6 +12,7 @@ Aquí se juntan las **preguntas para pensar** de cada paso del estudio del reloj
 | 2 | `CLK_projects/CLK_CH32V203K8T_v2` | 5 | 0 |
 | 3 | `CLK_projects/CLK_CH32V203K8T_v3` | 6 | 0 |
 | 4 | `CLK_projects/CLK_CH32V203K8T_v4` | 6 | 0 |
+| 5 | `CLK_projects/CLK_CH32V203K8T_v5` | 6 | 0 |
 
 ---
 
@@ -126,5 +127,35 @@ Datos: la tabla del barrido del v4 (bitácora del 2026-10-04), la tabla E2 de `c
 > Tu respuesta:
 
 **4.6** ⬜ Para el computador neuromórfico: con pasos de ~0,22 %, ¿con qué precisión podrías igualar el ritmo de dos nodos?
+
+> Tu respuesta:
+
+---
+
+## Paso 5: el `BRR` de la UART
+
+Datos: la salida del v5 (bitácora del 2026-10-04), las págs. 294–295 y 303 del manual, la tabla de precisión del HSI del datasheet (pág. 47) y las láminas 1 y 4 del esquema lógico.
+
+**5.1** ⬜ ¿Esto mide la tolerancia del CH32 o la del WCH-LinkE? ¿Cómo medirías la del CH32? (Pista: USART2 recibe por PA3.)
+
+> Tu respuesta:
+
+**5.2** ⬜ ¿Por qué con `HSITRIM` solo (paso 4) no alcanza para romper la UART?
+
+> Tu respuesta:
+
+**5.3** ⬜ Una trama 8N1 tiene 10 bits y el receptor muestrea cerca del centro de cada uno. ¿Cuánto error acumulado aguanta hasta el último bit? Compáralo con lo medido.
+
+> Tu respuesta:
+
+**5.4** ⬜ ¿Por qué el límite puede ser asimétrico?
+
+> Tu respuesta:
+
+**5.5** ⬜ El manual pide que la suma de errores no pase de ~3 %. Con dos nodos con HSI a −1,0 % y +1,6 % (de 0 a 70 °C), ¿alcanza? ¿Y de −40 a 85 °C (±2,2 %)?
+
+> Tu respuesta:
+
+**5.6** ⬜ Para el computador neuromórfico: ¿conviene la UART entre nodos con HSI, un protocolo que lleve su propio reloj (SPI), o calibrar cada nodo con `HSITRIM`?
 
 > Tu respuesta:

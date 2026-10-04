@@ -65,10 +65,10 @@ Cada paso tiene siempre las mismas partes:
 | [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v2`): 15 698–15 704 tics, −0,48 %; control: 15 625 exactos |
 | [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7850 tics por ventana → f_HSI | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v3`): 7849–7853 tics, −0,49 % |
 | [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v4`): −4,01 % a +2,88 %, trim 18 enganchado |
-| [5](#paso-5-el-brr-de-la-uart) | `BRR` de la UART | Dónde se rompe la UART | ⬜ |
+| [5](#paso-5-el-brr-de-la-uart) | `BRR` de la UART | Dónde se rompe la UART | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v5`): el WCH-LinkE aguanta −4,87 % a +6,16 % |
 | [6](#paso-6-hse-encendido-y-apagado) | HSE encendido/apagado, con el LSI como regla | El enganche HSI↔HSE | ⬜ |
 
-Los pasos 1 a 4 están detallados. Los pasos 5 y 6 están en versión resumida, y Claude los detalla con el mismo formato cuando llegues a cada uno.
+Los pasos 1 a 5 están detallados. El paso 6 está en versión resumida, y Claude los detalla con el mismo formato cuando llegues a cada uno.
 
 ---
 
@@ -453,19 +453,87 @@ Detén el programa después de un `trim_ir_a()` y mira `RCC_CTLR` en el panel Wa
 
 ## Paso 5: el `BRR` de la UART
 
-**Objetivo:** encontrar cuánto error de reloj tolera la UART antes de romperse.
+**Objetivo:** averiguar cuánto error de velocidad aguanta la UART antes de romperse. Es la pregunta práctica detrás del proyecto: si cada nodo usa su propio HSI, ¿cuánto pueden diferir sus relojes antes de que dejen de entenderse?
 
-**Lectura previa:** capítulo 18 (USART, pág. 293); generador de baudios y tolerancia (págs. 294–295: el manual garantiza al menos 3 %); `USARTx_BRR` (pág. 303).
+### La idea
 
-**Qué hacer:** imprimir una línea de prueba con el `BRR` desajustado de a poco, hacia arriba y hacia abajo, hasta que el texto llegue corrupto.
+```
+HSI (trim 18, enganchado: 8 MHz exactos) → PLL ×12 → PCLK2 = 96 MHz → USART1: baudios = PCLK2 / BRR → PA9 ──► RX del WCH-LinkE ──► /dev/ttyACM0
+                                                                       ▲                                        (recibe con SU propio reloj)
+                                                         la perilla: BRR = 16 × USARTDIV
+```
 
-**Qué deberías ver:** el receptor del WCH-LinkE tolera de −4,77 % a +6,15 %.
+- La UART del CH32 transmite con un reloj; el receptor (el WCH-LinkE) recibe con otro. Si las velocidades difieren demasiado, los bits se muestrean fuera de lugar y llega basura.
+- Con `HSITRIM` solo se alcanza de −4,01 % a +2,88 % (paso 4). Para buscar el límite hay que mover también el **`BRR`**: cada unidad lo cambia ≈ 0,12 % (1/833).
+- Con el trim 18 el HSI queda enganchado al cristal (paso 4), así que la velocidad del transmisor se conoce con precisión: el único error es el que se agrega con el `BRR`.
 
-**Preguntas:**
-- ¿Esto mide la tolerancia del CH32 o la del WCH-LinkE?
-- ¿Por qué con `HSITRIM` solo no alcanza para romper la UART?
+### Lectura previa
 
-**Para comparar:** `e3_uart()`, `e3b_brr()`.
+| Fuente | Qué buscar |
+|---|---|
+| RM pág. 293 | Cap. 18 (USART): qué es una trama 8N1 |
+| RM pág. 294–295 | §18.3: baudios = PCLK / (16 × USARTDIV), con USARTDIV = DIV_M + DIV_F/16; USART1 usa PCLK2. El ejemplo de 115 200 bps a 12 MHz, con 0,16 % de error. La tolerancia del receptor: la suma de los errores no debe pasar de ~3 % |
+| RM pág. 303 | `USARTx_BRR`: DIV_Mantissa [15:4] y DIV_Fraction [3:0]. Como BRR = 16 × USARTDIV, queda **baudios = PCLK2 / BRR** |
+| Esquema lógico, láminas 1 y 4 | PA9 → RX del WCH-LinkE; USART1 en el bus PB2 a 96 MHz |
+
+### Proyecto
+
+Crea `CLK_CH32V203K8T_v5` en `firmware/manual/CLK_projects/`. Parte del `v4`, que trae la regla (RTC más TIM1) y `trim_ir_a()`; el barrido de `HSITRIM` ya no hace falta.
+
+> Hecho el 2026-10-04 en [`CLK_projects/CLK_CH32V203K8T_v5`](../CLK_projects/CLK_CH32V203K8T_v5/). A pedido del usuario, Claude escribió el código. El resultado está al final de este paso.
+
+### 5a. Fijar la referencia
+
+Lleva la perilla al trim 18, descarta la ventana del cambio y mide f_HSI con 4 ventanas. Con eso, la frecuencia real del bus es PCLK2 = 12 × f_HSI.
+
+### 5b. Desajustar el `BRR`
+
+- Desde el valor normal (`USART1->BRR` = 833), de a **1 unidad** hacia abajo (más rápido, error positivo) y hacia arriba (más lento, error negativo), hasta ±9 %.
+- Para cada valor, en este orden:
+  1. espera a que salga el último bit (`TC`);
+  2. vuelve al `BRR` normal y anuncia, con texto legible, qué `BRR` y qué error vas a probar;
+  3. espera `TC`, escribe el `BRR` desajustado y manda una **línea de prueba** conocida, por ejemplo `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789`;
+  4. espera `TC` y deja la línea en reposo unos ms antes de volver al `BRR` normal.
+- Error de cada línea: `(PCLK2 real / BRR) / 115 200 − 1`.
+
+### 5c. Leer el resultado en el PC
+
+El CH32 solo transmite: no puede saber si la línea llegó bien. El límite se ve **en el PC**: en cada dirección, la última línea de prueba que llega intacta marca hasta dónde aguanta el receptor. Claude puede analizar la salida capturada con un script.
+
+### Qué deberías ver
+
+| | Valor de referencia |
+|---|---|
+| Líneas de prueba intactas | Desde un error negativo hasta uno positivo, sin huecos en el medio |
+| Límites del receptor del WCH-LinkE | ≈ −4,8 % y ≈ +6,2 %: lo que midió `claude/RelojHSI` (E3b) con pasos de 2 unidades |
+| Asimetría | Aguanta más hacia "más rápido" que hacia "más lento" |
+
+### Preguntas para pensar
+
+1. ¿Esto mide la tolerancia del CH32 o la del WCH-LinkE? ¿Cómo medirías la del CH32? (Pista: USART2 recibe por PA3.)
+2. ¿Por qué con `HSITRIM` solo (paso 4) no alcanza para romper la UART?
+3. Una trama 8N1 tiene 10 bits y el receptor muestrea cerca del centro de cada uno. ¿Cuánto error acumulado aguanta hasta el último bit? Compáralo con lo medido.
+4. ¿Por qué el límite puede ser asimétrico?
+5. El manual pide que la suma de errores no pase de ~3 %. Con dos nodos con HSI a −1,0 % y +1,6 % (de 0 a 70 °C, según el datasheet), ¿alcanza? ¿Y de −40 a 85 °C?
+6. Para el computador neuromórfico: ¿conviene la UART entre nodos con HSI, un protocolo que lleve su propio reloj (SPI), o calibrar cada nodo con `HSITRIM`?
+
+### Para comparar
+
+`e3_uart()` (l. 507) y `e3b_brr()` (l. 552) en `claude/RelojHSI_CH32V203K8T/User/main.c`.
+
+### Resultado (2026-10-04, `CLK_projects/CLK_CH32V203K8T_v5`)
+
+- **Referencia:** con el trim 18, f_HSI = **8 000 000 Hz** (enganchado), así que PCLK2 = 96 000 000 Hz. El `BRR` normal de 833 (DIV_M = 52, DIV_F = 1) da 115 246 bps (+0,04 %).
+- **150 pruebas**, de `BRR` = 764 a 915. El análisis se hizo en el PC con un script: para cada anuncio, se revisó si la línea siguiente llegó idéntica al patrón.
+
+| Sentido | Última línea intacta | Primera línea rota |
+|---|---|---|
+| Transmisor más rápido | `BRR` = 785 → **+6,16 %** | `BRR` = 784 → +6,29 % |
+| Transmisor más lento | `BRR` = 876 → **−4,87 %** | `BRR` = 877 → −4,98 % |
+
+- **El receptor del WCH-LinkE aguanta de −4,87 % a +6,16 %**, con resolución de ~0,12 %. El corte es limpio: después de la primera línea rota no llega ninguna intacta. Coincide con lo que midió `claude/RelojHSI` (E3b: −4,77 a +6,15 %, con pasos de 2).
+- **Lo primero que se rompe es el bit 7,** el último bit de datos: `D` (0x44) llega como `Ä` (0xC4). Cuando el transmisor va más **rápido**, se rompen letras y dígitos. Cuando va más **lento**, solo se rompen las letras: los dígitos `0`–`9` (bit 6 = 0) siguen llegando bien.
+- 💡 **Interpretación:** el centro de la ventana está en +0,65 %, no en 0. Puede ser que el receptor del Link muestree un poco después del centro de cada bit, o que su propio reloj esté corrido. No se comprobó.
 
 ---
 

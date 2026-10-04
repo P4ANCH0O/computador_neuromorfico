@@ -30,7 +30,7 @@ Más fotos en [documentation_photos/](documentation_photos/).
 | Interrupciones externas | `manual/EXTI_CH32V203K8T` | ⏳ | Proyecto creado; todavía tiene el código de la plantilla |
 | Teoría de relojes HSI vs HSE | [docs/conceptos/relojes-hsi-hse.md](docs/conceptos/relojes-hsi-hse.md) | ✅ | Por qué el reloj interno encaja con un sistema neuromórfico (GALS, sin reloj global) |
 | Medir el HSI contra el cristal | `claude/RelojHSI_CH32V203K8T` | ✅ 2026-10-02 | Con el trim de fábrica, el HSI va a −0,55 %. `HSITRIM` lo mueve de −4,05 % a +2,81 %. En el trim 18 se engancha en fase al cristal |
-| Las perillas del reloj, escritas a mano | `manual/CLK_CH32V203K8T_v1a` (pasos 0 y 1a), `manual/CLK_CH32V203K8T_v1b` (paso 1b), `manual/CLK_CH32V203K8T_v1c` (paso 1c), `manual/CLK_projects/CLK_CH32V203K8T_v2`, `_v3` y `_v4` (pasos 2 a 4) | ⏳ pasos 0 a 4 ✅ (falta el 1c con depurador) | Registros del RCC leídos y entendidos bit por bit ([sesión del 2026-10-03](docs/bitacoras_de_sesiones_/README.md)). Pasar de HSE a HSI cambia solo 4 bits. Con el RTC como regla, el HSI mide −0,48 % (pasos 2 y 3; el control con el cristal da error 0). `HSITRIM` lo mueve de −4,01 % a +2,88 %, con pasos de ~17,8 kHz, y en el trim 18 se engancha al cristal (paso 4). Preguntas de cada paso en [CLK_projects/README.md](firmware/manual/CLK_projects/README.md). Sigue el paso 5: el `BRR` de la UART |
+| Las perillas del reloj, escritas a mano | `manual/CLK_CH32V203K8T_v1a` (pasos 0 y 1a), `manual/CLK_CH32V203K8T_v1b` (paso 1b), `manual/CLK_CH32V203K8T_v1c` (paso 1c), `manual/CLK_projects/CLK_CH32V203K8T_v2` a `_v5` (pasos 2 a 5) | ⏳ pasos 0 a 5 ✅ (falta el 1c con depurador) | Registros del RCC leídos y entendidos bit por bit ([sesión del 2026-10-03](docs/bitacoras_de_sesiones_/README.md)). Pasar de HSE a HSI cambia solo 4 bits. Con el RTC como regla, el HSI mide −0,48 % (pasos 2 y 3; el control con el cristal da error 0). `HSITRIM` lo mueve de −4,01 % a +2,88 %, con pasos de ~17,8 kHz, y en el trim 18 se engancha al cristal (paso 4). La UART hacia el WCH-LinkE aguanta de −4,87 % a +6,16 % (paso 5). Preguntas de cada paso en [CLK_projects/README.md](firmware/manual/CLK_projects/README.md). Sigue el paso 6: el enganche HSI↔HSE |
 | Dos nodos comunicados por *spikes* (E4) | — | ⬜ | Requiere una segunda placa |
 
 ## Estructura
@@ -62,11 +62,12 @@ computador_neuromorfico/
     │   └── CLK_projects/        ← proyectos CLK desde el v2 (los v1 no se movieron: MRS2 guarda rutas absolutas); README = preguntas de cada paso
     │       ├── CLK_CH32V203K8T_v2/ ← paso 2: el RTC contando el cristal como regla para medir el HSI
     │       ├── CLK_CH32V203K8T_v3/ ← paso 3: ventanas de 500 ms hechas por TIM1 con interrupción
-    │       └── CLK_CH32V203K8T_v4/ ← paso 4: barrido de HSITRIM de 0 a 31
+    │       ├── CLK_CH32V203K8T_v4/ ← paso 4: barrido de HSITRIM de 0 a 31
+    │       └── CLK_CH32V203K8T_v5/ ← paso 5: BRR desajustado para encontrar el límite de la UART
     └── claude/                ← proyectos armados por Claude Code
         ├── Blink_CH32V203K8T/ ← prueba del entorno (blink LED1/LED2)
         ├── RelojHSI_CH32V203K8T/ ← mide el HSI contra el cristal (E1–E3, enganche HSI↔HSE)
-        └── CLK_projects/        ← respaldo de los proyectos CLK (v1a, v1b, v1c, v2, v3, v4), nombre interno *_claude
+        └── CLK_projects/        ← respaldo de los proyectos CLK (v1a a v5), nombre interno *_claude
 ```
 
 Cada etapa del firmware va en su propia carpeta dentro de `firmware/manual/` o `firmware/claude/`, según quién la escribió.

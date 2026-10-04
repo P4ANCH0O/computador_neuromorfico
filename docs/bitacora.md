@@ -601,5 +601,36 @@ Paso promedio: 17779 Hz
 
 ### Pendientes
 - [ ] El usuario responde las preguntas en `firmware/manual/CLK_projects/README.md`.
-- [ ] Paso 5: el `BRR` de la UART (el usuario ya creó `CLK_CH32V203K8T_v5`).
+- [x] Paso 5: el `BRR` de la UART (ver la entrada "Paso 5" más abajo).
 - [ ] Siguen abiertos: la prueba de MCO = HSI en PA8 y la aceleración del HSI en los primeros segundos.
+
+---
+
+## 2026-10-04 — Paso 5: el `BRR` de la UART (`manual/CLK_projects/CLK_CH32V203K8T_v5`)
+
+**Objetivo:** encontrar cuánto error de velocidad aguanta la UART antes de romperse, desajustando el `BRR` con el HSI enganchado al cristal como referencia.
+
+### Qué se hizo
+1. **Guía:** se detalló el paso 5 con datos verificados en [L10]: baudios = PCLK / (16 × USARTDIV), con USARTDIV = DIV_M + DIV_F/16, y USART1 en PCLK2 (pág. 294–295); tolerancia del receptor ~3 % (pág. 295); `USARTx_BRR`: DIV_Mantissa [15:4] y DIV_Fraction [3:0] (pág. 303). Como BRR = 16 × USARTDIV, baudios = PCLK2 / BRR. Las 6 preguntas se agregaron a `firmware/manual/CLK_projects/README.md`.
+2. **Proyecto:** el usuario creó `CLK_CH32V203K8T_v5` (plantilla [L1], nombre coherente, `.cproject` igual al del v4) y pidió seguir.
+3. **Código, escrito por Claude** a partir del v4:
+   - 5a: trim 18 como referencia, midiendo f_HSI con 4 ventanas;
+   - 5b: `probar_brr()` anuncia la prueba con el `BRR` normal, manda el patrón `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789` con el `BRR` desajustado y deja la línea en reposo 3 ms; antes de cada cambio de `BRR` espera la bandera `TC`;
+   - el desajuste va de a 1 unidad hacia los dos lados, hasta ±9 %;
+   - se quitaron el barrido de trim y su tabla; se agregaron `ppm_de()` e `imprimir_ppm()`.
+
+   CRLF y ASCII; `make` sin avisos (12 452 bytes). Después, `make clean` y respaldo en `firmware/claude/CLK_projects/CLK_CH32V203K8T_v5` (`_v5_claude`), que compila sin avisos y tiene código idéntico.
+4. **Resultado (`make flash`; captura binaria analizada en el PC con un script):**
+   - **Referencia:** f_HSI = 8 000 000 Hz en el trim 18, PCLK2 = 96 000 000 Hz. `BRR` = 833 (DIV_M = 52, DIV_F = 1) da 115 246 bps (+0,04 %).
+   - **150 pruebas** (`BRR` de 764 a 915). Transmisor más rápido: última intacta en `BRR` = 785 (**+6,16 %**), primera rota en 784 (+6,29 %). Transmisor más lento: última intacta en `BRR` = 876 (**−4,87 %**), primera rota en 877 (−4,98 %). En los dos sentidos el corte es limpio.
+
+### Lo que se aprendió
+- **El receptor del WCH-LinkE aguanta de −4,87 % a +6,16 %.** Coincide con la E3b de `claude/RelojHSI` (−4,77 a +6,15 %, con pasos de 2), ahora con resolución de ~0,12 %.
+- **Lo primero que se rompe es el bit 7,** el último de datos: `D` (0x44) llega como `Ä` (0xC4). Con el transmisor más rápido se rompen letras y dígitos. Con el transmisor más lento, solo las letras: los dígitos (bit 6 = 0) llegan bien. Es lo que se espera si la muestra del bit 7 cae en el bit vecino: el de parada (1) o el bit 6.
+- 💡 **Interpretación:** el centro de la ventana está en +0,65 %. Puede ser que el Link muestree después del centro de cada bit, o que su reloj esté corrido. No está comprobado.
+- **Para el proyecto:** dos nodos con HSI de 0 a 70 °C pueden diferir hasta ~2,6 %. Eso está dentro de lo que aguanta el Link, pero muy cerca del ~3 % que pide el manual para la suma de errores. Medir el receptor de un CH32 sigue pendiente.
+
+### Pendientes
+- [ ] Medir la tolerancia del receptor de un **CH32**: lazo USART1 TX (PA9) → USART2 RX (PA3) con un jumper.
+- [ ] Paso 6: HSE encendido y apagado, con el LSI como regla (el enganche).
+- [ ] El usuario responde las preguntas del paso 5.
