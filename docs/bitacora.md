@@ -298,6 +298,11 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
    - Se armó un mapa de cada campo sobre la Figura 3-3 y la secuencia de `SetSysClockTo96_HSE()` que construye `0x03036E83` y `0x0029040A` desde el reset.
    - Se explicó por qué `PLL2ON`/`PLL3ON` no aplican: la nota *"Applied for … D8C"*. El chip es `CH32V20x_D6`.
    - A pedido del usuario, todo lo revisado durante el día quedó en [bitacoras_de_sesiones_/README.md](bitacoras_de_sesiones_/README.md), integrado con su bitácora automática [L16].
+9. **`README.md` general actualizado.** Se agregaron:
+   - una sección *Avance* con el estado de cada etapa;
+   - la tabla *Compilar, flashear y ver la salida*, que incluye F7/F8, el monitor serie de MRS2 y `picocom`, y la nota de que los dos sistemas de build son independientes;
+   - la sección *Cómo se estudian los proyectos `manual/`*, que incluye la regla *"Applied for…"* del manual;
+   - el enlace a `docs/bitacoras_de_sesiones_/`.
 
 ### Problemas y cómo se resolvieron
 - **Proyecto creado fuera del repo:** como todavía no tenía cambios, se recreó con *Location* en `firmware/manual/`. Era más simple que copiarlo y corregir el nombre en cinco archivos.

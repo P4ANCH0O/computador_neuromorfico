@@ -4,7 +4,7 @@ Investigación paso a paso para construir un computador neuromórfico con microc
 
 Se documenta **en paralelo para 🐧 Omarchy/Arch Linux y 🪟 Windows**. El trabajo práctico se hace en Omarchy, y los pasos de Windows se marcan como ⚠️ sin verificar hasta probarlos.
 
-Todo el proceso queda documentado en [docs/bitacora.md](docs/bitacora.md), desde la preparación del entorno.
+Todo el proceso queda documentado en [docs/bitacora.md](docs/bitacora.md), desde la preparación del entorno. Lo revisado y aprendido en cada sesión de estudio queda en [docs/bitacoras_de_sesiones_/](docs/bitacoras_de_sesiones_/README.md).
 
 <table>
   <tr>
@@ -20,6 +20,18 @@ Todo el proceso queda documentado en [docs/bitacora.md](docs/bitacora.md), desde
 </table>
 
 Más fotos en [documentation_photos/](documentation_photos/).
+
+## Avance
+
+| Etapa | Proyecto o documento | Estado | Resultado |
+|---|---|---|---|
+| Entorno: MRS2, toolchain y WCH-LinkE | [docs/instalacion/](docs/instalacion/README.md) | ✅ Linux · ⚠️ Windows | Compilar, flashear y leer la UART desde el IDE y desde la terminal |
+| Prueba del entorno | `claude/Blink_CH32V203K8T`, `manual/Blink_CH32V203K8T` | ✅ | LED1/LED2 alternados, y `printf` por USART1 en el de Claude |
+| Interrupciones externas | `manual/EXTI_CH32V203K8T` | ⏳ | Proyecto creado; todavía tiene el código de la plantilla |
+| Teoría de relojes HSI vs HSE | [docs/conceptos/relojes-hsi-hse.md](docs/conceptos/relojes-hsi-hse.md) | ✅ | Por qué el reloj interno encaja con un sistema neuromórfico (GALS, sin reloj global) |
+| Medir el HSI contra el cristal | `claude/RelojHSI_CH32V203K8T` | ✅ 2026-10-02 | Con el trim de fábrica, el HSI va a −0,55 %. `HSITRIM` lo mueve de −4,05 % a +2,81 %. En el trim 18 se engancha en fase al cristal |
+| Las perillas del reloj, escritas a mano | `manual/CLK_CH32V203K8T6_v1` | ⏳ 2026-10-03: pasos 0 y 1a ✅ | Registros del RCC leídos y entendidos bit por bit, con el reloj desde el cristal ([sesión del 2026-10-03](docs/bitacoras_de_sesiones_/README.md)). Sigue el 1b: pasar a HSI |
+| Dos nodos comunicados por *spikes* (E4) | — | ⬜ | Requiere una segunda placa |
 
 ## Estructura
 
@@ -51,18 +63,27 @@ computador_neuromorfico/
 
 Cada etapa del firmware va en su propia carpeta dentro de `firmware/manual/` o `firmware/claude/`, según quién la escribió.
 
-## Compilar y flashear
+## Compilar, flashear y ver la salida
 
-El mismo `Makefile` funciona en los dos sistemas: detecta Windows y usa el toolchain de MounRiver Studio.
+Cada proyecto se puede trabajar desde MounRiver Studio II o desde la terminal:
 
-| | 🐧 Omarchy / Arch | 🪟 Windows (Git Bash) |
-|---|---|---|
-| Compilar | `make` | `make` |
-| Flashear | `make flash` | `make flash` |
-| Limpiar | `make clean` | `make clean` |
-| Requisitos | [linux-omarchy.md](docs/instalacion/linux-omarchy.md) | [windows.md](docs/instalacion/windows.md) |
+| | MounRiver Studio II | 🐧 Terminal Omarchy / Arch | 🪟 Terminal Windows (Git Bash) |
+|---|---|---|---|
+| Compilar | F7 | `make` | `make` ⚠️ |
+| Flashear | F8 | `make flash` | `make flash` ⚠️ |
+| Limpiar | — | `make clean` | `make clean` ⚠️ |
+| Ver la salida serie (115200) | `Ctrl+Shift+P` → `open serial terminal` → puerto del WCH-LinkE | `picocom -b 115200 /dev/ttyACM0` | PuTTY en el `COMx` del Link ⚠️ |
+| Requisitos | — | [linux-omarchy.md](docs/instalacion/linux-omarchy.md) | [windows.md](docs/instalacion/windows.md) |
 
-Los proyectos también se abren en MounRiver Studio (`mounriverstudio`), que usa sus archivos `.project` y `.cproject`.
+- **Son dos sistemas de compilación independientes.** MRS2 compila con el `.cproject` y genera su propio `obj/makefile`, que no se edita ni va a git. Graba según el `.wvproj`. El `Makefile` de cada proyecto es solo para la terminal: el mismo archivo funciona en Linux y en Windows, y no afecta a F7/F8. En `obj/` conviven `<Proyecto>.hex` (de F7) y `CH32V203K8T6.hex` (de `make`).
+- **MRS2 no muestra el menú *Terminal*.** El monitor serie y la terminal se abren desde la paleta de comandos (`Ctrl+Shift+P`). La pestaña *Output* solo muestra los registros de compilación y flasheo. Detalle en [linux-omarchy.md §8](docs/instalacion/linux-omarchy.md).
+- **Solo un programa a la vez puede abrir el puerto serie.** Si el monitor de MRS2 está abierto, ni `picocom` ni Claude pueden leer.
+
+## Cómo se estudian los proyectos `manual/`
+
+Los proyectos de `firmware/manual/` los escribe el usuario para aprender. Claude explica, revisa y lee la placa, y solo escribe código si se le pide explícitamente. Cada proyecto tiene una **guía de estudio** en su `README.md`, como la de [`CLK_CH32V203K8T6_v1`](firmware/manual/CLK_CH32V203K8T6_v1/README.md): un paso por perilla, con el ciclo leer → predecir → escribir → flashear → verificar → comparar → responder → revisar → registrar.
+
+Para leer el manual de referencia: está escrito para toda la familia (CH32V203 a CH32V317), y el chip de este proyecto es **`CH32V20x_D6`**. Si un bit o una sección tiene la nota *"Applied for…"* y la lista no incluye `CH32V20x_D6`, no aplica. Por ejemplo, `PLL2ON` y `PLL3ON` son solo de los modelos D8C.
 
 ## Hardware actual
 
