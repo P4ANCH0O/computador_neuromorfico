@@ -181,3 +181,31 @@ Verificado el 2026-10-04 al generar [`docs/esquema_logico/`](../esquema_logico/R
 - **Chromium** ya viene con Omarchy. El script lo usa en modo sin ventana (`--headless --print-to-pdf`) para pasar el HTML a PDF.
 - **Generar:** `~/.venvs/esquema/bin/python docs/esquema_logico/fuente/generar_esquema.py`.
 - **Fuente de letra:** DejaVu Sans no está instalada en Omarchy; el script usa `Liberation Sans` (instalada) con respaldos.
+
+## 10. Depurar desde la terminal: OpenOCD + GDB
+
+Verificado el 2026-10-04 con el paso 1c del estudio del reloj (`firmware/manual/CLK_CH32V203K8T_v1c`).
+
+- **Servidor:** `openocd-mrs2-riscv`, el mismo que usa `make flash`, sin argumentos. Queda escuchando a GDB en el puerto 3333 (y a telnet en el 4444). Se cierra con `Ctrl+C`.
+- **Cliente:** el GDB del toolchain, `/opt/wch/mounriver-studio-toolchain-riscv-gcc/bin/riscv-none-embed-gdb` (versión 8.3), desde la carpeta del proyecto:
+
+  ```bash
+  riscv-none-embed-gdb obj/CH32V203K8T6.elf
+  (gdb) target extended-remote localhost:3333
+  (gdb) monitor reset halt
+  (gdb) flushregs
+  (gdb) hbreak system_ch32v20x.c:900
+  (gdb) continue
+  ```
+
+  Con `-q -batch -x guion.gdb`, corre un guion completo. Hay un ejemplo en `firmware/claude/CLK_projects/CLK_CH32V203K8T_v1c/depurar_1c.gdb`.
+- **Para que el chip vuelva a correr solo** después de depurar: cerrar el servidor y ejecutar `openocd-mrs2-riscv -c init -c wlink_reset_resume -c exit`, que es el mismo final de `make flash`.
+
+Cuidados (los cuatro se vieron en la sesión del 2026-10-04):
+- **Después de `monitor reset halt` hay que hacer `flushregs`.** GDB no sabe que el monitor cambió el `pc` y sigue mostrando el valor viejo.
+- **Terminar con `disconnect`, no con `detach`.** Con `detach`, este GDB 8.3 se cae al salir (`internal-error: inferior_thread(): Assertion 'tp' failed`). La caída es inofensiva, pero ensucia la salida.
+- **Si GDB se corta con el programa corriendo, el breakpoint puede quedar escrito en la flash** como `c.ebreak` (`0x9002`). Pasó con dos direcciones del v1c: el chip, corriendo solo, caía en una excepción de breakpoint. Se detecta con `compare-sections .text` (debe decir `matched`) y se arregla con `make flash`.
+- **No cerrar procesos con `pkill -f` ni `pgrep -f`.** Ese patrón también coincide con la línea de comandos de la propia shell que lo ejecuta. Es mejor buscar el PID por nombre (`ps -eo pid,comm`) y usar `kill <PID>`.
+
+La depuración desde la GUI de MRS2 (breakpoint, *Step Over*, panel Watch) ⚠️ todavía no se probó.
+

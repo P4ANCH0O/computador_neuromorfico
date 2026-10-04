@@ -674,3 +674,59 @@ Paso promedio: 17779 Hz
 - [ ] Medir el HSI a distintas temperaturas (en caliente y en frío) para explicar los ~700 ppm entre días, y para ver cómo cambia el rango de enganche del trim 18.
 - [ ] Tolerancia del receptor de un CH32 (lazo PA9 → PA3).
 - [ ] E4: dos placas. ¿Dos CH32V203 conectados se enganchan entre sí?
+
+## 2026-10-04 — Paso 1c con el depurador (`manual/CLK_CH32V203K8T_v1c`)
+
+**Objetivo:** recorrer `SetSysClockTo96_HSI()` línea por línea con el depurador y comparar lo que se ve con la traza que guarda el propio programa. El usuario preguntó si hacía falta otro proyecto: no, se usó el v1c tal como estaba.
+
+### Qué se hizo
+1. **Depuración desde la terminal:** `make` y `make flash` del v1c, `openocd-mrs2-riscv` como servidor (puerto 3333) y el GDB 8.3 del toolchain como cliente, con un guion (`depurar_1c.gdb`). El guion:
+   - para con `hbreak` en la l. 900 de `system_ch32v20x.c`, la primera instrucción;
+   - avanza con `next` hasta la dirección de la l. 936, sin contar pasos, porque un `next` de más sale de la función;
+   - imprime `RCC_CTLR`, `RCC_CFGR0` y `EXTEN_CTR` después de cada línea;
+   - deja correr hasta `main()` y muestra `traza_reloj`, `traza_n` y las vueltas de espera;
+   - al final compara la flash con el `.elf` (`compare-sections .text`).
+2. **Resultado del recorrido:**
+
+   | Después de ejecutar | `RCC_CTLR` | `RCC_CFGR0` | Qué cambió |
+   |---|---|---|---|
+   | l. 901 (`HSIPRE`) | `0x00006e83` | `0x00000000` | `EXTEN_CTR` `0x...a40` → `0x...a50`: `HSIPRE` = 1 |
+   | l. 905–909 (prescalers) | `0x00006e83` | `0x00000400` | `PPRE1` = ÷2 |
+   | l. 913–915 (PLL) | `0x00006e83` | `0x00280400` | `PLLMUL` = `1010` (×12), `PLLSRC` = 0 |
+   | l. 919 (`PLLON`) | `0x03006e83` | `0x00280400` | `PLLON` = 1 **y ya `PLLRDY` = 1** |
+   | l. 928–929 (`SW`) | `0x03006e83` | `0x0028040a` | `SW` = 2 **y ya `SWS` = 2** |
+
+   La traza del programa en la corrida depurada tuvo 8 filas (0 a 7), con **0 vueltas** esperando `PLLRDY` y 0 esperando `SWS`. Corriendo libre (traza por la serie, después de volver a flashear), la fila 4 vale `0x01006e83` (`PLLRDY` = 0), con **184 vueltas** esperando `PLLRDY` y 0 esperando `SWS`. Flash `matched` al terminar.
+3. **Guion guardado** en `firmware/claude/CLK_projects/CLK_CH32V203K8T_v1c/depurar_1c.gdb`, en el respaldo de Claude, porque el original de `manual/` es del usuario. Sirve para los dos proyectos, porque el código es idéntico. Se documentó en la guía (paso 1, *Opcional: con el depurador*) y en el README del respaldo. Para la instalación, fila 13 de `docs/instalacion/README.md`, `linux-omarchy.md` §10 (✅) y `windows.md` §9 (⚠️). Las referencias son R20 y R21 (🔎, usadas de memoria).
+4. Se agregó la pregunta **1.7** (el breakpoint pegado en la flash) a `firmware/manual/CLK_projects/README.md`. Al final, `make clean` en el v1c.
+
+### Problemas y cómo se resolvieron
+- **Faltaba la fila 0 de la traza** en las primeras corridas con el depurador (filas 1 a 7, `traza_n` = 7), y el `continue` hacia `main()` paraba con un `SIGTRAP` en 0x52c en vez de en el breakpoint. Después, al conectarse, el chip aparecía detenido en lugares raros (0x4c8, 0x52e, 0x450, `WWDG_IRQHandler`), y corriendo solo no imprimía nada.
+  - Pistas:
+    - `stepi` en 0x450 no avanzaba (41 veces seguidas);
+    - corriendo solo, el chip caía en el manejador por defecto con `mcause` = 3 (*Breakpoint*) y `mepc` = 0x450 [R20];
+    - `compare-sections .text` dio `MIS-MATCHED`.
+  - **Causa:** se comparó un volcado de la flash con el `.elf`. Solo diferían dos lugares, ambos con `0x9002` (`c.ebreak`):
+    - **0x450**: debía tener `0x3741`, el `jal traza` de la fila 0;
+    - **0x52c**: debía tener `0xb125`, el salto de vuelta al final de `SystemInit()`.
+
+    Las dos direcciones coinciden con breakpoints de la primera corrida, que se abortó con el programa corriendo: el `hbreak` de la l. 900 y el temporal que pone `next` al volver de la llamada de la l. 936. GDB los pidió como breakpoints de hardware, pero quedaron escritos en la flash como `c.ebreak`, y nadie restauró la instrucción original. No se averiguó en qué momento exacto se escribieron. Desde ahí, la llamada de la fila 0 ya no existía en la flash.
+  - **Solución:** `make flash` (con `Verified OK`). La corrida libre volvió a dar las 8 filas y 184 vueltas, y la corrida limpia con el depurador terminó con la flash `matched`.
+- **GDB no veía el reset:** después de `monitor reset halt`, `$pc` seguía mostrando el valor viejo. Se resuelve con `flushregs`.
+- **GDB 8.3 se cae al hacer `detach`** (`internal-error: inferior_thread(): Assertion 'tp' failed`). Es inofensivo; con `disconnect` sale limpio.
+- **El chip no siempre queda corriendo** al soltarlo desde GDB (con `monitor reset run` o `monitor wlink_reset_resume` dentro de la sesión, a veces apareció detenido en 0x0). Lo que sí funcionó fue cerrar el servidor y ejecutar `openocd-mrs2-riscv -c init -c wlink_reset_resume -c exit`, que es el final de `make flash`.
+- **`pkill -f`/`pgrep -f` mataron a la propia shell de Claude** (el patrón aparecía en su línea de comandos). Ahora OpenOCD se cierra con `kill <PID>`, buscando el PID con `ps -eo pid,comm`.
+
+### Lo que se aprendió
+- **El depurador detiene la CPU, no los relojes.** Mientras GDB espera entre un `next` y el siguiente, el PLL sigue andando y se engancha. Por eso, con el depurador, `PLLRDY` ya vale 1 justo después de `PLLON = 1`, y el programa cuenta 0 vueltas de espera en vez de 184. Es el efecto del observador: en una simulación de Vivado el tiempo se detiene para todo el circuito; en el chip, solo para la CPU (lo mismo que pasa con los timers si no se activa `DBGMCU_TIM1_STOP`, ver [L1]). La traza del 1c (corriendo libre) y el depurador se complementan: el depurador muestra el orden y el valor de cada bit, y la traza muestra los tiempos reales.
+- **`SW` y `SWS` aparecen juntos** en los dos casos: el cambio de fuente al PLL fue inmediato (0 vueltas, también corriendo libre).
+- **Un breakpoint puede quedar pegado en la flash** si la sesión se corta con el programa corriendo. El síntoma engaña: el programa parece fallar donde no hay ningún error en el código. Por eso el guion termina con `compare-sections`.
+
+### Estado del plan
+El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **los 6 pasos del estudio del reloj están hechos y verificados en la placa**.
+
+### Pendientes
+- [ ] El usuario responde las 37 preguntas de `firmware/manual/CLK_projects/README.md` (se agregó la 1.7).
+- [ ] Probar la depuración desde la GUI de MRS2 (breakpoint en la l. 900, *Step Over*, panel Watch) y confirmar si al terminar deja la flash intacta.
+- [ ] Confirmar en R20 y R21 los datos que se usaron de memoria.
+- [ ] Siguen los pendientes del paso 6: medir en caliente y en frío, la tolerancia del receptor de un CH32 (PA9 → PA3) y E4 con dos placas.

@@ -39,6 +39,8 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 | R11 | API MounRiver: `api.mounriver.com/mountriver/api/version/fetchRecent2` y `fetchRecentOpenOcd` | — | La consultan los `prepare()` de R8/R9 para descargar el IDE y el toolchain | 2026-09-26 | ✅ |
 | R12 | [WCH-Link User Manual, V2.4](https://www.olimex.com/Products/RISC-V/WCH/WCH-LinkE/resources/WCH-LinkUserManual.PDF) | [pág. 2](https://www.olimex.com/Products/RISC-V/WCH/WCH-LinkE/resources/WCH-LinkUserManual.PDF#page=2): cambio de modo · [pág. 3](https://www.olimex.com/Products/RISC-V/WCH/WCH-LinkE/resources/WCH-LinkUserManual.PDF#page=3): puerto serie/CDC · [pág. 6](https://www.olimex.com/Products/RISC-V/WCH/WCH-LinkE/resources/WCH-LinkUserManual.PDF#page=6): pines SWD por chip | 3 formas de cambiar el modo RISC-V/ARM (IDE, WCH-LinkUtility, ModeS). El LED azul está apagado en modo RISC-V. Driver CDC solo en Win7. SWDIO=PA13 y SWCLK=PA14 en CH32V20x | 2026-09-26 | ✅ |
 | R13 | [WCH-LinkUtility (descarga, Windows)](https://www.wch.cn/downloads/WCH-LinkUtility_ZIP.html) | — | Herramienta de Windows para cambiar el modo del Link y actualizar su firmware (citada en R12) | 2026-09-26 | 🔎 |
+| R20 | [The RISC-V Instruction Set Manual, Volume II: Privileged Architecture](https://github.com/riscv/riscv-isa-manual/releases) | Tabla de códigos de excepción de `mcause` | Interpretar `mcause` = 3 (*Breakpoint*) y `mepc` = 0x450 cuando el chip, corriendo solo, caía por el `c.ebreak` que quedó en la flash (paso 1c). El dato se usó de memoria; falta confirmarlo en la tabla | 2026-10-04 | 🔎 |
+| R21 | [Debugging with GDB (manual oficial)](https://sourceware.org/gdb/current/onlinedocs/gdb.html/) | Comandos `hbreak`, `compare-sections`, `flushregs`, `disconnect`, `info line` y la variable `$_` | Guion `depurar_1c.gdb` del paso 1c. Los comandos se usaron de memoria y se comprobaron con el GDB 8.3 instalado, pero el manual no se leyó | 2026-10-04 | 🔎 |
 
 ## Referencias locales (instaladas en el sistema)
 
@@ -69,6 +71,7 @@ Catálogo de las fuentes usadas en la investigación. Cada una tiene un ID (`R#`
 | SDK / plantillas | `/usr/share/MRS2/MRS-linux-x64/resources/app/resources/linux/components/WCH/SDK/default/RISC-V/` |
 | OpenOCD WCH | `…/components/WCH/OpenOCD/OpenOCD/bin/` (wrapper: `openocd-mrs2-riscv`) |
 | GCC8 (AUR) | `/opt/wch/mounriver-studio-toolchain-riscv-gcc/bin/riscv-none-embed-gcc` |
+| GDB 8.3 (AUR) | `/opt/wch/mounriver-studio-toolchain-riscv-gcc/bin/riscv-none-embed-gdb` |
 | GCC8/12/15 del IDE | `…/components/WCH/Toolchain/` |
 
 ---

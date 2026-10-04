@@ -20,6 +20,7 @@ Cada paso tiene su versión para los dos sistemas. Las guías completas son:
 | 10 | Monitor de puerto serie (leer mensajes UART) | `picocom` / `screen` (repos oficiales, `sudo pacman -S picocom screen`) | ✅ | Sin equivalente nativo; usar PuTTY u otro programa de terminal serie sobre `COMx` (ya descrito en windows.md §6) | ⚠️ |
 | 11 | Monitor serie y terminal **dentro** de MRS2 | No hay menú *Terminal*: `Ctrl+Shift+P` → `open serial terminal` → `/dev/ttyACM0` (ver linux-omarchy.md §8) | ✅ | Igual, con el puerto `COMx` (ver windows.md §7) | ⚠️ |
 | 12 | Dibujar el esquema lógico (schemdraw) y pasarlo a PDF (Chromium) | `python3 -m venv ~/.venvs/esquema` + `pip install schemdraw` (o `sudo pacman -S python-schemdraw`); Chromium viene con Omarchy (ver linux-omarchy.md §9) | ✅ | `py -m pip install schemdraw` + Chrome o Edge (ver windows.md §8) | ⚠️ |
+| 13 | Depurar por terminal (OpenOCD como servidor + GDB) | `openocd-mrs2-riscv` en una terminal y `riscv-none-embed-gdb` del toolchain en otra; guion de ejemplo en `firmware/claude/CLK_projects/CLK_CH32V203K8T_v1c/depurar_1c.gdb` (ver linux-omarchy.md §10) | ✅ | `openocd.exe -f wch-riscv.cfg` del IDE y `riscv-none-embed-gdb.exe` del toolchain del IDE (ver windows.md §9) | ⚠️ |
 
 ## Diferencias clave
 

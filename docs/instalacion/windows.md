@@ -74,3 +74,16 @@ El equivalente en Windows es el mismo que ya está en el §6 de esta guía: abri
 4. `py docs\esquema_logico\fuente\generar_esquema.py`
 
 `‹por confirmar›`: que Edge acepte las mismas opciones de Chromium (`--headless --print-to-pdf`) en la versión instalada.
+
+## 9. Depurar desde la terminal: OpenOCD + GDB
+
+⚠️ Sin verificar en Windows. Es lo mismo que en [linux-omarchy.md §10](linux-omarchy.md#10-depurar-desde-la-terminal-openocd--gdb), con los programas que trae MounRiver Studio II:
+
+- **Servidor:** el `openocd.exe` del IDE con su configuración, igual que en `make flash`. Usa las rutas del `Makefile`, en Git Bash:
+  ```bash
+  "$MRS_WCH/OpenOCD/OpenOCD/bin/openocd.exe" -f "$MRS_WCH/OpenOCD/OpenOCD/bin/wch-riscv.cfg"
+  ```
+  con `MRS_WCH` = `‹instalación›/resources/app/resources/win32/components/WCH` (`‹por confirmar›`, ver §5).
+- **Cliente:** `riscv-none-embed-gdb.exe`, que debería estar en `$MRS_WCH/Toolchain/RISC-V Embedded GCC/bin/` junto al `gcc` que usa el `Makefile` (`‹por confirmar›`). Los comandos y el guion de ejemplo (`firmware/claude/CLK_projects/CLK_CH32V203K8T_v1c/depurar_1c.gdb`) son los mismos.
+- Valen los mismos cuidados de Linux: `flushregs` después de `monitor reset halt`, `compare-sections .text` al terminar, y `make flash` si quedó un breakpoint escrito en la flash.
+

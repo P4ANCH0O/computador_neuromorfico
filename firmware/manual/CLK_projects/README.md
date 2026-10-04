@@ -8,7 +8,7 @@ Aquí se juntan las **preguntas para pensar** de cada paso del estudio del reloj
 
 | Paso | Proyecto | Preguntas | Respondidas |
 |---|---|---|---|
-| 1 | `CLK_CH32V203K8T_v1a`, `_v1b`, `_v1c` (en `firmware/manual/`) | 6 | 0 |
+| 1 | `CLK_CH32V203K8T_v1a`, `_v1b`, `_v1c` (en `firmware/manual/`) | 7 | 0 |
 | 2 | `CLK_projects/CLK_CH32V203K8T_v2` | 5 | 0 |
 | 3 | `CLK_projects/CLK_CH32V203K8T_v3` | 6 | 0 |
 | 4 | `CLK_projects/CLK_CH32V203K8T_v4` | 6 | 0 |
@@ -19,7 +19,7 @@ Aquí se juntan las **preguntas para pensar** de cada paso del estudio del reloj
 
 ## Paso 1: la fuente del reloj del sistema
 
-Datos: la salida de 1a y 1b (bitácora del 2026-10-03 y del 2026-10-04), las láminas 3, 5 y 6 del esquema lógico, y `SystemCoreClockUpdate()` en la l. 130 de `User/system_ch32v20x.c`.
+Datos: la salida de 1a y 1b (bitácora del 2026-10-03 y del 2026-10-04), el recorrido del 1c con el depurador (guía, paso 1, y bitácora del 2026-10-04), las láminas 3, 5 y 6 del esquema lógico, y `SystemCoreClockUpdate()` en la l. 130 de `User/system_ch32v20x.c`.
 
 **1.1** ⬜ ¿Por qué `SystemClk` sigue diciendo `96000000` tanto con el cristal (1a) como con el HSI (1b), aunque tu HSI va a −0,48 %? ¿`SystemCoreClockUpdate()` mide la frecuencia o la calcula?
 
@@ -42,6 +42,10 @@ Datos: la salida de 1a y 1b (bitácora del 2026-10-03 y del 2026-10-04), las lá
 > Tu respuesta:
 
 **1.6** ⬜ (1c) Compara la secuencia con HSI (traza del v1c, lámina 6) con la del cristal (sección 10 de la sesión del 2026-10-03): ¿qué pasos son iguales y cuáles cambian?
+
+> Tu respuesta:
+
+**1.7** ⬜ (1c) En la primera corrida con el depurador desapareció la fila 0 de la traza, y después el chip, corriendo solo, no llegaba a `main()`. En la flash, en 0x450, había `0x9002` (`c.ebreak`) en lugar de `0x3741` (`jal traza`). ¿Cómo pone un breakpoint el depurador, y por qué puede quedar pegado en la flash si la sesión se corta con el programa corriendo? ¿Cómo lo detectas y cómo lo arreglas?
 
 > Tu respuesta:
 

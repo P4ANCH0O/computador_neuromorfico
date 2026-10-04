@@ -61,7 +61,7 @@ Cada paso tiene siempre las mismas partes:
 | Paso | Perilla | Qué se debería ver | Estado |
 |---|---|---|---|
 | [0](#paso-0-crear-el-proyecto) | Ninguna (la plantilla) | `SystemClk:96000000` | ✅ 2026-10-03 |
-| [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03 · 1b ✅ 2026-10-04 (`CLK_CH32V203K8T_v1b`) · 1c: traza ✅ (`CLK_CH32V203K8T_v1c`), falta el depurador |
+| [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ✅ 1a 2026-10-03 · 1b 2026-10-04 (`CLK_CH32V203K8T_v1b`) · 1c 2026-10-04 (`CLK_CH32V203K8T_v1c`): traza y depurador; con el depurador, `PLLRDY` ya vale 1 justo después de `PLLON=1` |
 | [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v2`): 15 698–15 704 tics, −0,48 %; control: 15 625 exactos |
 | [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7850 tics por ventana → f_HSI | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v3`): 7849–7853 tics, −0,49 % |
 | [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v4`): −4,01 % a +2,88 %, trim 18 enganchado |
@@ -146,6 +146,30 @@ Compila, flashea y compara con lo que obtuviste en 1a.
 Pon un breakpoint en `SetSysClockTo96_HSI()` (línea 874 de `system_ch32v20x.c`) y entra a depurar. Avanza línea por línea mirando `RCC_CTLR` y `RCC_CFGR0` en la vista de registros de periféricos: verás `PLLON`, luego `PLLRDY`, luego `SW` y al final `SWS`. `‹por confirmar›` cómo se llama esa vista en MRS2.
 
 > **Paso 1c, listo en [`CLK_CH32V203K8T_v1c`](../CLK_CH32V203K8T_v1c/)** (2026-10-04). Es el 1b más una **traza**: `SetSysClockTo96_HSI()` guarda los registros después de cada paso, y `main()` los imprime como tabla. Ahí la función empieza en la **l. 898** y la primera instrucción está en la **l. 900**. En el depurador puedes agregar `traza_reloj` y `traza_n` al panel Watch, en lugar de buscar la vista de registros. Lo más interesante es comparar la fila 4 de la traza (`PLLON=1`, `PLLRDY=0`: el PLL tardó 184 vueltas en engancharse) con lo que ves al avanzar paso a paso.
+
+> **1c con el depurador, hecho el 2026-10-04** por Claude, desde la terminal, con el mismo proyecto v1c (no hizo falta uno nuevo). Usó OpenOCD y GDB con el guion [`depurar_1c.gdb`](../../claude/CLK_projects/CLK_CH32V203K8T_v1c/depurar_1c.gdb), que avanza con `next` desde la l. 900 hasta la l. 936 e imprime `RCC_CTLR`, `RCC_CFGR0` y `EXTEN_CTR` después de cada línea. El detalle está en la bitácora.
+>
+> | Después de ejecutar | `RCC_CTLR` | `RCC_CFGR0` | Qué cambió |
+> |---|---|---|---|
+> | l. 901 (`HSIPRE`) | `0x00006e83` | `0x00000000` | `HSIPRE` 0 → 1 |
+> | l. 905–909 (prescalers) | `0x00006e83` | `0x00000400` | `PPRE1` = ÷2 |
+> | l. 913–915 (PLL) | `0x00006e83` | `0x00280400` | `PLLMUL` = `1010` (×12), `PLLSRC` = 0 |
+> | **l. 919 (`PLLON`)** | **`0x03006e83`** | `0x00280400` | **`PLLON` y `PLLRDY` aparecen juntos** |
+> | **l. 928–929 (`SW`)** | `0x03006e83` | **`0x0028040a`** | **`SW` = 2 y `SWS` = 2 aparecen juntos** |
+>
+> | | Corriendo libre (traza por la serie) | Con el depurador |
+> |---|---|---|
+> | Fila 4 (`PLLON=1`) | `0x01006e83`: `PLLRDY` = 0 | `0x03006e83`: `PLLRDY` = 1 |
+> | Vueltas esperando `PLLRDY` | 184 | 0 |
+> | Vueltas esperando `SWS` | 0 | 0 |
+>
+> **El depurador detiene la CPU, no los relojes.** Entre un `next` y el siguiente, la CPU queda detenida mientras el PLL sigue andando, así que se engancha durante la pausa. Corriendo libre, el enganche toma 184 vueltas del `while` (7 instrucciones a 8 MHz, del orden de 0,2 ms; es una estimación, no se midió). En una simulación de Vivado el tiempo se detiene para todo el circuito; en el chip real, solo para la CPU. Por eso la traza del 1c no sobra: el depurador no puede mostrar `PLLRDY = 0`.
+>
+> **Cómo hacerlo tú:**
+> - **En la terminal** (🐧 ✅): en una terminal, `openocd-mrs2-riscv`. En otra, en la carpeta del v1c: `make`, `make flash` y `/opt/wch/mounriver-studio-toolchain-riscv-gcc/bin/riscv-none-embed-gdb -q -batch -x ../../claude/CLK_projects/CLK_CH32V203K8T_v1c/depurar_1c.gdb`. Al terminar, cierra OpenOCD con `Ctrl+C`. Para que el chip vuelva a correr solo: `openocd-mrs2-riscv -c init -c wlink_reset_resume -c exit`. Después, `make clean`. También puedes escribir los comandos del guion a mano, sin `-batch`, para ir línea por línea.
+> - **En MRS2** (⚠️ sin probar): pon un breakpoint en la l. 900 de `User/system_ch32v20x.c`, entra a depurar y avanza con *Step Over*. En el panel Watch, agrega `traza_n`, `traza_reloj`, `*(unsigned*)0x40021000` (`RCC_CTLR`) y `*(unsigned*)0x40021004` (`RCC_CFGR0`).
+>
+> ⚠️ **Cuidado con cortar una sesión de depuración.** La primera corrida de GDB se abortó con el programa corriendo, y quedó escrito un `c.ebreak` (`0x9002`) en la flash, en dos direcciones donde había breakpoints: 0x450, la llamada de la fila 0, y 0x52c, el retorno de `SystemInit()`. Desde ahí la fila 0 desapareció de la traza, y el chip, corriendo solo, caía en una excepción de breakpoint (`mcause` = 3, `mepc` = 0x450) y no imprimía nada. Se detecta con `compare-sections .text` en GDB (el guion lo hace al final) y se arregla volviendo a flashear.
 
 ### Preguntas para pensar
 
