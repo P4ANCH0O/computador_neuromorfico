@@ -64,11 +64,11 @@ Cada paso tiene siempre las mismas partes:
 | [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03 · 1b ✅ 2026-10-04 (`CLK_CH32V203K8T_v1b`) · 1c: traza ✅ (`CLK_CH32V203K8T_v1c`), falta el depurador |
 | [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v2`): 15 698–15 704 tics, −0,48 %; control: 15 625 exactos |
 | [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7850 tics por ventana → f_HSI | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v3`): 7849–7853 tics, −0,49 % |
-| [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ⬜ |
+| [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ⏳ detallado 2026-10-04 |
 | [5](#paso-5-el-brr-de-la-uart) | `BRR` de la UART | Dónde se rompe la UART | ⬜ |
 | [6](#paso-6-hse-encendido-y-apagado) | HSE encendido/apagado, con el LSI como regla | El enganche HSI↔HSE | ⬜ |
 
-Los pasos 1 a 3 están detallados. Los pasos 4 a 6 están en versión resumida, y Claude los detalla con el mismo formato cuando llegues a cada uno.
+Los pasos 1 a 4 están detallados. Los pasos 5 y 6 están en versión resumida, y Claude los detalla con el mismo formato cuando llegues a cada uno.
 
 ---
 
@@ -359,19 +359,79 @@ En `claude/RelojHSI_CH32V203K8T/User/main.c`: `TIM1_UP_IRQHandler` (l. 57), `esp
 
 ## Paso 4: `HSITRIM`
 
-**Objetivo:** mover la perilla de ajuste fino del HSI y medir su curva.
+**Objetivo:** girar la primera perilla que **cambia la frecuencia** del HSI y medir cada una de sus 32 posiciones con la regla de los pasos 2 y 3.
 
-**Lectura previa:** `RCC_CTLR`, campo `HSITRIM` (págs. 41–42).
+### La idea
 
-**Qué hacer:** con `RCC_AdjustHSICalibrationValue()`, barrer `HSITRIM` de 0 a 31 **de a un paso**, para que el PLL siga el cambio. Descarta la primera ventana después de cada cambio, guarda los resultados en una tabla e imprímela al final.
+```
+HSICAL (de fábrica, solo lectura) ─┐
+                                   ├─(+)─► ajuste del RC interno ─► HSI ─► PLL ×12 ─► … ─► TIM1: ventanas de 500 ms "según el HSI"
+HSITRIM[4:0] (tú: 0 … 31) ─────────┘                                                                  │
+                                                         RTC (cristal) cuenta los tics de cada ventana ◄┘
+```
 
-**Qué deberías ver:** una tabla como la de E2: trim 0 ≈ −4,08 %, trim 16 ≈ −0,55 %, trim 31 ≈ +2,80 %. El paso promedio es de ~17,7 kHz y no es uniforme. Y algo raro en el trim 18.
+Para cada valor de `HSITRIM`: cambiarlo, esperar a que cierre la ventana en curso (que quedó mezclada), medir 2 ventanas completas y anotar f_HSI. El resultado es una **curva**: la frecuencia del HSI en función de la posición de la perilla.
 
-**Preguntas:**
-- ¿Por qué el trim 18 da 8 000 000 Hz exactos? La respuesta está en el paso 6.
-- Si el paso promedio es de 17,7 kHz, ¿por qué el manual dice "unos 20 kHz"?
+### Lectura previa
 
-**Para comparar:** `trim_ir_a()`, `e2_barrido()`.
+| Fuente | Qué buscar |
+|---|---|
+| RM pág. 35–36 | §3.3.2: calibración de fábrica (se carga en `HSICAL` en cada reset) y ajuste del usuario con `HSITRIM` |
+| RM pág. 41–42 | `RCC_CTLR`: `HSITRIM[7:3]` se **suma** a `HSICAL[15:8]`. El manual dice que con el valor por defecto (16) el HSI queda en 8 MHz ±0,25 %, y que cada paso son "unos 20 kHz" |
+| Esquema lógico, láminas 3 y 5 | Dónde entra `HSITRIM` en el oscilador y en qué bits del registro está |
+| Guía de conceptos, pasos 2 y 10 | Cómo funciona un oscilador RC, y la tabla E2 que midió `claude/RelojHSI` |
+
+### Proyecto
+
+Crea `CLK_CH32V203K8T_v4` con el asistente, con *Location* en `firmware/manual/CLK_projects/`. Copia el `main.c` y el `system_ch32v20x.c` del `v3`, que ya traen la regla completa (RTC más ventanas de TIM1), y el `Makefile`.
+
+### 4a. Mover la perilla de a un paso: `trim_ir_a(destino)`
+
+- Función del SDK: `RCC_AdjustHSICalibrationValue(valor)`. Lee `RCC_CTLR`, borra los bits 7:3 y escribe el valor nuevo (`ch32v20x_rcc.c`).
+- Recorre de **a un paso** hasta el destino, con una pausa corta (unos 2 ms) entre cada uno. Es una precaución para que el PLL, que está multiplicando ese mismo HSI, siga el cambio sin saltos grandes. El manual no lo exige; es lo que hizo `claude/RelojHSI`.
+- Guarda el valor actual en una variable. Al arrancar, léelo de `RCC_CTLR` (bits 7:3).
+
+### 4b. El barrido: de 0 a 31
+
+Para cada trim:
+1. `trim_ir_a(t)`.
+2. `esperar_ventana()` una vez, y **descártala**: empezó antes del cambio.
+3. Suma los tics de 2 ventanas completas y guárdalos en una tabla.
+
+Son unos 32 × 1,5 s ≈ 48 s. Conviene **imprimir la tabla al final** y no durante el barrido: así la UART no depende del trim que estás midiendo. Si la UART aguanta esos cambios es justamente la pregunta del paso 5.
+
+### 4c. La tabla y el mejor trim
+
+Imprime una fila por trim con los tics, f_HSI, el error en ppm y en %, y el **paso**: cuántos Hz cambió respecto del trim anterior. Marca el trim de fábrica (16) y el más cercano a 8 MHz. Al final, deja la perilla en ese mejor valor y sigue midiendo con el promedio, como en el paso 3.
+
+### Qué deberías ver
+
+Los valores son de referencia: los midió `claude/RelojHSI` el 2026-10-02, y desde entonces el chip se corrió unos +600 ppm.
+
+| | Valor aproximado |
+|---|---|
+| Trim 0 | ≈ 7,67 MHz (≈ −4 %) |
+| Trim 16 (fábrica) | ≈ 7,96 MHz (≈ −0,5 %) |
+| Trim 31 | ≈ 8,22 MHz (≈ +2,8 %) |
+| Paso promedio | ≈ 17,7 kHz, **no uniforme** (de ~10 a ~26 kHz) |
+| Trim 18 | **Algo raro:** da casi exactamente 8 MHz. La explicación está en el paso 6 |
+
+### Opcional: con el depurador
+
+Detén el programa después de un `trim_ir_a()` y mira `RCC_CTLR` en el panel Watch (`*(unsigned int *)0x40021000`). Los bits 7:3 tienen el trim, y los bits 15:8, el `HSICAL`, que no cambia.
+
+### Preguntas para pensar
+
+1. ¿Cada paso es de "unos 20 kHz", como dice el manual? ¿Son todos iguales?
+2. El manual dice que con 16 el HSI queda en 8 MHz ±0,25 %. ¿Se cumple en tu chip, a temperatura ambiente?
+3. El rango no es simétrico (de −4 % a +2,8 %). Si el trim se suma a `HSICAL = 110`, ¿qué te dice eso de la calibración de fábrica de tu chip?
+4. ¿Por qué mover el trim de a un paso? ¿Y por qué descartar la ventana siguiente al cambio?
+5. ¿Qué tiene de raro el trim 18? Fíjate también en el tamaño de los pasos 17→18 y 18→19.
+6. Para el computador neuromórfico: con pasos de ~0,22 %, ¿con qué precisión podrías igualar el ritmo de dos nodos?
+
+### Para comparar
+
+`trim_ir_a()` (l. 142) y `e2_barrido()` (l. 325) en `claude/RelojHSI_CH32V203K8T/User/main.c`.
 
 ---
 

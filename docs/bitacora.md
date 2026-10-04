@@ -530,4 +530,4 @@ A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c
 - [ ] Probar si la salida `MCO = HSI` en PA8 cambia la frecuencia del HSI: el mismo v3 con `RCC_MCOConfig(RCC_MCO_HSI)` y PA8 en modo alternativo.
 - [ ] Medir unos minutos seguidos para ver cuánto dura la aceleración inicial y si se estabiliza.
 - [ ] El usuario revisa el v3 en MRS2 y responde las preguntas del paso 3.
-- [ ] Paso 4: barrer `HSITRIM`.
+- [ ] Paso 4: barrer `HSITRIM`. **Detallado en la guía** el 2026-10-04, con datos verificados en [L10]: calibración de fábrica y ajuste del usuario (pág. 35–36); `HSITRIM` se suma a `HSICAL`, con 16 "8 MHz ±0,25 %" y "unos 20 kHz por paso" según el manual (pág. 42). En el SDK [L1], `RCC_AdjustHSICalibrationValue()` hace lectura-modificación-escritura de `RCC_CTLR[7:3]`. Proyecto sugerido: `CLK_projects/CLK_CH32V203K8T_v4`.
