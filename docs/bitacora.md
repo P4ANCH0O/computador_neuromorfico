@@ -730,3 +730,41 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 - [ ] Probar la depuración desde la GUI de MRS2 (breakpoint en la l. 900, *Step Over*, panel Watch) y confirmar si al terminar deja la flash intacta.
 - [ ] Confirmar en R20 y R21 los datos que se usaron de memoria.
 - [ ] Siguen los pendientes del paso 6: medir en caliente y en frío, la tolerancia del receptor de un CH32 (PA9 → PA3) y E4 con dos placas.
+
+## 2026-10-04 — Guía del tema NEU: neuronas y *spikes* con dos placas (`manual/NEU_projects/GUIA.md`)
+
+**Objetivo:** el usuario preguntó con qué seguir después del estudio del reloj. La idea con el profesor es conectar otro CH32V203K8T6 y comunicarlos simulando dos neuronas. Se confirmó que es el paso correcto (es el E4 pendiente), y el usuario pidió la guía para llegar ahí por etapas.
+
+### Qué se hizo
+1. **Tema nuevo, `NEU`**, con la convención de versiones: `firmware/manual/NEU_projects/` con `GUIA.md` (guía de estudio) y `README.md` (35 preguntas con `> Tu respuesta:`). Las versiones `NEU_CH32V203K8T_v1…v6` las crea el usuario al avanzar.
+2. **Seis etapas**, con el formato de la guía del CLK (lectura previa con páginas del visor, partes a/b/c, predicción, *Qué deberías ver*, depurador opcional, preguntas y ejemplo para comparar):
+   1. el *spike*: salida por PA5 y entrada por PA6 con EXTI6 (`EXTI9_5`, n.º 39) [L10, págs. 88–89, 99–103, 130, 145–147 y 156];
+   2. medir el ISI con la captura de entrada de TIM3_CH1 en PA6, en modo PWM input con reset [L10, págs. 33, 136 y 249–270];
+   3. una neurona LIF entera, con un tic de 1 ms [R22, §1.3];
+   4. E4a: la placa B mide los *spikes* de A con su propio reloj;
+   5. E4b: sinapsis A → B;
+   6. E4c: acoplamiento mutuo y sincronización [R18, por revisar].
+3. **Pines** elegidos en [L11, pág. 24] y `docs/hardware.md`:
+   - PA5 (salida) y PA6 (entrada, `TIM3_CH1` por defecto [L10, pág. 136]) están lado a lado en el header P1, así que un jumper hace el lazo;
+   - PA4 sirve de generador de prueba;
+   - quedan libres PA9/PA10 (`printf`) y PA13/PA14 (SWD).
+4. **Simulación** `firmware/claude/NEU_projects/sim_lif.py`, con la misma aritmética entera propuesta para el chip (fuga `u -= u >> k`, entradas y disparo). De ahí salen los valores esperados:
+   - **3a** (k = 4, θ = 1000): reobase entre `I` = 62 y 63; ISI de 66, 16 y 3 tics con `I` = 63, 100 y 400;
+   - **3b** (`w` = 300): dispara con una entrada cada 5 tics, pero nunca con una cada 6;
+   - **5**: escalera n : 1 entre `w` = 640 (6 : 1) y `w` = 1000 (1 : 1);
+   - **6** (k = 6, θ = 10 000, ISI de 96 tics, relojes 0,5 % distintos): sin acoplamiento la fase recorre todo el ciclo, y con `w` ≥ 100 se engancha entre 0 y 0,011.
+5. Se actualizaron el README general (fila NEU y árbol), `docs/instalacion/` (fila 14, Linux §11 ✅ y Windows §10 ⚠️) y `docs/referencias.md`: R22 nueva; L10, L11 y L13 con las páginas y archivos usados; y R18 con una nota.
+
+### Problemas y decisiones
+- **Contradicción en el RM sobre `CC1S`:** la pág. 249 dice que TI1 como entrada de IC1 es `10b`, pero la pág. 250 (modo PWM input) y la descripción del registro (pág. 266) dicen `01b` [L10]. La biblioteca usa `TIM_ICSelection_DirectTI = 0x0001` (`ch32v20x_tim.h`, l. 281), así que vale `01b`. Quedó como "trampa" en la etapa 2 y como pregunta 2.4.
+- **Reloj de TIM2 y TIM3:** con `PPRE1` = ÷2, PCLK1 = 48 MHz, y la Fig. 3-3 dice que el timer recibe ×2 cuando el prescaler de PB1 no es 1: 96 MHz [L10, pág. 33].
+- **Sin punto flotante:** OpenOCD lee `misa = 0x40901105` (RV32IMAC, sin F ni D), así que la neurona usa enteros.
+- **HSI desde la etapa 1:** con el cristal oscilando el HSI se acelera (CLK, paso 6), y la red tiene que funcionar sin cristal.
+- **R18 sigue 🔎:** el PDF de Mirollo y Strogatz es un escaneo sin texto. La etapa 6 lo cita como "por revisar" y se apoya en la simulación propia.
+- Los valores de la placa que no se pueden calcular (el pulso más corto que detecta EXTI, la latencia de la interrupción y la fase real en la etapa 6) quedaron como ‹por medir›.
+
+### Pendientes
+- [ ] El usuario empieza la etapa 1 (`NEU_CH32V203K8T_v1`). Puede calentar antes con el ejemplo EXTI0 en `manual/EXTI_CH32V203K8T`.
+- [ ] Conseguir la segunda placa y, si se puede, un segundo WCH-LinkE o un adaptador USB-serie (etapas 4 a 6).
+- [ ] Al cablear, actualizar `docs/hardware.md` con el jumper PA5 → PA6 y, después, el cableado entre placas.
+- [ ] Siguen los del CLK: las 37 preguntas, medir en caliente y en frío, y la tolerancia del receptor de un CH32.

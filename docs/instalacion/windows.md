@@ -87,3 +87,13 @@ El equivalente en Windows es el mismo que ya está en el §6 de esta guía: abri
 - **Cliente:** `riscv-none-embed-gdb.exe`, que debería estar en `$MRS_WCH/Toolchain/RISC-V Embedded GCC/bin/` junto al `gcc` que usa el `Makefile` (`‹por confirmar›`). Los comandos y el guion de ejemplo (`firmware/claude/CLK_projects/CLK_CH32V203K8T_v1c/depurar_1c.gdb`) son los mismos.
 - Valen los mismos cuidados de Linux: `flushregs` después de `monitor reset halt`, `compare-sections .text` al terminar, y `make flash` si quedó un breakpoint escrito en la flash.
 
+## 10. Simulación de la neurona LIF (guía NEU)
+
+⚠️ Sin verificar en Windows. Con Python 3 instalado (el mismo de §8), desde la raíz del repo:
+
+```bat
+py firmware\claude\NEU_projects\sim_lif.py
+```
+
+Solo usa la biblioteca estándar de Python, así que no hay que instalar nada más.
+

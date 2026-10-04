@@ -209,3 +209,13 @@ Cuidados (los cuatro se vieron en la sesión del 2026-10-04):
 
 La depuración desde la GUI de MRS2 (breakpoint, *Step Over*, panel Watch) ⚠️ todavía no se probó.
 
+## 11. Simulación de la neurona LIF (guía NEU)
+
+Verificado el 2026-10-04 con Python 3.14 del sistema.
+
+```bash
+python3 firmware/claude/NEU_projects/sim_lif.py
+```
+
+Solo usa la biblioteca estándar (`math`, `heapq`, `bisect`): no hace falta un entorno virtual ni instalar paquetes. Imprime los valores esperados de las etapas 3, 5 y 6 de [`firmware/manual/NEU_projects/GUIA.md`](../../firmware/manual/NEU_projects/GUIA.md).
+
