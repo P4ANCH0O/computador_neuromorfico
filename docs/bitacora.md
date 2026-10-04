@@ -421,12 +421,38 @@ Vueltas esperando SWS=PLL  : 0
 - **`.cproject` sin cambios:** se quería bajar la optimización de `-Os` a `-Og` para depurar, pero no se encontró en MRS2 la lista de valores válidos de esa opción, y editarla a mano podría romper la compilación del IDE. Si se cambia, se hace desde la configuración del proyecto en MRS2.
 - **`make clean` después de verificar**, para que el F7 de MRS2 compile sus propios objetos y no reutilice los de `make` (ver "`make` y F7 comparten los `.o`").
 
+### Paso 2: el RTC como regla (`manual/CLK_projects/CLK_CH32V203K8T_v2`)
+El paso 2 se detalló en la guía (`CLK_CH32V203K8T_v1a/README.md`) con datos verificados:
+- en [L10]: `RTCSEL` y la división por 512 o 128 según el lote, más la nota de que la fuente no se puede cambiar hasta un reset del dominio de respaldo (pág. 56); `DBP` (pág. 27); `RSF`, `RTOFF` y `CNF` (pág. 73);
+- en el SDK [L1]: `Delay_Ms` usa `p_ms = SystemCoreClock / 8000` (`debug.c`), y `RTC_BASE = 0x40002800` (`ch32v20x.h` l. 829).
+
+El usuario creó `CLK_CH32V203K8T_v2` con el asistente dentro de una carpeta nueva, `firmware/manual/CLK_projects/`. Los `v1` quedaron donde estaban, porque MRS2 guarda rutas absolutas. Pidió que Claude escribiera el código.
+- **Código:** se partió del 1b (HSI). Se agregaron:
+  - `rtc_init()` en los 8 pasos de la guía, con un comentario y una cita del RM en cada uno;
+  - `esperar_flag()`, con un límite de 500 ms;
+  - `imprimir_bdctlr()`;
+  - `hsi_hz()`, que calcula en 64 bits porque 8 000 000 × 15 625 no cabe en 32;
+  - `imprimir_error()`, que muestra ppm y % solo con enteros, porque con `nano.specs` `printf` no imprime `float`;
+  - un lazo de medición que lee el contador justo antes y justo después de `Delay_Ms(1000)`, para que el `printf` quede fuera del intervalo, con el promedio acumulado.
+  - CRLF y ASCII. `make` compila sin avisos.
+- **Resultado 2a/2b (`make flash`):** cristal listo en ~2 ms; `RCC_BDCTLR = 0x00008300` (`RTCSEL = 3`, `RTCEN = 1`); `RCC_CTLR = 0x03036e83`, con `PLLSRC = 0` y `SWS = 2`. Entre **15 698 y 15 704 tics** por "segundo", y el promedio de 16 mediciones da **f_HSI ≈ 7 961 560 Hz (−0,48 %)**.
+- **Control 2c,** en una copia temporal fuera del repo, con el reloj del sistema desde el HSE: **15 625 tics exactos en las 10 mediciones**. El método está validado: el tiempo extra de las lecturas y del retardo es menor que un tic (64 µs), así que la variación de ±3 tics del 2b es del propio HSI.
+  - Trampa encontrada: `RCC_HSEConfig()` apaga `HSEON` antes de encenderlo (`ch32v20x_rcc.c`), y el RM no documenta que el hardware lo proteja cuando el HSE es el reloj del sistema. En el control solo se llama si `HSERDY = 0`. Quedó anotado en la guía.
+  - Después se volvió a flashear el `v2` del usuario y se hizo `make clean`.
+- **Diferencia abierta:** `claude/RelojHSI` midió −0,55 % el 2026-10-02, con ventanas de TIM1 y también con el cristal encendido. Ahora da −0,48 %. Los ~700 ppm de diferencia no están explicados: puede ser deriva térmica o de alimentación entre días, o el método. Los pasos 3 y 6 sirven para averiguarlo.
+
+### Respaldo de Claude: `firmware/claude/CLK_projects/`
+A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c` y `v2`) a `firmware/claude/CLK_projects/`, con un `README.md` que los describe.
+- Código, `.cproject` y `Makefile` copiados byte a byte.
+- El nombre interno lleva el sufijo `_claude` en `.project`, `.template`, `.launch` y `.wvproj`, para no chocar en MRS2 con los originales, como `Blink_CH32V203K8T_manual`.
+- No se copiaron `obj/`, `.mrs/` ni la guía.
+- Los cuatro compilan sin avisos, con los mismos tamaños que los originales. Son una foto del 2026-10-04.
+
 ### Pendientes
 - [ ] El usuario responde las preguntas del paso 1b en *Mis notas*: ¿por qué `SystemClk` sigue en 96 MHz?, ¿qué tienen que ver `HSIPRE=1` y `RCC_PLLSRC_HSI_Div2`?, ¿el cristal sigue encendido?
 - [ ] Paso 1c con el depurador, en `_v1c`: breakpoint en la l. 900 de `system_ch32v20x.c`, Watch de `traza_reloj` y `traza_n`, y comparar lo que se ve al avanzar paso a paso con la traza (sobre todo la fila 4).
-- [ ] Paso 2: el RTC contando el cristal. **Detallado en la guía** (`CLK_CH32V203K8T_v1a/README.md`), con datos verificados:
-  - en [L10]: `RTCSEL` y la división por 512 o 128 según el lote, más la nota de que la fuente no se puede cambiar hasta un reset del dominio de respaldo (pág. 56); `DBP` (pág. 27); `RSF`, `RTOFF` y `CNF` (pág. 73);
-  - en el SDK [L1]: `Delay_Ms` usa `p_ms = SystemCoreClock / 8000` (`debug.c`), y `RTC_BASE = 0x40002800` (`ch32v20x.h` l. 829).
-  - El plan tiene tres partes: 2a `rtc_init()` en 8 pasos, 2b la medición y 2c un control con el reloj del sistema desde el HSE, que debe dar 15 625 ± 1. Proyecto sugerido: `CLK_CH32V203K8T_v2`.
+- [ ] El usuario revisa el `v2` en MRS2 (F7/F8 y monitor serie) y responde las preguntas del paso 2.
+- [ ] Paso 3: una ventana precisa con TIM1.
+- [ ] Decidir si `CLAUDE.md` debe mencionar la carpeta de agrupación (`firmware/<autor>/CLK_projects/`).
 - [ ] Abrir `CLK_CH32V203K8T_v1a` en MRS2 desde la ruta nueva y confirmar F7/F8.
 - [ ] Evaluar que el `Makefile` compile en una carpeta propia (por ejemplo, `obj-cli/`) para no mezclar objetos con MRS2. Afecta a todos los proyectos y al `.gitignore`.

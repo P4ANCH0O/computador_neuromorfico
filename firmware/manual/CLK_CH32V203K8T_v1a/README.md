@@ -62,7 +62,7 @@ Cada paso tiene siempre las mismas partes:
 |---|---|---|---|
 | [0](#paso-0-crear-el-proyecto) | Ninguna (la plantilla) | `SystemClk:96000000` | ✅ 2026-10-03 |
 | [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03 · 1b ✅ 2026-10-04 (`CLK_CH32V203K8T_v1b`) · 1c: traza ✅ (`CLK_CH32V203K8T_v1c`), falta el depurador |
-| [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ⏳ detallado 2026-10-04 |
+| [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v2`): 15 698–15 704 tics, −0,48 %; control: 15 625 exactos |
 | [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7856 tics por ventana → f_HSI | ⬜ |
 | [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ⬜ |
 | [5](#paso-5-el-brr-de-la-uart) | `BRR` de la UART | Dónde se rompe la UART | ⬜ |
@@ -197,6 +197,8 @@ f_HSI = 8 MHz × 15 625 / tics contados        (1 tic de error = 64 ppm)
 
 Crea `CLK_CH32V203K8T_v2` con el asistente de MRS2, con *Location* en `firmware/manual/`. Copia el `main.c` y el `system_ch32v20x.c` de `_v1b` (reloj del sistema desde el HSI) y el `Makefile`.
 
+> Hecho el 2026-10-04 en [`CLK_projects/CLK_CH32V203K8T_v2`](../CLK_projects/CLK_CH32V203K8T_v2/), la carpeta donde se agrupan los proyectos CLK desde el `v2`. A pedido del usuario, Claude escribió el código. El resultado está al final de este paso.
+
 ### 2a. Encender la regla: una función `rtc_init()`
 
 En este orden. Cada paso indica el bit y la función del SDK; el código lo escribes tú.
@@ -221,6 +223,8 @@ En un lazo: lee `RTC_GetCounter()`, llama a `Delay_Ms(1000)`, vuelve a leer el c
 ### 2c. Opcional: experimento de control
 
 Haz lo mismo con el reloj del sistema desde el cristal, con la configuración de `_v1a`. La regla se mide a sí misma: debería dar 15 625 ± 1. Si da eso, el método está validado.
+
+**Trampa:** `RCC_HSEConfig(RCC_HSE_ON)` primero **apaga** `HSEON` y después lo vuelve a encender (`ch32v20x_rcc.c`). El manual no dice que el hardware lo impida cuando el cristal ya es el reloj del sistema. En el control, llámala solo si `HSERDY` todavía está en 0.
 
 ### Qué deberías ver
 
@@ -247,6 +251,13 @@ Detén la CPU y mira el contador en el panel Watch: `RTC_CNTL` está en `*(unsig
 ### Para comparar
 
 `rtc_init()` (l. 243) y `esperar_flag()` (l. 218) en `claude/RelojHSI_CH32V203K8T/User/main.c`.
+
+### Resultado (2026-10-04, `CLK_projects/CLK_CH32V203K8T_v2`)
+
+- **2a:** el cristal arrancó en ~2 ms. `RCC_BDCTLR = 0x00008300`: `RTCSEL = 3` y `RTCEN = 1`. `RCC_CTLR = 0x03036e83`, con `PLLSRC = 0` y `SWS = 2`: el cristal está encendido, pero el sistema sigue en el HSI.
+- **2b:** entre **15 698 y 15 704 tics** por "segundo". El promedio de 16 mediciones es **f_HSI ≈ 7 961 560 Hz (−0,48 %)**.
+- **2c (control, con el reloj del sistema desde el cristal):** **15 625 tics exactos** en las 10 mediciones. El método está validado: el tiempo extra de leer el RTC y de llamar a `Delay_Ms` es menor que un tic (64 µs), así que la variación de ±3 tics del 2b viene del propio HSI.
+- El proyecto `claude/RelojHSI` midió −0,55 % el 2026-10-02 con otro método, también con el cristal encendido. La diferencia de unos 700 ppm todavía no está explicada: puede ser deriva térmica o de alimentación entre días, o el método. Los pasos 3 y 6 sirven para averiguarlo.
 
 ---
 
