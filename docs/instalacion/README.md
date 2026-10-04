@@ -19,6 +19,7 @@ Cada paso tiene su versión para los dos sistemas. Las guías completas son:
 | 9 | Compilar y flashear desde el IDE | F7 (*Build Project*) / F8 (*Flash Download*); el resultado sale en *Output* → *Download Output* (ver linux-omarchy.md §8) | ✅ | *Build* / *Download* | ⚠️ |
 | 10 | Monitor de puerto serie (leer mensajes UART) | `picocom` / `screen` (repos oficiales, `sudo pacman -S picocom screen`) | ✅ | Sin equivalente nativo; usar PuTTY u otro programa de terminal serie sobre `COMx` (ya descrito en windows.md §6) | ⚠️ |
 | 11 | Monitor serie y terminal **dentro** de MRS2 | No hay menú *Terminal*: `Ctrl+Shift+P` → `open serial terminal` → `/dev/ttyACM0` (ver linux-omarchy.md §8) | ✅ | Igual, con el puerto `COMx` (ver windows.md §7) | ⚠️ |
+| 12 | Dibujar el esquema lógico (schemdraw) y pasarlo a PDF (Chromium) | `python3 -m venv ~/.venvs/esquema` + `pip install schemdraw` (o `sudo pacman -S python-schemdraw`); Chromium viene con Omarchy (ver linux-omarchy.md §9) | ✅ | `py -m pip install schemdraw` + Chrome o Edge (ver windows.md §8) | ⚠️ |
 
 ## Diferencias clave
 

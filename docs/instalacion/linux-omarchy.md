@@ -165,3 +165,19 @@ Cuidados:
 ### Terminal de comandos integrada ⚠️
 
 MRS2 está construido sobre VS Code 1.80 y trae el componente de terminal (`node-pty`) [L14]. La paleta muestra **`Terminal: Create New Terminal`** (un shell dentro del IDE, en la carpeta del proyecto) y **`Open New External Terminal`** (`Ctrl+Shift+C`, abre un programa de terminal del sistema). ⚠️ Ninguna de las dos se probó todavía. Usar la terminal de Omarchy es equivalente.
+
+## 9. Herramienta para el esquema lógico: schemdraw + Chromium
+
+Verificado el 2026-10-04 al generar [`docs/esquema_logico/`](../esquema_logico/README.md).
+
+- **schemdraw** ([github.com/cdelker/schemdraw](https://github.com/cdelker/schemdraw), MIT) dibuja esquemas y formas de onda desde Python [R19]. Está en el repo oficial (`python-schemdraw`, versión 0.19), pero instalarla con `pacman` pide `sudo`. Para no tocar el sistema se usó un entorno virtual con `pip`, que instaló la versión 0.23 desde PyPI:
+
+  ```bash
+  python3 -m venv ~/.venvs/esquema
+  ~/.venvs/esquema/bin/pip install schemdraw
+  ```
+
+  Alternativa del sistema (la ejecuta el usuario): `sudo pacman -S python-schemdraw`.
+- **Chromium** ya viene con Omarchy. El script lo usa en modo sin ventana (`--headless --print-to-pdf`) para pasar el HTML a PDF.
+- **Generar:** `~/.venvs/esquema/bin/python docs/esquema_logico/fuente/generar_esquema.py`.
+- **Fuente de letra:** DejaVu Sans no está instalada en Omarchy; el script usa `Liberation Sans` (instalada) con respaldos.

@@ -462,3 +462,39 @@ A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c
   - la excepción de los `v1` de CLK.
 - [ ] Abrir `CLK_CH32V203K8T_v1a` en MRS2 desde la ruta nueva y confirmar F7/F8.
 - [ ] Evaluar que el `Makefile` compile en una carpeta propia (por ejemplo, `obj-cli/`) para no mezclar objetos con MRS2. Afecta a todos los proyectos y al `.gitignore`.
+
+---
+
+## 2026-10-04 — Esquema lógico del CH32V203K8T6 (`docs/esquema_logico/`)
+
+**Objetivo:** el usuario pidió una carpeta en `docs/` con un archivo que muestre el **esquema lógico completo** que faltaba en la documentación, usando el mecanismo de **caja negra**, descargando un programa si hacía falta, con las **referencias de cada bloque y cada nombre** en el mismo PDF, y **solo para el CH32V203K8T6**. Pidió hacerlo con tiempo, para entender mejor el sistema.
+
+### Qué se hizo
+1. **Herramienta:** se eligió **schemdraw** ([R19], GitHub `cdelker/schemdraw`, MIT), que dibuja esquemas, compuertas y formas de onda en formato WaveDrom desde Python.
+   - Está en el repo `extra` (`python-schemdraw` 0.19), pero `pacman` pide `sudo`, así que se instaló la 0.23 en un entorno virtual con `pip`.
+   - El PDF se arma imprimiendo un HTML con Chromium sin ventana, que viene con Omarchy.
+   - Quedó documentado en `instalacion/README.md` (fila 12), en `linux-omarchy.md` §9 (✅) y en `windows.md` §8 (⚠️).
+2. **Datos verificados antes de dibujar,** leyendo las páginas en las copias locales y renderizando como imagen las figuras y tablas que en texto salían desordenadas:
+   - **Datasheet [L11]:** tabla 2-1, columna K8 (pág. 6): USBD sí, USBHD no, 2 USART, 1 SPI, 1 I2C, sin TIM5. Fig. 2-1, diagrama de bloques (pág. 9). Fig. 2-3, árbol de relojes propio del CH32V203 (pág. 12). Pinout del K8T6 (pág. 21): sin VBAT ni PC13–PC15. Funciones de pines (pág. 23 y 25): PA8 = MCO/TIM1_CH1/USART1_CK.
+   - **Manual [L10]:** tabla de `PLLMUL` del D6 (`0000` = ×2 … `1111` = ×18, pág. 44); códigos de `MCO` del D6 (pág. 43); offsets del RCC (`APB2PCENR` +0x18, `APB1PCENR` +0x1C, `BDCTLR` +0x20, `RSTSCKR` +0x24); bits de habilitación (pág. 53–54); `LSION`/`LSIRDY` (pág. 56); `HSEBYP`/`CSSON` (pág. 41–42); Fig. 2-1 de dominios de alimentación (pág. 22: **el PLL está en el dominio VDDA**); Fig. 6-1 del RTC (pág. 71); `STK_CTLR.STCLK` (pág. 124: 0 = HCLK/8).
+3. **Resultado: [`docs/esquema_logico/CH32V203K8T6_esquema_logico.pdf`](esquema_logico/CH32V203K8T6_esquema_logico.pdf)**, 12 páginas en A4 horizontal:
+   - portada con índice y convenciones;
+   - 8 láminas: montaje, arquitectura interna, árbol de relojes en 2 partes, registros bit a bit (con 1a/1b y los bits que cambian en rojo), secuencia de arranque en formas de onda (traza del v1c), dominio de respaldo y RTC (con los 8 pasos de `rtc_init()`), y montaje de medición del paso 2;
+   - 29 referencias, cada una marcada como fabricante, medida o interpretación;
+   - notas con lo que no aplica al K8T6 y lo que falta confirmar.
+
+   Las láminas también quedaron como SVG en `laminas/`, y el generador en `fuente/generar_esquema.py`.
+
+### Problemas y cómo se resolvieron
+- **Las formas de onda no se veían:** `TimingDiagram` trae un `clip-path` calculado para su posición original, y schemdraw no lo traslada con `.at()`. El script lo quita al guardar el SVG.
+- **Letra con serifa en el PDF:** DejaVu Sans no está instalada, y sin una fuente de respaldo Chromium usaba Times. Se usa `Liberation Sans, Arial, Helvetica, sans-serif`.
+- **Los recuadros de valor no se dibujaban:** el fondo de texto de schemdraw no aparece en el SVG. Se dibuja un rectángulo detrás.
+- **Superposiciones de etiquetas y cables:** se revisó cada lámina renderizada como imagen y se reubicaron los elementos. Por ejemplo, el USB pasó a la lámina 4, la alimentación del montaje no cruza los cables de datos, y el puente PB1 ya no atraviesa los periféricos de PB2.
+
+### Decisiones
+- La base del árbol de relojes es la **Fig. 2-3 del datasheet** (CH32V203) y no la Fig. 3-3 del manual, que incluye I2S y TRNG de otros chips.
+- El PDF y los SVG se versionan; el HTML intermedio y `__pycache__/` quedan en `.gitignore`.
+
+### Pendientes
+- [ ] 🪟 Probar el generador en Windows (⚠️).
+- [ ] Confirmar lo que quedó marcado en la página de notas del PDF: `RCC_CFGR0[31:28]` en el D6, que `VBAT` esté unido a VDD por dentro, y la marca del cristal Y1.

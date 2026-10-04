@@ -17,3 +17,9 @@ Debug/*.o
 
 # Reference PDFs are large binaries; links live in docs/referencias.md
 docs/*.pdf
+
+# Python
+__pycache__/
+
+# HTML intermedio del esquema logico (se regenera)
+docs/esquema_logico/fuente/esquema_logico.html

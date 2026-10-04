@@ -63,3 +63,14 @@ El equivalente en Windows es el mismo que ya está en el §6 de esta guía: abri
 - ⚠️ Sin verificar en un PC con Windows real.
 - **Monitor serie de MounRiver Studio II:** en Linux no está en los menús; se abre con `Ctrl+Shift+P` → `open serial terminal` → elegir el puerto (ver [linux-omarchy.md §8](linux-omarchy.md#8-dentro-de-mounriver-studio-ii-compilar-flashear-monitor-serie-y-terminal)). En Windows debería ser igual, eligiendo el `COMx` del WCH-LinkE. ⚠️ Verificado solo en Linux.
 - `‹por confirmar›`: si se instala Git for Windows / MSYS2 (§5), en teoría trae o se le puede instalar `screen` vía `pacman` de MSYS2; no se probó ni hay fuente oficial citada para eso, así que no se recomienda como reemplazo mientras no se confirme.
+
+## 8. Herramienta para el esquema lógico: schemdraw + Chrome o Edge
+
+⚠️ Sin verificar en Windows. Pasos según la documentación de schemdraw [R19] y del script:
+
+1. Python 3 desde [python.org](https://www.python.org/downloads/) o la Microsoft Store.
+2. `py -m pip install schemdraw`
+3. Chrome o Edge instalados. El script los busca en sus rutas habituales; si no los encuentra, hay que definir la variable `CHROME` con la ruta del ejecutable (`chrome.exe` o `msedge.exe`).
+4. `py docs\esquema_logico\fuente\generar_esquema.py`
+
+`‹por confirmar›`: que Edge acepte las mismas opciones de Chromium (`--headless --print-to-pdf`) en la versión instalada.
