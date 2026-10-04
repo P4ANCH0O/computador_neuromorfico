@@ -30,7 +30,7 @@ Más fotos en [documentation_photos/](documentation_photos/).
 | Interrupciones externas | `manual/EXTI_CH32V203K8T` | ⏳ | Proyecto creado; todavía tiene el código de la plantilla |
 | Teoría de relojes HSI vs HSE | [docs/conceptos/relojes-hsi-hse.md](docs/conceptos/relojes-hsi-hse.md) | ✅ | Por qué el reloj interno encaja con un sistema neuromórfico (GALS, sin reloj global) |
 | Medir el HSI contra el cristal | `claude/RelojHSI_CH32V203K8T` | ✅ 2026-10-02 | Con el trim de fábrica, el HSI va a −0,55 %. `HSITRIM` lo mueve de −4,05 % a +2,81 %. En el trim 18 se engancha en fase al cristal |
-| Las perillas del reloj, escritas a mano | `manual/CLK_CH32V203K8T6_v1` | ⏳ 2026-10-03: pasos 0 y 1a ✅ | Registros del RCC leídos y entendidos bit por bit, con el reloj desde el cristal ([sesión del 2026-10-03](docs/bitacoras_de_sesiones_/README.md)). Sigue el 1b: pasar a HSI |
+| Las perillas del reloj, escritas a mano | `manual/CLK_CH32V203K8T6_v1` (pasos 0 y 1a), `manual/CLK_CH32V203K8T_v1b` (paso 1b) | ⏳ pasos 0, 1a y 1b ✅ | Registros del RCC leídos y entendidos bit por bit ([sesión del 2026-10-03](docs/bitacoras_de_sesiones_/README.md)). Pasar de HSE a HSI cambia solo 4 bits: `HSEON`, `HSERDY`, `PLLSRC` y `HSIPRE`. Sigue el paso 2: el RTC como regla |
 | Dos nodos comunicados por *spikes* (E4) | — | ⬜ | Requiere una segunda placa |
 
 ## Estructura
@@ -55,7 +55,8 @@ computador_neuromorfico/
     ├── manual/                ← proyectos que escribe el usuario desde cero, para aprender
     │   ├── Blink_CH32V203K8T/
     │   ├── EXTI_CH32V203K8T/
-    │   └── CLK_CH32V203K8T6_v1/ ← perillas del reloj paso a paso, con guía de estudio en su README (en curso)
+    │   ├── CLK_CH32V203K8T6_v1/ ← perillas del reloj paso a paso, con guía de estudio en su README (pasos 0 y 1a)
+    │   └── CLK_CH32V203K8T_v1b/ ← paso 1b: el mismo programa con el reloj del sistema desde el HSI
     └── claude/                ← proyectos armados por Claude Code
         ├── Blink_CH32V203K8T/ ← prueba del entorno (blink LED1/LED2)
         └── RelojHSI_CH32V203K8T/ ← mide el HSI contra el cristal (E1–E3, enganche HSI↔HSE)

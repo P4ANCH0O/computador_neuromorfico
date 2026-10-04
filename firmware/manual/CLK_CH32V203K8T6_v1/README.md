@@ -61,7 +61,7 @@ Cada paso tiene siempre las mismas partes:
 | Paso | Perilla | Qué se debería ver | Estado |
 |---|---|---|---|
 | [0](#paso-0-crear-el-proyecto) | Ninguna (la plantilla) | `SystemClk:96000000` | ✅ 2026-10-03 |
-| [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03, falta 1b |
+| [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03 · 1b ✅ 2026-10-04 (en `CLK_CH32V203K8T_v1b`) · 1c opcional |
 | [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ⬜ |
 | [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7856 tics por ventana → f_HSI | ⬜ |
 | [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ⬜ |
@@ -127,6 +127,8 @@ En `User/system_ch32v20x.c`:
 - descomenta la **línea 32**: `//#define SYSCLK_FREQ_96MHz_HSI  96000000`.
 
 Compila, flashea y compara con lo que obtuviste en 1a.
+
+> Hecho el 2026-10-04 en un proyecto aparte, [`CLK_CH32V203K8T_v1b`](../CLK_CH32V203K8T_v1b/), para conservar el 1a en este proyecto. Resultado: `RCC_CTLR = 0x03006e83`, `RCC_CFGR0 = 0x0028040a`, `HSIPRE = 1`. Respecto del 1a solo cambian 4 bits: `HSEON`, `HSERDY`, `PLLSRC` y `HSIPRE`. El detalle está en la bitácora.
 
 ### Qué deberías ver
 

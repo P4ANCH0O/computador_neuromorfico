@@ -329,9 +329,55 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
 
 ### Pendientes
 - [x] Paso 0, punto 5: `Makefile` copiado sin cambios desde `claude/Blink_CH32V203K8T` (lo hizo Claude a pedido del usuario). `make flash` → `Verified OK`. En `obj/` conviven `CH32V203K8T6.hex` (de `make`) y `CLK_CH32V203K8T6_v1.hex` (de F7).
-- [ ] Confirmar que F8 en MRS2 sigue funcionando con el `Makefile` agregado (se espera que sí, como en `manual/Blink_CH32V203K8T`).
-- [ ] Paso 1 del plan.
+- [x] Confirmar que F8 en MRS2 sigue funcionando con el `Makefile` agregado: confirmado en una captura del usuario (16:57, `Verify Finished`).
+- [x] Paso 1 del plan: el 1a quedó en esta entrada, y el 1b en la siguiente (2026-10-04). El 1c, con el depurador, es opcional y está pendiente.
 - [ ] Probar `Terminal: Create New Terminal`, `Open New External Terminal` y el guardado del log del monitor serie de MRS2.
 - [ ] `‹por confirmar›` si el monitor serie de MRS2 pide la velocidad o usa 115200 por defecto.
 - [ ] 🪟 Probar el monitor serie de MRS2 en Windows (⚠️).
 - [ ] El usuario decide si borra `~/mounriver-studio-projects/CLK_CH32V203K8T6_v0/` (está fuera del repo).
+
+---
+
+## 2026-10-04 — Paso 1b: el reloj del sistema pasa al HSI (`manual/CLK_CH32V203K8T_v1b`)
+
+**Objetivo:** mover la primera perilla del plan, la fuente del reloj del sistema, de HSE a HSI, y comparar los registros con los del paso 1a.
+
+### Qué se hizo
+1. **Proyecto nuevo:** el usuario creó `firmware/manual/CLK_CH32V203K8T_v1b/` con el asistente de MRS2, directamente en el repo, para conservar el 1a en `CLK_CH32V203K8T6_v1`.
+   - Revisión de Claude: es la plantilla [L1] sin cambios, con el nombre interno `CLK_CH32V203K8T_v1b` en `.project`, `.template` y `.launch`, sin rutas viejas. El `.cproject` es igual al de `_v1` salvo el nombre.
+2. **Cambios de Claude, a pedido explícito del usuario** ("modifícalo y avancemos"):
+   - Copió `User/main.c` de `_v1` (el 1a comentado) y ajustó las notas al paso 1b.
+   - En `User/system_ch32v20x.c`, comentó la l. 25 (`SYSCLK_FREQ_96MHz_HSE`) y descomentó la l. 32 (`SYSCLK_FREQ_96MHz_HSI`). Con `diff` se comprobó que, respecto de `_v1`, solo cambian esas dos líneas.
+   - Copió el mismo `Makefile`.
+   - CRLF intacto. `make` compila sin advertencias, y el binario es 16 bytes más chico que el del 1a, porque se compila `SetSysClockTo96_HSI()` en lugar de `SetSysClockTo96_HSE()`.
+3. **Verificación:** con el puerto libre, Claude dejó `/dev/ttyACM0` escuchando y flasheó con `make flash` (`Verified OK`):
+
+```
+SystemClk:96000000
+RCC_CTLR  = 0x03006e83
+  HSION=1 HSIRDY=1 HSITRIM=16 HSICAL=110
+  HSEON=0 HSERDY=0 PLLON=1 PLLRDY=1
+RCC_CFGR0 = 0x0028040a
+  SWS=2 (0=HSI 1=HSE 2=PLL)  PLLSRC=0 (0=HSI 1=HSE)  PLLMUL=10 (campo)
+EXTEN_CTR.HSIPRE=1
+```
+
+### Resultados: qué cambió entre 1a (HSE) y 1b (HSI)
+
+| | 1a (HSE) | 1b (HSI) | Diferencia |
+|---|---|---|---|
+| `RCC_CTLR` | `0x03036e83` | `0x03006e83` | `0x00030000`: `HSEON` y `HSERDY` pasan a 0 (el cristal queda apagado) |
+| `RCC_CFGR0` | `0x0029040a` | `0x0028040a` | `0x00010000`: `PLLSRC` pasa a 0 (el PLL toma el HSI) |
+| `EXTEN_CTR.HSIPRE` | 0 | 1 | El HSI entra al PLL sin dividir |
+| `SystemClk` | 96000000 | 96000000 | No cambia: es un cálculo con constantes, no una medición |
+
+- Coincide con lo que dio `claude/RelojHSI` con HSI (`0x03006e83`, y `0x0028040a` sin MCO).
+- **Toda la perilla son 4 bits:** `HSEON`, `HSERDY`, `PLLSRC` y `HSIPRE`. Todo lo demás (PLL ×12, prescalers, `SW`/`SWS`, calibración del HSI) queda igual.
+
+### Corrección: un `.wvproj` vacío no impide flashear
+La entrada del 2026-10-02 sospechaba que el `.wvproj` vacío de `EXTI_CH32V203K8T` podía romper el panel *Flash Configuration*. Pero el `.wvproj` de `CLK_CH32V203K8T6_v1` ya tenía 0 bytes en el commit `2ab8c95`, y F8 funcionó (capturas de las 16:18 y 16:57 del 2026-10-03). El de `_v1b` también tiene 0 bytes. Con MRS2 2.5.0, un `.wvproj` vacío no impide flashear. El asistente lo crea así, y la configuración de flasheo se guarda en otro lugar (`‹por confirmar›` dónde).
+
+### Pendientes
+- [ ] El usuario responde las preguntas del paso 1b en *Mis notas*: ¿por qué `SystemClk` sigue en 96 MHz?, ¿qué tienen que ver `HSIPRE=1` y `RCC_PLLSRC_HSI_Div2`?, ¿el cristal sigue encendido?
+- [ ] Paso 1c (opcional): recorrer `SetSysClockTo96_HSI()` (l. 876 de `_v1b`) con el depurador, que se detiene en `handle_reset` según el `.launch`, y armar la tabla de la secuencia HSI.
+- [ ] Paso 2: el RTC contando el cristal.
