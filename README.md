@@ -68,6 +68,8 @@ computador_neuromorfico/
 
 Cada etapa del firmware va en su propia carpeta dentro de `firmware/manual/` o `firmware/claude/`, según quién la escribió.
 
+**Proyectos versionados (así se trabaja desde el 2026-10-04).** Cada tema de estudio es una serie de versiones agrupadas en `firmware/<autor>/<Tema>_projects/`. Hay un proyecto MRS2 completo por paso del plan, con nombres como `CLK_CH32V203K8T_v1a`, `_v1b`, `_v1c` y `_v2`: el número es el paso y la letra, la parte dentro del paso. Las versiones cerradas no se modifican; para avanzar se crea la siguiente y se copia el código de la anterior. Claude mantiene un respaldo de cada versión en `firmware/claude/<Tema>_projects/`, con el nombre interno terminado en `_claude`. Las reglas completas están en [CLAUDE.md](CLAUDE.md). Los `v1` de CLK quedaron directamente en `firmware/manual/` porque se crearon antes de esta convención.
+
 ## Compilar, flashear y ver la salida
 
 Cada proyecto se puede trabajar desde MounRiver Studio II o desde la terminal:

@@ -453,6 +453,12 @@ A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c
 - [ ] Paso 1c con el depurador, en `_v1c`: breakpoint en la l. 900 de `system_ch32v20x.c`, Watch de `traza_reloj` y `traza_n`, y comparar lo que se ve al avanzar paso a paso con la traza (sobre todo la fila 4).
 - [ ] El usuario revisa el `v2` en MRS2 (F7/F8 y monitor serie) y responde las preguntas del paso 2.
 - [ ] Paso 3: una ventana precisa con TIM1.
-- [ ] Decidir si `CLAUDE.md` debe mencionar la carpeta de agrupación (`firmware/<autor>/CLK_projects/`).
+- [x] Decidir si `CLAUDE.md` debe mencionar la carpeta de agrupación. El usuario pidió dejar escrito que **cada proyecto tiene manejo de versiones y que así se trabaja de ahora en adelante**. Se agregó a `CLAUDE.md` y al `README.md`:
+  - `firmware/<autor>/<Tema>_projects/`, con un proyecto MRS2 por paso, `<Tema>_<MCU>_v<paso>[<subpaso>]`;
+  - las versiones cerradas no se modifican; se avanza creando la siguiente y copiando el código;
+  - un `Makefile` por versión, con `make clean` después de usarlo;
+  - la guía en el `README.md` del tema;
+  - el respaldo de Claude en `firmware/claude/<Tema>_projects/`, con el sufijo `_claude`;
+  - la excepción de los `v1` de CLK.
 - [ ] Abrir `CLK_CH32V203K8T_v1a` en MRS2 desde la ruta nueva y confirmar F7/F8.
 - [ ] Evaluar que el `Makefile` compile en una carpeta propia (por ejemplo, `obj-cli/`) para no mezclar objetos con MRS2. Afecta a todos los proyectos y al `.gitignore`.
