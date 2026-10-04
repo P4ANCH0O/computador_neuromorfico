@@ -63,12 +63,12 @@ Cada paso tiene siempre las mismas partes:
 | [0](#paso-0-crear-el-proyecto) | Ninguna (la plantilla) | `SystemClk:96000000` | ✅ 2026-10-03 |
 | [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03 · 1b ✅ 2026-10-04 (`CLK_CH32V203K8T_v1b`) · 1c: traza ✅ (`CLK_CH32V203K8T_v1c`), falta el depurador |
 | [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v2`): 15 698–15 704 tics, −0,48 %; control: 15 625 exactos |
-| [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7856 tics por ventana → f_HSI | ⬜ |
+| [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7850 tics por ventana → f_HSI | ⏳ detallado 2026-10-04 |
 | [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ⬜ |
 | [5](#paso-5-el-brr-de-la-uart) | `BRR` de la UART | Dónde se rompe la UART | ⬜ |
 | [6](#paso-6-hse-encendido-y-apagado) | HSE encendido/apagado, con el LSI como regla | El enganche HSI↔HSE | ⬜ |
 
-Los pasos 1 y 2 están detallados. Los pasos 3 a 6 están en versión resumida, y Claude los detalla con el mismo formato cuando llegues a cada uno.
+Los pasos 1 a 3 están detallados. Los pasos 4 a 6 están en versión resumida, y Claude los detalla con el mismo formato cuando llegues a cada uno.
 
 ---
 
@@ -263,20 +263,88 @@ Detén la CPU y mira el contador en el panel Watch: `RTC_CNTL` está en `*(unsig
 
 ## Paso 3: ventana precisa con TIM1
 
-**Objetivo:** reemplazar `Delay_Ms` por una ventana de tiempo exacta (según el HSI) y calcular f_HSI.
+**Objetivo:** reemplazar `Delay_Ms` por una ventana de tiempo hecha por **hardware**. TIM1 avisa con una interrupción cada 500 ms "según el HSI", y en cada aviso se lee cuánto avanzó el RTC. Las mediciones quedan una detrás de otra, sin huecos, y la CPU no se queda esperando en un lazo.
 
-**Lectura previa:** capítulo 14 (timer avanzado TIM1, pág. 211); `TIMx_PSC` y `TIMx_ATRLR` (pág. 238).
+### La idea
 
-**Qué hacer:** configurar TIM1 con un tic de 100 µs (prescaler = PCLK2 / 10 000 − 1) y una ventana de 5000 tics (500 ms). En la interrupción de *update*, leer cuánto avanzó el RTC desde la ventana anterior. Fíjate en cómo `User/ch32v20x_it.c` declara las interrupciones: WCH usa un atributo propio.
+```
+HSI → PLL ×12 → PCLK2 = 96 MHz → TIM1: PSC ÷ 9600 → 10 kHz (tic de 100 µs) → cuenta 0 … 4999 → actualización cada 500 ms
+                                                                                         │ interrupción TIM1_UP
+HSE 8 MHz → ÷ 512 → RTC_CNT (15 625 tics/s) ────────────────── la rutina lee RTC_CNT ◄──┘
+```
 
-**Qué deberías ver:** unos 7856 tics por ventana con el trim de fábrica (7812,5 si el HSI fuera exacto). Con eso, f_HSI = 8 MHz × 7812,5 / tics.
+```
+T_ventana = (PSC + 1) × (ARR + 1) × (RPTCR + 1) / TIMxCLK
+f_HSI     = 8 MHz × 7812,5 / tics por ventana        (1 tic = 128 ppm)
+```
 
-**Preguntas:**
-- ¿Por qué el auto-reload es N − 1 y no N? El ejemplo oficial de WCH usa N y queda con 100 ppm de error.
-- ¿Por qué conviene descartar la primera ventana?
-- ¿Cuál es la resolución de una ventana? (1 tic en 7812 ≈ ±128 ppm)
+**Por qué importa:** es el mismo método que usó `claude/RelojHSI`, que midió −0,55 % el 2026-10-02, mientras que el paso 2 dio −0,48 %. Si el paso 3 da −0,48 %, la diferencia era deriva entre días; si da −0,55 %, la causa es el método.
 
-**Para comparar:** `tim1_ventana_init()`, `TIM1_UP_IRQHandler`, `hsi_hz()`.
+### Lectura previa
+
+| Pág. | Qué buscar |
+|---|---|
+| 213 | §14.2.2.1, el reloj interno `CK_INT`: en TIM1 es TIMxCLK, que la lámina 4 del esquema lógico muestra como PCLK2 × 1 porque PPRE2 = ÷1 |
+| 214 | §14.2.3, el contador: el prescaler divide por **PSC + 1**, el contador va de 0 a ATRLR y existe un contador de repetición. Un valor nuevo de PSC se aplica recién en el siguiente evento de actualización |
+| 223 | `TIMx_CTLR1`: `CEN` (bit 0) arranca el contador; `ARPE` (bit 7) |
+| 228 | `TIMx_DMAINTENR`: `UIE` (bit 0) habilita la interrupción de actualización |
+| 230 | `TIMx_INTFR`: `UIF` (bit 0) es la bandera de actualización; se borra escribiendo 0 |
+| 231 | `TIMx_SWEVGR`: `UG` genera un evento de actualización por software |
+| 238–239 | `TIMx_PSC`, `TIMx_ATRLR` y `TIMx_RPTCR` |
+| 220 | §14.3.12: con el depurador, el timer sigue corriendo o se detiene según el módulo DBG (`DBGMCU_TIM1_STOP`) |
+| 53 | `RCC_APB2PCENR.TIM1EN` (bit 11) |
+
+### Proyecto
+
+Crea `CLK_CH32V203K8T_v3` con el asistente de MRS2, con *Location* en `firmware/manual/CLK_projects/`. Copia el `main.c` y el `system_ch32v20x.c` del `v2`: ya traen el reloj del sistema desde el HSI y `rtc_init()`. Copia también el `Makefile`.
+
+### 3a. Configurar TIM1: una función `tim1_ventana_init()`
+
+| # | Qué | Bit o registro | Función del SDK |
+|---|---|---|---|
+| 1 | Darle reloj a TIM1 | `APB2PCENR.TIM1EN` [11] | `RCC_APB2PeriphClockCmd(RCC_APB2Periph_TIM1, ENABLE)` |
+| 2 | Tic de 100 µs: PSC = PCLK2 / 10 000 − 1 = 9599. Calcúlalo con `RCC_GetClocksFreq()`, no lo escribas a mano | `TIMx_PSC` | `TIM_TimeBaseInit()`, campo `TIM_Prescaler` |
+| 3 | Ventana de 5000 tics: **ARR = 5000 − 1 = 4999** | `TIMx_ATRLR` | campo `TIM_Period` |
+| 4 | Sin repetición, cuenta ascendente, sin división de reloj | `RPTCR = 0`, `CTLR1` | `TIM_RepetitionCounter = 0`, `TIM_CounterMode_Up`, `TIM_CKD_DIV1` |
+| 5 | **Borrar `UIF`:** `TIM_TimeBaseInit()` escribe `UG` en `SWEVGR` para cargar el PSC (`ch32v20x_tim.c`), y eso deja `UIF = 1`. Si no se borra, la interrupción salta apenas se habilita | `TIMx_INTFR.UIF` | `TIM_ClearITPendingBit(TIM1, TIM_IT_Update)` |
+| 6 | Habilitar la interrupción en el timer y en el controlador de interrupciones (PFIC). El canal es `TIM1_UP_IRQn` = 41 (`ch32v20x.h`) | `DMAINTENR.UIE` | `TIM_ITConfig()`, `NVIC_Init()` |
+| 7 | Tomar la primera lectura del RTC y arrancar el contador | `CTLR1.CEN` | `RTC_GetCounter()`, `TIM_Cmd(TIM1, ENABLE)` |
+
+### 3b. La rutina de interrupción `TIM1_UP_IRQHandler()`
+
+- Declárala con el atributo propio de WCH, igual que las de `User/ch32v20x_it.c`: `__attribute__((interrupt("WCH-Interrupt-fast")))`.
+- Hace solo cuatro cosas: lee `RTC_GetCounter()`, guarda la diferencia con la lectura anterior en una variable `volatile`, cuenta una ventana más y borra `UIF`.
+- **No imprimas dentro de la interrupción.** Cada línea de `printf` tarda unos 2 ms a 115 200 baudios, y la rutina tiene que ser corta.
+- Se puede usar `RTC_GetCounter()` dentro de la interrupción: la versión de WCH lee `CNTH` y `CNTL` varias veces para no equivocarse cuando `CNTL` da la vuelta, cada 65 536 tics (≈ 4,2 s) (`ch32v20x_rtc.c`).
+
+### 3c. `main()`: esperar cada ventana e imprimir
+
+Espera a que cambie el contador de ventanas. **Descarta la primera ventana**, calcula `f_HSI` de cada una y el promedio acumulado, e imprime, todo fuera de la interrupción.
+
+### Qué deberías ver
+
+| | Valor esperado |
+|---|---|
+| Tics por ventana | Unos **7850**, alternando entre dos valores vecinos (7812,5 si el HSI fuera exacto) |
+| `f_HSI` | ≈ 7,96 MHz (≈ −0,48 % si no hubo deriva desde el paso 2) |
+| Promedio | Converge a ±10 ppm en unos 10 s |
+
+### Opcional: con el depurador
+
+Pon un breakpoint dentro de `TIM1_UP_IRQHandler()`. Cuando se detenga, mira el contador del RTC en el panel Watch (`*(unsigned short *)0x4000281C`) y avanza: ¿qué le pasa a la medición de esa ventana mientras la CPU está detenida?
+
+### Preguntas para pensar
+
+1. ¿Por qué el auto-reload es N − 1 y no N? El ejemplo oficial de WCH usa `TIM_Period = 10000`, lo que da 10 001 tics por ventana: un error de 100 ppm.
+2. ¿Por qué hay que descartar la primera ventana?
+3. ¿Por qué los tics por ventana alternan entre dos valores? ¿Qué pasaría con ventanas de 1 s (15 625 tics esperados)?
+4. ¿Qué gana el paso 3 respecto del paso 2? Piensa en quién mide el tiempo, si hay huecos entre mediciones y qué hace la CPU mientras tanto.
+5. ¿Por qué no se imprime dentro de la interrupción?
+6. Si el resultado coincide con el paso 2 y no con RelojHSI, ¿qué explicaría los ~700 ppm de diferencia?
+
+### Para comparar
+
+En `claude/RelojHSI_CH32V203K8T/User/main.c`: `TIM1_UP_IRQHandler` (l. 57), `esperar_ventana()` (l. 74), `medir_cuentas()` (l. 92), `hsi_hz()` (l. 106) y `tim1_ventana_init()` (l. 290).
 
 ---
 

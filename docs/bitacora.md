@@ -452,7 +452,10 @@ A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c
 - [ ] El usuario responde las preguntas del paso 1b en *Mis notas*: ¿por qué `SystemClk` sigue en 96 MHz?, ¿qué tienen que ver `HSIPRE=1` y `RCC_PLLSRC_HSI_Div2`?, ¿el cristal sigue encendido?
 - [ ] Paso 1c con el depurador, en `_v1c`: breakpoint en la l. 900 de `system_ch32v20x.c`, Watch de `traza_reloj` y `traza_n`, y comparar lo que se ve al avanzar paso a paso con la traza (sobre todo la fila 4).
 - [ ] El usuario revisa el `v2` en MRS2 (F7/F8 y monitor serie) y responde las preguntas del paso 2.
-- [ ] Paso 3: una ventana precisa con TIM1.
+- [ ] Paso 3: una ventana precisa con TIM1. **Detallado en la guía** el 2026-10-04, con datos verificados:
+  - en [L10]: PSC + 1, ATRLR y contador de repetición (pág. 214); `CEN` (pág. 223), `UIE` (pág. 228), `UIF` (pág. 230), `UG` (pág. 231), `PSC`/`ATRLR`/`RPTCR` (pág. 238–239), modo depuración (pág. 220);
+  - en el SDK [L1]: `TIM_TimeBaseInit()` escribe `UG` y deja `UIF = 1`, hay que borrarlo antes de habilitar la interrupción; `RTC_GetCounter()` relee `CNTH`/`CNTL` para no fallar cuando `CNTL` da la vuelta; `TIM1_UP_IRQn` = 41.
+  - Proyecto sugerido: `CLK_projects/CLK_CH32V203K8T_v3`. Usa el mismo método que `claude/RelojHSI`, así que sirve para explicar la diferencia de ~700 ppm con el paso 2.
 - [x] Decidir si `CLAUDE.md` debe mencionar la carpeta de agrupación. El usuario pidió dejar escrito que **cada proyecto tiene manejo de versiones y que así se trabaja de ahora en adelante**. Se agregó a `CLAUDE.md` y al `README.md`:
   - `firmware/<autor>/<Tema>_projects/`, con un proyecto MRS2 por paso, `<Tema>_<MCU>_v<paso>[<subpaso>]`;
   - las versiones cerradas no se modifican; se avanza creando la siguiente y copiando el código;
