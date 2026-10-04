@@ -452,7 +452,7 @@ A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c
 - [ ] El usuario responde las preguntas del paso 1b en *Mis notas*: ¿por qué `SystemClk` sigue en 96 MHz?, ¿qué tienen que ver `HSIPRE=1` y `RCC_PLLSRC_HSI_Div2`?, ¿el cristal sigue encendido?
 - [ ] Paso 1c con el depurador, en `_v1c`: breakpoint en la l. 900 de `system_ch32v20x.c`, Watch de `traza_reloj` y `traza_n`, y comparar lo que se ve al avanzar paso a paso con la traza (sobre todo la fila 4).
 - [ ] El usuario revisa el `v2` en MRS2 (F7/F8 y monitor serie) y responde las preguntas del paso 2.
-- [ ] Paso 3: una ventana precisa con TIM1. **Detallado en la guía** el 2026-10-04, con datos verificados:
+- [x] Paso 3: una ventana precisa con TIM1 (hecho, ver la entrada "Paso 3" más abajo). **Detallado en la guía** el 2026-10-04, con datos verificados:
   - en [L10]: PSC + 1, ATRLR y contador de repetición (pág. 214); `CEN` (pág. 223), `UIE` (pág. 228), `UIF` (pág. 230), `UG` (pág. 231), `PSC`/`ATRLR`/`RPTCR` (pág. 238–239), modo depuración (pág. 220);
   - en el SDK [L1]: `TIM_TimeBaseInit()` escribe `UG` y deja `UIF = 1`, hay que borrarlo antes de habilitar la interrupción; `RTC_GetCounter()` relee `CNTH`/`CNTL` para no fallar cuando `CNTL` da la vuelta; `TIM1_UP_IRQn` = 41.
   - Proyecto sugerido: `CLK_projects/CLK_CH32V203K8T_v3`. Usa el mismo método que `claude/RelojHSI`, así que sirve para explicar la diferencia de ~700 ppm con el paso 2.
@@ -502,3 +502,32 @@ A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c
 ### Pendientes
 - [ ] 🪟 Probar el generador en Windows (⚠️).
 - [ ] Confirmar lo que quedó marcado en la página de notas del PDF: `RCC_CFGR0[31:28]` en el D6, que `VBAT` esté unido a VDD por dentro, y la marca del cristal Y1.
+
+---
+
+## 2026-10-04 — Paso 3: ventana de TIM1 (`manual/CLK_projects/CLK_CH32V203K8T_v3`)
+
+**Objetivo:** reemplazar el `Delay_Ms` del paso 2 por ventanas de 500 ms hechas por TIM1 con interrupción, y medir el HSI contra el RTC.
+
+### Qué se hizo
+1. **Proyecto:** el usuario creó `CLK_CH32V203K8T_v3` con el asistente en `firmware/manual/CLK_projects/`. Revisión de Claude: plantilla [L1] sin cambios, nombre interno coherente, `.cproject` igual al del v2 salvo el nombre. El usuario pidió que Claude siguiera ("revisa si está bien y prosigue").
+2. **Código, escrito por Claude** a partir del v2 (reloj del sistema desde el HSI y `rtc_init()`):
+   - variables `volatile` compartidas con la interrupción;
+   - `TIM1_UP_IRQHandler()`, que lee el RTC, guarda la diferencia, cuenta la ventana y borra `UIF`;
+   - `tim1_ventana_init()`, en los 7 pasos de la guía: PSC calculado con `RCC_GetClocksFreq()`, `ARR = N − 1`, `UIF` borrado después de `TIM_TimeBaseInit()`, `TIM1_UP_IRQn` en el PFIC;
+   - `esperar_ventana()`, y un lazo que descarta la primera ventana e imprime cada medición con el promedio.
+
+   CRLF y ASCII. `make` compila sin avisos (10 664 bytes).
+3. **Resultado (`make flash`):** el timer quedó con `PSC = 9599` y `ATRLR = 4999`. En 25 ventanas se contaron entre **7849 y 7853 tics** (7812,5 esperados), y el promedio de 12,5 s da **f_HSI ≈ 7 960 567 Hz (−0,49 %)** [R14 pág. 214 y 238; L1].
+4. **Cierre:** `make clean` en el v3, para que F7 compile sus propios objetos. Respaldo en `firmware/claude/CLK_projects/CLK_CH32V203K8T_v3` con el nombre interno `_v3_claude`: compila sin avisos y su código es idéntico al original.
+
+### Lo que se aprendió
+- **El método no explica los ~700 ppm.** El paso 3 usa las mismas ventanas de TIM1 que `claude/RelojHSI` y da −0,49 %, igual que el paso 2 (−0,48 %), no el −0,55 % de RelojHSI. Quedan dos explicaciones: deriva entre días (temperatura o alimentación), o algo propio de RelojHSI, que tenía `MCO = HSI` activo en PA8.
+- **El HSI se acelera en los primeros ~6 s después del reset** (de 7853 a ~7850 tics). El paso 2 mostró la misma tendencia (de 15 702–15 704 a 15 698). Las causas posibles son el calentamiento del chip o el efecto del cristal recién encendido; no se comprobó.
+- **Los tics por ventana no alternan solo entre dos valores vecinos,** como predecía la guía. Varían ±2 por la deriva y el ruido del propio HSI.
+
+### Pendientes
+- [ ] Probar si la salida `MCO = HSI` en PA8 cambia la frecuencia del HSI: el mismo v3 con `RCC_MCOConfig(RCC_MCO_HSI)` y PA8 en modo alternativo.
+- [ ] Medir unos minutos seguidos para ver cuánto dura la aceleración inicial y si se estabiliza.
+- [ ] El usuario revisa el v3 en MRS2 y responde las preguntas del paso 3.
+- [ ] Paso 4: barrer `HSITRIM`.

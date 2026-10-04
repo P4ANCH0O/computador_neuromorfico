@@ -10,6 +10,7 @@ La **guía de estudio** de todos estos pasos está en [`firmware/manual/CLK_CH32
 | `CLK_CH32V203K8T_v1b/` | `CLK_CH32V203K8T_v1b/` | `CLK_CH32V203K8T_v1b_claude` | 1b | Lo mismo, con el reloj del sistema desde el HSI |
 | `CLK_CH32V203K8T_v1c/` | `CLK_CH32V203K8T_v1c/` | `CLK_CH32V203K8T_v1c_claude` | 1c | El 1b más una traza de `SetSysClockTo96_HSI()`, paso por paso |
 | `CLK_CH32V203K8T_v2/` | `CLK_projects/CLK_CH32V203K8T_v2/` | `CLK_CH32V203K8T_v2_claude` | 2 | El RTC contando el cristal como regla para medir el HSI |
+| `CLK_CH32V203K8T_v3/` | `CLK_projects/CLK_CH32V203K8T_v3/` | `CLK_CH32V203K8T_v3_claude` | 3 | Ventanas de 500 ms hechas por TIM1 con interrupción; mide el HSI contra el RTC |
 
 ## En qué se diferencian de los originales
 
@@ -19,4 +20,4 @@ La **guía de estudio** de todos estos pasos está en [`firmware/manual/CLK_CH32
 
 ## Compilar y flashear
 
-Igual que cualquier proyecto del repo: `make` / `make flash` desde la carpeta (verificado: los cuatro compilan sin avisos), o F7/F8 abriéndolo en MRS2.
+Igual que cualquier proyecto del repo: `make` / `make flash` desde la carpeta (verificado: todos compilan sin avisos), o F7/F8 abriéndolo en MRS2.

@@ -63,7 +63,7 @@ Cada paso tiene siempre las mismas partes:
 | [0](#paso-0-crear-el-proyecto) | Ninguna (la plantilla) | `SystemClk:96000000` | ✅ 2026-10-03 |
 | [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03 · 1b ✅ 2026-10-04 (`CLK_CH32V203K8T_v1b`) · 1c: traza ✅ (`CLK_CH32V203K8T_v1c`), falta el depurador |
 | [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v2`): 15 698–15 704 tics, −0,48 %; control: 15 625 exactos |
-| [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7850 tics por ventana → f_HSI | ⏳ detallado 2026-10-04 |
+| [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7850 tics por ventana → f_HSI | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v3`): 7849–7853 tics, −0,49 % |
 | [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ⬜ |
 | [5](#paso-5-el-brr-de-la-uart) | `BRR` de la UART | Dónde se rompe la UART | ⬜ |
 | [6](#paso-6-hse-encendido-y-apagado) | HSE encendido/apagado, con el LSI como regla | El enganche HSI↔HSE | ⬜ |
@@ -298,6 +298,8 @@ f_HSI     = 8 MHz × 7812,5 / tics por ventana        (1 tic = 128 ppm)
 
 Crea `CLK_CH32V203K8T_v3` con el asistente de MRS2, con *Location* en `firmware/manual/CLK_projects/`. Copia el `main.c` y el `system_ch32v20x.c` del `v2`: ya traen el reloj del sistema desde el HSI y `rtc_init()`. Copia también el `Makefile`.
 
+> Hecho el 2026-10-04 en [`CLK_projects/CLK_CH32V203K8T_v3`](../CLK_projects/CLK_CH32V203K8T_v3/). A pedido del usuario, Claude escribió el código. El resultado está al final de este paso.
+
 ### 3a. Configurar TIM1: una función `tim1_ventana_init()`
 
 | # | Qué | Bit o registro | Función del SDK |
@@ -345,6 +347,13 @@ Pon un breakpoint dentro de `TIM1_UP_IRQHandler()`. Cuando se detenga, mira el c
 ### Para comparar
 
 En `claude/RelojHSI_CH32V203K8T/User/main.c`: `TIM1_UP_IRQHandler` (l. 57), `esperar_ventana()` (l. 74), `medir_cuentas()` (l. 92), `hsi_hz()` (l. 106) y `tim1_ventana_init()` (l. 290).
+
+### Resultado (2026-10-04, `CLK_projects/CLK_CH32V203K8T_v3`)
+
+- **Configuración leída del timer:** `PSC = 9599` y `ATRLR = 4999`, o sea ventanas de 5000 tics de 100 µs (500 ms). El valor esperado con un HSI exacto es 7812,5 tics.
+- **25 ventanas:** entre **7849 y 7853 tics** (−0,47 % a −0,52 %). El promedio de 12,5 s da **f_HSI ≈ 7 960 567 Hz (−0,49 %)**.
+- **Coincide con el paso 2 (−0,48 %),** que usa otro método. Con las mismas ventanas de TIM1 que `claude/RelojHSI` no aparece su −0,55 %, así que **los ~700 ppm de diferencia no vienen del método**. Quedan dos explicaciones posibles: deriva entre días, o algo propio de RelojHSI, que tenía activa la salida MCO = HSI en PA8.
+- **Observación:** en los primeros ~6 s el HSI se acelera (de 7853 a ~7850 tics por ventana), y el paso 2 mostró la misma tendencia. Puede ser el calentamiento del chip después del reset o el efecto del cristal recién encendido. No está comprobado.
 
 ---
 
