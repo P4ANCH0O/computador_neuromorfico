@@ -149,6 +149,10 @@ Pon un breakpoint en `SetSysClockTo96_HSI()` (línea 874 de `system_ch32v20x.c`)
 2. `SetSysClockTo96_HSI()` usa `RCC_PLLSRC_HSI_Div2`, o sea, HSI dividido por 2 → 4 MHz × 12 = 48 MHz. ¿Por qué el sistema termina igual en 96 MHz? ¿Qué línea lo evita?
 3. Con la configuración HSI, ¿el cristal está encendido? Y con la configuración HSE, ¿el HSI se apaga?
 
+### Para repasar
+
+La explicación completa del paso 1a está en [docs/bitacoras_de_sesiones_/README.md](../../../docs/bitacoras_de_sesiones_/README.md), secciones 6 a 12: cómo extraer un campo, los bits ON/RDY, cada campo sobre la Figura 3-3, cómo se construye el registro paso a paso, y cómo leer el manual de la familia.
+
 ### Para comparar
 
 `e1_estado()` en `claude/RelojHSI_CH32V203K8T/User/main.c`. Allí, con HSI y `MCO = HSI` activado, los registros crudos dieron `RCC_CTLR = 0x03006e83` y `RCC_CFGR0 = 0x0528040a` (sin MCO serían `0x0028040a`).

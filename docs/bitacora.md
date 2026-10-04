@@ -292,6 +292,12 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
    - **Dos correcciones de Claude:**
      - Había dicho que sin `(unsigned)` aparecen advertencias de formato. Con los flags del proyecto (`-Wunused -Wuninitialized`) no aparecen; solo con `-Wall` (`-Wformat`), porque en este compilador `uint32_t` es `long unsigned int`. Se corrigió el consejo del `README.md` del proyecto.
      - Había dicho que el mismo `ChipID` probaba que era el mismo chip. `DBGMCU_GetCHIPID()` identifica el modelo y la revisión (`CH32V203K8T-0x203205x0`, `ch32v20x_dbgmcu.c` l. 110), no cada chip.
+8. **Repaso de la noche (22:41–23:35) y documento de la sesión.** El usuario no veía dónde entra cada bit en la Figura 3-3 ni para qué sirven `PLLON`/`PLLRDY`.
+   - Se explicó la pareja ON (orden, RW) / RDY (aviso, RO). `PLLRDY` es el equivalente del `LOCKED` de un MMCM de Xilinx [L10, pág. 42].
+   - Se explicó la diferencia entre campos de un bit y campos de varios bits: `SWS=2` es el valor del campo, no el bit 2.
+   - Se armó un mapa de cada campo sobre la Figura 3-3 y la secuencia de `SetSysClockTo96_HSE()` que construye `0x03036E83` y `0x0029040A` desde el reset.
+   - Se explicó por qué `PLL2ON`/`PLL3ON` no aplican: la nota *"Applied for … D8C"*. El chip es `CH32V20x_D6`.
+   - A pedido del usuario, todo lo revisado durante el día quedó en [bitacoras_de_sesiones_/README.md](bitacoras_de_sesiones_/README.md), integrado con su bitácora automática [L16].
 
 ### Problemas y cómo se resolvieron
 - **Proyecto creado fuera del repo:** como todavía no tenía cambios, se recreó con *Location* en `firmware/manual/`. Era más simple que copiarlo y corregir el nombre en cinco archivos.
