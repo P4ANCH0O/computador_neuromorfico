@@ -1292,7 +1292,7 @@ def construir_html(laminas):
 
     def pie(n):
         return (f'<div class="pie"><span>CH32V203K8T6 · esquema lógico · v{VERSION} · {FECHA}</span>'
-                f'<span>docs/esquema_logico · generado con schemdraw {schemdraw.__version__}</span>'
+                f'<span>generado con Claude Code · schemdraw {schemdraw.__version__}</span>'
                 f'<span>página {n} de {total}</span></div>')
 
     def cab(num, titulo):
@@ -1317,6 +1317,9 @@ def construir_html(laminas):
         f'<div>Versión</div><div>{VERSION} · {FECHA}</div>'
         f'<div>Herramientas</div><div>schemdraw {schemdraw.__version__} (MIT, github.com/cdelker/schemdraw) y Chromium para el PDF</div>'
         '<div>Fuente</div><div><code>docs/esquema_logico/fuente/generar_esquema.py</code></div>'
+        '<div>Generado con</div><div><b>Claude</b>: lo hizo Claude Code (modelo Claude Opus 5.5, de Anthropic) '
+        'a pedido del usuario. Los datos se verificaron en las fuentes citadas; conviene contrastarlos con '
+        'la tabla de referencias.</div>'
         '</div>'
         '<p>Este documento junta en dibujos lo que la documentación del repo tenía repartido en tablas y '
         'diagramas de texto. Cada bloque se dibuja como <b>caja negra</b>: solo sus entradas, sus salidas '

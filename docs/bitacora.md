@@ -494,6 +494,7 @@ A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c
 ### Decisiones
 - La base del árbol de relojes es la **Fig. 2-3 del datasheet** (CH32V203) y no la Fig. 3-3 del manual, que incluye I2S y TRNG de otros chips.
 - El PDF y los SVG se versionan; el HTML intermedio y `__pycache__/` quedan en `.gitignore`.
+- A pedido del usuario, el README de la carpeta, la portada del PDF y el pie de cada página indican que el esquema fue **generado con Claude** (Claude Code, modelo Claude Opus 5.5).
 
 ### Pendientes
 - [ ] 🪟 Probar el generador en Windows (⚠️).
