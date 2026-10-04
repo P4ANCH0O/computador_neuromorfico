@@ -11,6 +11,7 @@ La **guía de estudio** de todos estos pasos está en [`firmware/manual/CLK_CH32
 | `CLK_CH32V203K8T_v1c/` | `CLK_CH32V203K8T_v1c/` | `CLK_CH32V203K8T_v1c_claude` | 1c | El 1b más una traza de `SetSysClockTo96_HSI()`, paso por paso |
 | `CLK_CH32V203K8T_v2/` | `CLK_projects/CLK_CH32V203K8T_v2/` | `CLK_CH32V203K8T_v2_claude` | 2 | El RTC contando el cristal como regla para medir el HSI |
 | `CLK_CH32V203K8T_v3/` | `CLK_projects/CLK_CH32V203K8T_v3/` | `CLK_CH32V203K8T_v3_claude` | 3 | Ventanas de 500 ms hechas por TIM1 con interrupción; mide el HSI contra el RTC |
+| `CLK_CH32V203K8T_v4/` | `CLK_projects/CLK_CH32V203K8T_v4/` | `CLK_CH32V203K8T_v4_claude` | 4 | Barrido de HSITRIM de 0 a 31 con la regla del paso 3; deja el trim más cercano a 8 MHz |
 
 ## En qué se diferencian de los originales
 

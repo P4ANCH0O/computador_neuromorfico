@@ -64,7 +64,7 @@ Cada paso tiene siempre las mismas partes:
 | [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03 · 1b ✅ 2026-10-04 (`CLK_CH32V203K8T_v1b`) · 1c: traza ✅ (`CLK_CH32V203K8T_v1c`), falta el depurador |
 | [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v2`): 15 698–15 704 tics, −0,48 %; control: 15 625 exactos |
 | [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7850 tics por ventana → f_HSI | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v3`): 7849–7853 tics, −0,49 % |
-| [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ⏳ detallado 2026-10-04 |
+| [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v4`): −4,01 % a +2,88 %, trim 18 enganchado |
 | [5](#paso-5-el-brr-de-la-uart) | `BRR` de la UART | Dónde se rompe la UART | ⬜ |
 | [6](#paso-6-hse-encendido-y-apagado) | HSE encendido/apagado, con el LSI como regla | El enganche HSI↔HSE | ⬜ |
 
@@ -385,6 +385,8 @@ Para cada valor de `HSITRIM`: cambiarlo, esperar a que cierre la ventana en curs
 
 Crea `CLK_CH32V203K8T_v4` con el asistente, con *Location* en `firmware/manual/CLK_projects/`. Copia el `main.c` y el `system_ch32v20x.c` del `v3`, que ya traen la regla completa (RTC más ventanas de TIM1), y el `Makefile`.
 
+> Hecho el 2026-10-04 en [`CLK_projects/CLK_CH32V203K8T_v4`](../CLK_projects/CLK_CH32V203K8T_v4/). A pedido del usuario, Claude escribió el código. El resultado está al final de este paso.
+
 ### 4a. Mover la perilla de a un paso: `trim_ir_a(destino)`
 
 - Función del SDK: `RCC_AdjustHSICalibrationValue(valor)`. Lee `RCC_CTLR`, borra los bits 7:3 y escribe el valor nuevo (`ch32v20x_rcc.c`).
@@ -433,6 +435,20 @@ Detén el programa después de un `trim_ir_a()` y mira `RCC_CTLR` en el panel Wa
 
 `trim_ir_a()` (l. 142) y `e2_barrido()` (l. 325) en `claude/RelojHSI_CH32V203K8T/User/main.c`.
 
+### Resultado (2026-10-04, `CLK_projects/CLK_CH32V203K8T_v4`)
+
+| Trim | f_HSI | Error | | Trim | f_HSI | Error |
+|---|---|---|---|---|---|---|
+| 0 | 7 679 548 Hz | −4,01 % | | 18 | 8 000 000 Hz | **0,00 %** |
+| 8 | 7 824 726 Hz | −2,19 % | | 24 | 8 111 616 Hz | +1,40 % |
+| **16 (fábrica)** | 7 961 276 Hz | **−0,48 %** | | 31 | 8 230 724 Hz | +2,88 % |
+
+- **Paso promedio: 17 779 Hz** (no "unos 20 kHz"). No es uniforme: va de 9 530 Hz (25→26) a 22 063 Hz (13→14). Los pasos chicos caen en los mismos lugares que en la tabla E2 de `claude/RelojHSI` (9→10 y 25→26), así que es una propiedad del chip, no ruido.
+- **El trim 16 no cumple el "8 MHz ±0,25 %" del manual:** da −0,48 % a temperatura ambiente.
+- **Toda la curva se corrió unos +700 ppm respecto de la E2 del 2026-10-02,** y en forma pareja (−4,08 → −4,01 %, −0,55 → −0,48 %, +2,80 → +2,88 %). La diferencia es un corrimiento global del HSI; no viene del método.
+- **El trim 18 queda enganchado al cristal:** el barrido da exactamente 15 625 tics en 2 ventanas, y en el monitor 46 ventanas seguidas alternan 7813/7812 sin repetirse (23 s, deriva 0), igual que la prueba E2c de RelojHSI. Es el fenómeno del paso 6.
+- La tabla completa está en la bitácora (2026-10-04, paso 4).
+
 ---
 
 ## Paso 5: el `BRR` de la UART
@@ -473,7 +489,7 @@ Detén el programa después de un `trim_ir_a()` y mira `RCC_CTLR` en el panel Wa
 
 ## Mis notas
 
-Espacio para tus predicciones, valores medidos y respuestas a las preguntas.
+Espacio para tus predicciones y valores medidos. **Las respuestas a las preguntas para pensar van en [`../CLK_projects/README.md`](../CLK_projects/README.md)**, donde están todas juntas, paso por paso.
 
 ### Paso 1
 - Predicción (1a):

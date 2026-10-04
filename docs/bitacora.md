@@ -530,4 +530,76 @@ A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c
 - [ ] Probar si la salida `MCO = HSI` en PA8 cambia la frecuencia del HSI: el mismo v3 con `RCC_MCOConfig(RCC_MCO_HSI)` y PA8 en modo alternativo.
 - [ ] Medir unos minutos seguidos para ver cuánto dura la aceleración inicial y si se estabiliza.
 - [ ] El usuario revisa el v3 en MRS2 y responde las preguntas del paso 3.
-- [ ] Paso 4: barrer `HSITRIM`. **Detallado en la guía** el 2026-10-04, con datos verificados en [L10]: calibración de fábrica y ajuste del usuario (pág. 35–36); `HSITRIM` se suma a `HSICAL`, con 16 "8 MHz ±0,25 %" y "unos 20 kHz por paso" según el manual (pág. 42). En el SDK [L1], `RCC_AdjustHSICalibrationValue()` hace lectura-modificación-escritura de `RCC_CTLR[7:3]`. Proyecto sugerido: `CLK_projects/CLK_CH32V203K8T_v4`.
+- [x] Paso 4: barrer `HSITRIM` (hecho, ver la entrada "Paso 4" más abajo). **Detallado en la guía** el 2026-10-04, con datos verificados en [L10]: calibración de fábrica y ajuste del usuario (pág. 35–36); `HSITRIM` se suma a `HSICAL`, con 16 "8 MHz ±0,25 %" y "unos 20 kHz por paso" según el manual (pág. 42). En el SDK [L1], `RCC_AdjustHSICalibrationValue()` hace lectura-modificación-escritura de `RCC_CTLR[7:3]`. Proyecto sugerido: `CLK_projects/CLK_CH32V203K8T_v4`.
+
+---
+
+## 2026-10-04 — Paso 4: barrido de `HSITRIM` (`manual/CLK_projects/CLK_CH32V203K8T_v4`) y archivo de preguntas
+
+**Objetivo:** girar la perilla `HSITRIM` de 0 a 31 y medir la frecuencia del HSI en cada posición con la regla del paso 3. Además, el usuario pidió **un README donde ir dejando las preguntas**.
+
+### Qué se hizo
+1. **Proyecto:** el usuario creó `CLK_CH32V203K8T_v4` (y un `CLK_CH32V203K8T_v5` vacío, que no se tocó). Revisión de Claude: plantilla [L1], nombre interno coherente, `.cproject` igual al del v3 salvo el nombre. El usuario pidió seguir.
+2. **Código, escrito por Claude** a partir del v3:
+   - `trim_ir_a()` mueve el trim de a un paso con `RCC_AdjustHSICalibrationValue()` y 2 ms de pausa (precaución para el PLL; el manual no la exige);
+   - `uart_vaciar()` espera la bandera `TC` antes de mover la perilla;
+   - `barrido_trim()` descarta la ventana del cambio y suma 2 ventanas por trim;
+   - `imprimir_tabla()` imprime la tabla al final, con el paso en Hz y el mejor trim;
+   - un monitor con la perilla en el mejor trim.
+
+   CRLF y ASCII; `make` sin avisos (11 536 bytes). Después, `make clean` y respaldo en `firmware/claude/CLK_projects/CLK_CH32V203K8T_v4` (`_v4_claude`), que compila sin avisos y tiene código idéntico.
+3. **Resultado (`make flash`, `HSICAL = 110`)** [R14 pág. 35–36 y 42]:
+
+```
+trim  tics(2x)  f_HSI [Hz]  error                 paso [Hz]
+  0    16277     7679548  -40056 ppm = -4.01 %       -
+  1    16238     7697992  -37751 ppm = -3.78 %  +18444
+  2    16198     7717002  -35374 ppm = -3.54 %  +19010
+  3    16162     7734191  -33226 ppm = -3.32 %  +17189
+  4    16128     7750496  -31188 ppm = -3.12 %  +16305
+  5    16089     7769283  -28839 ppm = -2.88 %  +18787
+  6    16047     7789618  -26297 ppm = -2.63 %  +20335
+  7    16008     7808596  -23925 ppm = -2.39 %  +18978
+  8    15975     7824726  -21909 ppm = -2.19 %  +16130
+  9    15939     7842399  -19700 ppm = -1.97 %  +17673
+ 10    15918     7852745  -18406 ppm = -1.84 %  +10346
+ 11    15881     7871041  -16119 ppm = -1.61 %  +18296
+ 12    15849     7886933  -14133 ppm = -1.41 %  +15892
+ 13    15811     7905888  -11764 ppm = -1.18 %  +18955
+ 14    15767     7927951   -9006 ppm = -0.90 %  +22063
+ 15    15732     7945589   -6801 ppm = -0.68 %  +17638
+ 16    15701     7961276   -4840 ppm = -0.48 %  +15687  <- fabrica
+ 17    15664     7980082   -2489 ppm = -0.25 %  +18806
+ 18    15625     8000000      +0 ppm = +0.00 %  +19918  <- mas cerca de 8 MHz
+ 19    15587     8019503   +2437 ppm = +0.24 %  +19503
+ 20    15552     8037551   +4693 ppm = +0.47 %  +18048
+ 21    15515     8056719   +7089 ppm = +0.71 %  +19168
+ 22    15474     8078066   +9758 ppm = +0.98 %  +21347
+ 23    15440     8095855  +11981 ppm = +1.20 %  +17789
+ 24    15410     8111616  +13952 ppm = +1.40 %  +15761
+ 25    15375     8130081  +16260 ppm = +1.63 %  +18465
+ 26    15357     8139611  +17451 ppm = +1.75 %   +9530
+ 27    15323     8157671  +19708 ppm = +1.97 %  +18060
+ 28    15295     8172605  +21575 ppm = +2.16 %  +14934
+ 29    15262     8190277  +23784 ppm = +2.38 %  +17672
+ 30    15222     8211799  +26474 ppm = +2.65 %  +21522
+ 31    15187     8230724  +28840 ppm = +2.88 %  +18925
+Paso promedio: 17779 Hz
+```
+
+4. **Archivo de preguntas:** se creó [`firmware/manual/CLK_projects/README.md`](../firmware/manual/CLK_projects/README.md).
+   - Junta las 23 preguntas para pensar de los pasos 1 a 4, incluidas las del 1b y del 1c, que antes solo estaban en el chat.
+   - Cada una tiene un espacio `> Tu respuesta:` y un indicador ⬜/✅, más una tabla con el conteo por paso.
+   - La sección *Mis notas* de la guía ahora apunta a ese archivo.
+   - Se agregó a `CLAUDE.md` como regla de los proyectos versionados: las preguntas van en `<Tema>_projects/README.md`. Para no chocar con eso, la guía de los temas nuevos pasa a `<Tema>_projects/GUIA.md`.
+
+### Lo que se aprendió
+- **El paso no es de "unos 20 kHz":** el promedio es de **17 779 Hz** y va de 9 530 Hz (25→26) a 22 063 Hz (13→14). Los pasos chicos caen en los mismos lugares que en la tabla E2 de RelojHSI (9→10 y 25→26), así que es una propiedad del chip.
+- **El trim 16 no cumple el "8 MHz ±0,25 %" del manual:** da −0,48 % a temperatura ambiente.
+- **Los ~700 ppm de diferencia con RelojHSI son un corrimiento global:** toda la curva se movió lo mismo (−4,08 → −4,01 %, −0,55 → −0,48 %, +2,80 → +2,88 %). Esto descarta el método; quedan la deriva entre días o la salida MCO de RelojHSI.
+- **El trim 18 se engancha al cristal otra vez:** el barrido da 15 625 tics exactos, y el monitor muestra 46 ventanas seguidas que alternan 7813/7812 sin repetirse (23 s, deriva 0). Los trims vecinos quedan simétricos (17: −0,25 %, 19: +0,24 %).
+
+### Pendientes
+- [ ] El usuario responde las preguntas en `firmware/manual/CLK_projects/README.md`.
+- [ ] Paso 5: el `BRR` de la UART (el usuario ya creó `CLK_CH32V203K8T_v5`).
+- [ ] Siguen abiertos: la prueba de MCO = HSI en PA8 y la aceleración del HSI en los primeros segundos.
