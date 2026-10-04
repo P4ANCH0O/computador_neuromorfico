@@ -16,7 +16,7 @@
  *USART1_Tx(PA9).
  *This example demonstrates using USART1(PA9) as a print debug port output.
  *
- *Paso 1b (guia: README.md de CLK_CH32V203K8T6_v1): imprime los registros del
+ *Paso 1b (guia: README.md de CLK_CH32V203K8T_v1a): imprime los registros del
  *reloj con el sistema corriendo desde el HSI (SYSCLK = HSI x 12 = 96 MHz).
  *El cambio respecto del paso 1a esta en User/system_ch32v20x.c, l. 25 y 32.
  */

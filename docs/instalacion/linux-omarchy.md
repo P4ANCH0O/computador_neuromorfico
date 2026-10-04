@@ -141,7 +141,7 @@ screen /dev/ttyACM0 115200
 
 ## 8. Dentro de MounRiver Studio II: compilar, flashear, monitor serie y terminal
 
-Verificado el 2026-10-03 con el proyecto `firmware/manual/CLK_CH32V203K8T6_v1`, abierto directamente desde el repo.
+Verificado el 2026-10-03 con el proyecto `firmware/manual/CLK_CH32V203K8T_v1a`, abierto directamente desde el repo.
 
 ### Compilar y flashear
 

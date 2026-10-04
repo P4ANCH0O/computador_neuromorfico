@@ -1,6 +1,6 @@
 Mcu Type=CH32V20x
 Address=0x08000000
-Target Path=obj/CLK_CH32V203K8T6_v1.hex
+Target Path=obj/CLK_CH32V203K8T_v1a.hex
 Erase All=true
 Program=true
 Verify=true

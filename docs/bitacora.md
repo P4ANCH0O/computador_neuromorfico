@@ -250,7 +250,7 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
 
 ---
 
-## 2026-10-03 — Repaso de los relojes y proyecto `manual/CLK_CH32V203K8T6_v1` (paso 0)
+## 2026-10-03 — Repaso de los relojes y proyecto `manual/CLK_CH32V203K8T_v1a` (paso 0)
 
 **Objetivo:** entender qué hace `claude/RelojHSI_CH32V203K8T` y qué "perillas" mueve, y empezar un proyecto propio en `firmware/manual/` para reproducirlo paso a paso. En este proyecto el usuario escribe el código y Claude solo da instrucciones.
 
@@ -265,7 +265,7 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
      - **Configuración:** depurador de MRS2 recorriendo `SetSysClockTo96_HSI()` y mirando los registros del RCC [L3].
      - **Señal real:** analizador lógico + PulseView [L15].
      - **Modelo:** Verilog simulado en Icarus + GTKWave [L15]. **El usuario lo descartó.**
-3. **Proyecto `firmware/manual/CLK_CH32V203K8T6_v1/`**, creado por el usuario con el asistente de MRS2.
+3. **Proyecto `firmware/manual/CLK_CH32V203K8T_v1a/`**, creado por el usuario con el asistente de MRS2.
    - El primer intento (`CLK_CH32V203K8T6_v0`) quedó en `~/mounriver-studio-projects/` porque no se cambió *Location*. Se recreó como `_v1` con *Location* en `firmware/manual/`.
    - Revisión de Claude:
      - El nombre interno es el mismo en `.project`, `.template`, `.launch` y `.wvproj`, y ninguno apunta a la carpeta vieja.
@@ -273,7 +273,7 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
      - El código es idéntico a la plantilla [L1], con el reloj del sistema desde el HSE (`SYSCLK_FREQ_96MHz_HSE`).
    - F7 + F8 → `Verify Finished`. La placa imprimió `SystemClk:96000000`, `ChipID:20320510` y `This is printf example`.
 4. **Terminal y monitor serie de MRS2:** documentados en [instalacion/linux-omarchy.md §8](instalacion/linux-omarchy.md) y en la fila 11 de [instalacion/README.md](instalacion/README.md). La fila 9 (compilar y flashear desde el IDE) pasa a ✅ en Linux.
-5. **Guía de estudio del proyecto manual:** a pedido del usuario, que quiere seguir estudiando con este formato, se escribió [`firmware/manual/CLK_CH32V203K8T6_v1/README.md`](../firmware/manual/CLK_CH32V203K8T6_v1/README.md). Contiene:
+5. **Guía de estudio del proyecto manual:** a pedido del usuario, que quiere seguir estudiando con este formato, se escribió [`firmware/manual/CLK_CH32V203K8T_v1a/README.md`](../firmware/manual/CLK_CH32V203K8T_v1a/README.md). Contiene:
    - el ciclo de estudio de cada paso: leer, predecir, escribir, flashear, verificar, comparar, responder, revisar con Claude y registrar;
    - una hoja de herramientas para Linux y Windows;
    - el mapa de pasos con su estado;
@@ -312,7 +312,7 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
   - Claude primero dijo que el IDE traía la terminal visible y después que no la tenía. La paleta de comandos (`Ctrl+Shift+P`) mostró que existe pero está oculta [L14]: `open serial terminal` es el monitor serie (✅ verificado), y `Terminal: Create New Terminal` es un shell (sin probar).
 
 ### Decisiones
-- El usuario eligió el nombre `CLK_CH32V203K8T6_v1`, que no sigue exactamente el formato `<Etapa>_<MCU>` de los otros proyectos manuales.
+- El usuario eligió el nombre `CLK_CH32V203K8T_v1a`, que no sigue exactamente el formato `<Etapa>_<MCU>` de los otros proyectos manuales.
 - Se descarta el modelo en Verilog.
 - **El `Makefile` del repo no interfiere con MRS2.** F7 compila con el `.cproject` y genera su propio `obj/makefile` ("Automatically-generated file. Do not edit!", con rutas absolutas de este PC). F8 graba según el `.wvproj`. El `Makefile` de la raíz solo lo usan `make` y `make flash` desde la terminal: hace el mismo borrado, programación y verificación, y no mejora el flasheo. El usuario temía perder F8 si lo agregaba, pero `manual/Blink_CH32V203K8T` ya tenía las dos formas funcionando. El problema de Flash que recordaba del Blink de Claude fue la falta del `.wvproj` (entrada del 2026-09-27), no el `Makefile`. A pedido del usuario, Claude lo copió al proyecto.
 - **Plan del proyecto manual:** una perilla por paso. El usuario escribe el código; Claude explica y revisa. La última columna indica dónde compararlo en `claude/RelojHSI_CH32V203K8T/User/main.c`:
@@ -328,7 +328,7 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
 | 6 | HSE encendido/apagado, con el LSI como regla | El enganche | `e2b_enganche()`, `e2c_fase()` |
 
 ### Pendientes
-- [x] Paso 0, punto 5: `Makefile` copiado sin cambios desde `claude/Blink_CH32V203K8T` (lo hizo Claude a pedido del usuario). `make flash` → `Verified OK`. En `obj/` conviven `CH32V203K8T6.hex` (de `make`) y `CLK_CH32V203K8T6_v1.hex` (de F7).
+- [x] Paso 0, punto 5: `Makefile` copiado sin cambios desde `claude/Blink_CH32V203K8T` (lo hizo Claude a pedido del usuario). `make flash` → `Verified OK`. En `obj/` conviven `CH32V203K8T6.hex` (de `make`) y `CLK_CH32V203K8T_v1a.hex` (de F7).
 - [x] Confirmar que F8 en MRS2 sigue funcionando con el `Makefile` agregado: confirmado en una captura del usuario (16:57, `Verify Finished`).
 - [x] Paso 1 del plan: el 1a quedó en esta entrada, y el 1b en la siguiente (2026-10-04). El 1c, con el depurador, es opcional y está pendiente.
 - [ ] Probar `Terminal: Create New Terminal`, `Open New External Terminal` y el guardado del log del monitor serie de MRS2.
@@ -343,7 +343,7 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
 **Objetivo:** mover la primera perilla del plan, la fuente del reloj del sistema, de HSE a HSI, y comparar los registros con los del paso 1a.
 
 ### Qué se hizo
-1. **Proyecto nuevo:** el usuario creó `firmware/manual/CLK_CH32V203K8T_v1b/` con el asistente de MRS2, directamente en el repo, para conservar el 1a en `CLK_CH32V203K8T6_v1`.
+1. **Proyecto nuevo:** el usuario creó `firmware/manual/CLK_CH32V203K8T_v1b/` con el asistente de MRS2, directamente en el repo, para conservar el 1a en `CLK_CH32V203K8T_v1a`.
    - Revisión de Claude: es la plantilla [L1] sin cambios, con el nombre interno `CLK_CH32V203K8T_v1b` en `.project`, `.template` y `.launch`, sin rutas viejas. El `.cproject` es igual al de `_v1` salvo el nombre.
 2. **Cambios de Claude, a pedido explícito del usuario** ("modifícalo y avancemos"):
    - Copió `User/main.c` de `_v1` (el 1a comentado) y ajustó las notas al paso 1b.
@@ -375,9 +375,23 @@ EXTEN_CTR.HSIPRE=1
 - **Toda la perilla son 4 bits:** `HSEON`, `HSERDY`, `PLLSRC` y `HSIPRE`. Todo lo demás (PLL ×12, prescalers, `SW`/`SWS`, calibración del HSI) queda igual.
 
 ### Corrección: un `.wvproj` vacío no impide flashear
-La entrada del 2026-10-02 sospechaba que el `.wvproj` vacío de `EXTI_CH32V203K8T` podía romper el panel *Flash Configuration*. Pero el `.wvproj` de `CLK_CH32V203K8T6_v1` ya tenía 0 bytes en el commit `2ab8c95`, y F8 funcionó (capturas de las 16:18 y 16:57 del 2026-10-03). El de `_v1b` también tiene 0 bytes. Con MRS2 2.5.0, un `.wvproj` vacío no impide flashear. El asistente lo crea así, y la configuración de flasheo se guarda en otro lugar (`‹por confirmar›` dónde).
+La entrada del 2026-10-02 sospechaba que el `.wvproj` vacío de `EXTI_CH32V203K8T` podía romper el panel *Flash Configuration*. Pero el `.wvproj` de `CLK_CH32V203K8T_v1a` ya tenía 0 bytes en el commit `2ab8c95`, y F8 funcionó (capturas de las 16:18 y 16:57 del 2026-10-03). El de `_v1b` también tiene 0 bytes. Con MRS2 2.5.0, un `.wvproj` vacío no impide flashear. El asistente lo crea así, y la configuración de flasheo se guarda en otro lugar (`‹por confirmar›` dónde).
+
+### Renombre: `CLK_CH32V203K8T6_v1` → `CLK_CH32V203K8T_v1a`
+A pedido del usuario, el proyecto del paso 1a se renombró para formar serie con `_v1b`. El usuario escribió "KT8K"; se interpretó como K8T, el nombre del chip y el formato de `_v1b`.
+- **Antes de renombrar** se revisó el estado de MRS2 (`globalStorage/storage.json`). Sus ventanas abiertas eran `_v1b` y un `CLK_CH32V203K8T_v1c` nuevo, todavía sin versionar, que no se tocó. El proyecto viejo no estaba abierto, así que MRS2 no podía reescribirlo.
+- **Qué se cambió:**
+  - `git mv` de la carpeta, de `CLK_CH32V203K8T6_v1.launch` y del `.wvproj` (vacío, sin contenido que corregir).
+  - El nombre interno, siguiendo el procedimiento de `CLAUDE.md`: `.project` (`<name>`), `.template` (`Target Path=obj/CLK_CH32V203K8T_v1a.hex`) y `.launch` (`PROGRAM_NAME`, `PROJECT_ATTR`, `MAPPED_RESOURCE_PATHS`). El `.cproject` de MRS2 2.5.0 no guarda el nombre del proyecto.
+  - El archivo local `.mrs/*.mrs-workspace`, ignorado por git, se renombró y se le corrigió la ruta absoluta.
+  - `make clean` borró `obj/`, que tenía rutas absolutas viejas. MRS2 lo regenera con F7.
+- **Referencias en la documentación:** se reemplazaron todas (`README.md`, esta bitácora, la sesión del 2026-10-03, `linux-omarchy.md` §8, `referencias.md`, la guía y el comentario de `_v1b/User/main.c`, con CRLF intacto). Las entradas anteriores de esta bitácora ya usan el nombre nuevo; en los commits anteriores a este, la carpeta se llama `CLK_CH32V203K8T6_v1`. `git grep` no encuentra el nombre viejo.
+- **Verificación:** el XML de `.project` y `.launch` es válido, el nombre interno coincide con la carpeta en los cuatro archivos, y `make` compila sin advertencias. Falta que el usuario abra el proyecto en MRS2 desde la ruta nueva y pruebe F7/F8. La lista de recientes de MRS2 todavía muestra la ruta vieja.
+- **Hallazgo: `make` y F7 comparten los `.o`.** Los dos sistemas de build escriben en las mismas rutas (`obj/User/main.o`, etc.), y `make` reutiliza un `.o` si es más nuevo que su fuente. Con el mismo código, el binario del 1a medía 8512 bytes antes de `make clean` y 8564 después. Lo más probable es que antes se enlazaran objetos compilados por MRS2 (`-march=rv32imacxw`). Funcionaba, pero el resultado de `make` dependía de cuál de los dos compiló al último. Hasta corregir el `Makefile`, conviene hacer `make clean` antes de `make flash` si se compiló con F7.
 
 ### Pendientes
 - [ ] El usuario responde las preguntas del paso 1b en *Mis notas*: ¿por qué `SystemClk` sigue en 96 MHz?, ¿qué tienen que ver `HSIPRE=1` y `RCC_PLLSRC_HSI_Div2`?, ¿el cristal sigue encendido?
-- [ ] Paso 1c (opcional): recorrer `SetSysClockTo96_HSI()` (l. 876 de `_v1b`) con el depurador, que se detiene en `handle_reset` según el `.launch`, y armar la tabla de la secuencia HSI.
+- [ ] Paso 1c (opcional): recorrer `SetSysClockTo96_HSI()` (l. 876) con el depurador, que se detiene en `handle_reset` según el `.launch`, y armar la tabla de la secuencia HSI. El usuario creó `CLK_CH32V203K8T_v1c` para esto (sin versionar).
 - [ ] Paso 2: el RTC contando el cristal.
+- [ ] Abrir `CLK_CH32V203K8T_v1a` en MRS2 desde la ruta nueva y confirmar F7/F8.
+- [ ] Evaluar que el `Makefile` compile en una carpeta propia (por ejemplo, `obj-cli/`) para no mezclar objetos con MRS2. Afecta a todos los proyectos y al `.gitignore`.

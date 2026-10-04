@@ -1,11 +1,11 @@
 # Sesión 2026-10-03: relojes del CH32V203 y registros del RCC
 
-Lo que se revisó y aprendió el sábado 3 de octubre de 2026, combinando la conversación con Claude Code y la bitácora automática de la sesión de la noche [L16]. El registro técnico resumido está en [docs/bitacora.md](../bitacora.md) (entrada 2026-10-03), y la guía para seguir estudiando en [`firmware/manual/CLK_CH32V203K8T6_v1/README.md`](../../firmware/manual/CLK_CH32V203K8T6_v1/README.md).
+Lo que se revisó y aprendió el sábado 3 de octubre de 2026, combinando la conversación con Claude Code y la bitácora automática de la sesión de la noche [L16]. El registro técnico resumido está en [docs/bitacora.md](../bitacora.md) (entrada 2026-10-03), y la guía para seguir estudiando en [`firmware/manual/CLK_CH32V203K8T_v1a/README.md`](../../firmware/manual/CLK_CH32V203K8T_v1a/README.md).
 
 | | |
 |---|---|
 | **Objetivo** | Revisar la investigación del computador neuromórfico: entender los relojes del CH32V203K8T6 y empezar a reproducir a mano las "perillas" del reloj |
-| **Proyecto** | `firmware/manual/CLK_CH32V203K8T6_v1` (lo escribe el usuario; Claude explica y revisa) |
+| **Proyecto** | `firmware/manual/CLK_CH32V203K8T_v1a` (lo escribe el usuario; Claude explica y revisa) |
 | **Tarde** | Conversación con Claude. Primera captura a las 16:14; commits entre las 16:29 y las 20:25 |
 | **Noche** | 22:41–23:35: 54 min, 40 min activos (74 %), según la bitácora automática [L16] |
 | **Fuentes** | Manual de referencia CH32FV2x_V3xRM V2.5 [L10], datasheet CH32V203DS0 V2.8 [L11], código del SDK [L1], repo en GitHub |
@@ -15,7 +15,7 @@ Lo que se revisó y aprendió el sábado 3 de octubre de 2026, combinando la con
 ## Resumen
 
 1. Se repasó qué hace el proyecto de Claude `RelojHSI_CH32V203K8T` y cuáles son sus perillas.
-2. Se creó el proyecto manual `CLK_CH32V203K8T6_v1`, se resolvió cómo ver la salida serie dentro de MRS2 y se escribió una guía de estudio paso a paso.
+2. Se creó el proyecto manual `CLK_CH32V203K8T_v1a`, se resolvió cómo ver la salida serie dentro de MRS2 y se escribió una guía de estudio paso a paso.
 3. Se hizo el **paso 1a**: imprimir los registros del reloj con la configuración de la plantilla (cristal HSE ×12 = 96 MHz).
 4. Se analizó la salida bit por bit hasta poder ubicar cada campo en la Figura 3-3 del manual. También se entendió para qué sirve cada pareja ON/RDY y cómo leer un manual escrito para toda la familia de chips.
 
@@ -61,7 +61,7 @@ Hay tres niveles equivalentes:
 
 - Se creó con el asistente de MRS2. El primer intento (`_v0`) quedó fuera del repo y se recreó como `_v1` dentro de `firmware/manual/`.
 - **Paso 0 ✅:** la plantilla imprimió `SystemClk:96000000`, `ChipID:20320510` y `This is printf example`.
-- La **guía de estudio** quedó en el [`README.md` del proyecto](../../firmware/manual/CLK_CH32V203K8T6_v1/README.md). Cada paso sigue el ciclo leer → predecir → escribir → flashear → verificar → comparar → responder → revisar → registrar. El plan tiene una perilla por paso, del 0 al 6.
+- La **guía de estudio** quedó en el [`README.md` del proyecto](../../firmware/manual/CLK_CH32V203K8T_v1a/README.md). Cada paso sigue el ciclo leer → predecir → escribir → flashear → verificar → comparar → responder → revisar → registrar. El plan tiene una perilla por paso, del 0 al 6.
 
 ## 5. Paso 1a: los registros con el reloj desde el cristal
 
@@ -208,7 +208,7 @@ Según la bitácora automática [L16]:
 
 | Bloque | Activo | Actividad principal |
 |---|---:|---|
-| 22:41–22:56 | 12 min | MRS2 con `CLK_CH32V203K8T6_v1`, repo en GitHub |
+| 22:41–22:56 | 12 min | MRS2 con `CLK_CH32V203K8T_v1a`, repo en GitHub |
 | 22:56–23:11 | 10 min | Terminal, manual de referencia y datasheet |
 | 23:11–23:26 | 9 min | Terminal, MRS2 y manual de referencia |
 | 23:26–23:35 | 9 min | MRS2 y manual de referencia |
@@ -256,7 +256,7 @@ La validación se hace en el hardware. La bitácora automática sugería "prueba
 
 | Commit | Hora | Qué |
 |---|---|---|
-| `2ab8c95` | 16:29 | Proyecto `manual/CLK_CH32V203K8T6_v1` (paso 0) y monitor serie de MRS2 |
+| `2ab8c95` | 16:29 | Proyecto `manual/CLK_CH32V203K8T_v1a` (paso 0) y monitor serie de MRS2 |
 | `b376279` | 16:51 | `Makefile` multiplataforma |
 | `fe9ffce` | 18:08 | Guía de estudio de las perillas del reloj |
 | `8636910` | 19:59 | Paso 1a: registros del reloj con HSE |

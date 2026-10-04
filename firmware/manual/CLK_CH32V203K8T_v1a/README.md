@@ -1,4 +1,4 @@
-# CLK_CH32V203K8T6_v1: guía de estudio de las perillas del reloj
+# CLK_CH32V203K8T_v1a: guía de estudio de las perillas del reloj
 
 Proyecto **manual**: el código lo escribes tú. La idea es reproducir, una perilla por paso, lo que hace el proyecto de Claude [`claude/RelojHSI_CH32V203K8T`](../../claude/RelojHSI_CH32V203K8T/README.md): medir el oscilador interno (HSI) usando el cristal (HSE) como regla.
 
@@ -51,7 +51,7 @@ Cada paso tiene siempre las mismas partes:
 - **Solo un programa a la vez puede abrir el puerto.** Mientras el monitor de MRS2 esté abierto, ni `picocom` ni Claude pueden leer.
 - **Lo que se imprime una sola vez al arrancar se pierde** si abres el monitor después. Ábrelo primero y luego flashea o resetea.
 - **Escribe los comentarios sin tildes ni ñ.** MRS2 abre los archivos como GBK, y los archivos de WCH usan CRLF: edítalos solo en MRS2.
-- **En `obj/` hay dos `.hex`:** `CLK_CH32V203K8T6_v1.hex` lo genera F7 y `CH32V203K8T6.hex` lo genera `make`. Son dos sistemas de build independientes, y la placa queda con el último que flasheaste.
+- **En `obj/` hay dos `.hex`:** `CLK_CH32V203K8T_v1a.hex` lo genera F7 y `CH32V203K8T6.hex` lo genera `make`. Son dos sistemas de build independientes, y la placa queda con el último que flasheaste.
 - **No toques `obj/makefile`:** lo genera MRS2 en cada F7. El `Makefile` de la raíz del proyecto es otro archivo, para la terminal.
 
 ---
