@@ -424,6 +424,9 @@ Vueltas esperando SWS=PLL  : 0
 ### Pendientes
 - [ ] El usuario responde las preguntas del paso 1b en *Mis notas*: ¿por qué `SystemClk` sigue en 96 MHz?, ¿qué tienen que ver `HSIPRE=1` y `RCC_PLLSRC_HSI_Div2`?, ¿el cristal sigue encendido?
 - [ ] Paso 1c con el depurador, en `_v1c`: breakpoint en la l. 900 de `system_ch32v20x.c`, Watch de `traza_reloj` y `traza_n`, y comparar lo que se ve al avanzar paso a paso con la traza (sobre todo la fila 4).
-- [ ] Paso 2: el RTC contando el cristal.
+- [ ] Paso 2: el RTC contando el cristal. **Detallado en la guía** (`CLK_CH32V203K8T_v1a/README.md`), con datos verificados:
+  - en [L10]: `RTCSEL` y la división por 512 o 128 según el lote, más la nota de que la fuente no se puede cambiar hasta un reset del dominio de respaldo (pág. 56); `DBP` (pág. 27); `RSF`, `RTOFF` y `CNF` (pág. 73);
+  - en el SDK [L1]: `Delay_Ms` usa `p_ms = SystemCoreClock / 8000` (`debug.c`), y `RTC_BASE = 0x40002800` (`ch32v20x.h` l. 829).
+  - El plan tiene tres partes: 2a `rtc_init()` en 8 pasos, 2b la medición y 2c un control con el reloj del sistema desde el HSE, que debe dar 15 625 ± 1. Proyecto sugerido: `CLK_CH32V203K8T_v2`.
 - [ ] Abrir `CLK_CH32V203K8T_v1a` en MRS2 desde la ruta nueva y confirmar F7/F8.
 - [ ] Evaluar que el `Makefile` compile en una carpeta propia (por ejemplo, `obj-cli/`) para no mezclar objetos con MRS2. Afecta a todos los proyectos y al `.gitignore`.

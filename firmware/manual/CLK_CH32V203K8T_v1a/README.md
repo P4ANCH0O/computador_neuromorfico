@@ -62,13 +62,13 @@ Cada paso tiene siempre las mismas partes:
 |---|---|---|---|
 | [0](#paso-0-crear-el-proyecto) | Ninguna (la plantilla) | `SystemClk:96000000` | ✅ 2026-10-03 |
 | [1](#paso-1-la-fuente-del-reloj-del-sistema) | Fuente del reloj del sistema: HSE → HSI | `SWS=2`, `PLLSRC=0`, `HSITRIM=16`, `HSICAL` | ⏳ 1a ✅ 2026-10-03 · 1b ✅ 2026-10-04 (`CLK_CH32V203K8T_v1b`) · 1c: traza ✅ (`CLK_CH32V203K8T_v1c`), falta el depurador |
-| [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ⬜ |
+| [2](#paso-2-la-regla-el-rtc-contando-el-cristal) | La regla: el RTC contando el cristal | ~15 700 tics por `Delay_Ms(1000)` | ⏳ detallado 2026-10-04 |
 | [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7856 tics por ventana → f_HSI | ⬜ |
 | [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ⬜ |
 | [5](#paso-5-el-brr-de-la-uart) | `BRR` de la UART | Dónde se rompe la UART | ⬜ |
 | [6](#paso-6-hse-encendido-y-apagado) | HSE encendido/apagado, con el LSI como regla | El enganche HSI↔HSE | ⬜ |
 
-Los pasos 2 a 6 están en versión resumida. Claude los detalla con el mismo formato del paso 1 cuando llegues a cada uno.
+Los pasos 1 y 2 están detallados. Los pasos 3 a 6 están en versión resumida, y Claude los detalla con el mismo formato cuando llegues a cada uno.
 
 ---
 
@@ -167,26 +167,86 @@ La explicación completa del paso 1a está en [docs/bitacoras_de_sesiones_/READM
 
 **Objetivo:** tener una regla de tiempo que no dependa del HSI y hacer tu primera medición del HSI.
 
-**Lectura previa:**
+### La idea
+
+Dos relojes miden el mismo intervalo:
+
+```
+HSI ─► PLL ×12 ─► HCLK 96 MHz ─► SysTick (HCLK/8) ─► Delay_Ms(1000)   ← "1 segundo según el HSI"
+HSE 8 MHz ─► ÷512 ─► RTCCLK 15 625 Hz ─► contador del RTC             ← la regla (el cristal)
+```
+
+`Delay_Ms(1000)` cuenta 12 000 000 tics del SysTick, calculados con el valor **nominal** de `SystemCoreClock` (`Debug/debug.c`: `p_ms = SystemCoreClock / 8000`). Si el HSI fuera exacto, durante ese "segundo" el RTC avanzaría **15 625** tics. Si el HSI va lento, el segundo dura más y el RTC cuenta más:
+
+```
+f_HSI = 8 MHz × 15 625 / tics contados        (1 tic de error = 64 ppm)
+```
+
+### Lectura previa
 
 | Pág. | Qué buscar |
 |---|---|
-| 38 | §3.3.5.3, el reloj del RTC (`RTCCLK`) |
-| 27 | `PWR_CTLR`, bit `DBP` (acceso al dominio de respaldo) |
-| 31 | §3.2.3, reset del dominio de respaldo |
-| 55 | `RCC_BDCTLR`: `RTCSEL` (cuánto divide al HSE: 128 o 512, según el chip), `RTCEN` y `BDRST` |
-| 71–75 | Capítulo 6 (RTC): prescaler (`RTC_PSCR`) y contador (`RTC_CNT`) |
+| 38 | §3.3.5.3, el reloj del RTC (`RTCCLK`): de dónde puede venir |
+| 27 | `PWR_CTLR`, bit `DBP`: sin él, los registros del dominio de respaldo (RTC y `RCC_BDCTLR`) no se pueden escribir |
+| 31 | §3.2.3, reset del dominio de respaldo. Ojo: ese dominio **no** se borra con el reset normal ni al flashear |
+| 55–56 | `RCC_BDCTLR`: `BDRST`, `RTCEN` y `RTCSEL`. Lee la nota de `RTCSEL` en la pág. 56: con `11` el HSE se divide por 512 o por 128 según el lote del chip, y **una vez elegida la fuente no se puede cambiar** hasta resetear el dominio de respaldo |
+| 73 | `RTC_CTLRL`: `RSF` (registros sincronizados), `RTOFF` (última escritura terminada) y `CNF` (modo configuración) |
+| 74–75 | `RTC_PSCR` (prescaler) y `RTC_CNT` (contador) |
 
-**Qué hacer:** encender el HSE sin usarlo como reloj del sistema, habilitar el acceso al dominio de respaldo y elegir HSE/512 como reloj del RTC, con prescaler 0. Después, en un lazo, imprimir `RTC_GetCounter()` después de cada `Delay_Ms(1000)`.
+### Proyecto
 
-**Qué deberías ver:** unos 15 700 tics por "segundo", en lugar de 15 625 (8 MHz / 512).
+Crea `CLK_CH32V203K8T_v2` con el asistente de MRS2, con *Location* en `firmware/manual/`. Copia el `main.c` y el `system_ch32v20x.c` de `_v1b` (reloj del sistema desde el HSI) y el `Makefile`.
 
-**Preguntas:**
-- ¿Por qué no da 15 625? ¿Quién mide a quién: `Delay_Ms` corre con el HSI, y el RTC con el cristal?
-- La constante del SDK se llama `RCC_RTCCLKSource_HSE_Div128`, pero en este chip divide por 512. ¿Cómo lo detecta el código de Claude?
-- ¿Qué parte de la diferencia viene del tiempo que tarda el `printf`?
+### 2a. Encender la regla: una función `rtc_init()`
 
-**Para comparar:** `rtc_init()`.
+En este orden. Cada paso indica el bit y la función del SDK; el código lo escribes tú.
+
+| # | Qué | Bit | Función del SDK |
+|---|---|---|---|
+| 1 | Dar reloj a las interfaces PWR y BKP (bus APB1) | `RCC_APB1PCENR` | `RCC_APB1PeriphClockCmd()` |
+| 2 | Abrir el dominio de respaldo | `PWR_CTLR.DBP = 1` | `PWR_BackupAccessCmd()` |
+| 3 | Resetear el dominio de respaldo, para poder elegir `RTCSEL` | `RCC_BDCTLR.BDRST` | `BKP_DeInit()` |
+| 4 | Encender el cristal **sin** usarlo como reloj del sistema, y esperar a que esté listo, con un límite de tiempo por si no hay cristal | `HSEON`, `HSERDY` | `RCC_HSEConfig()`, `RCC_GetFlagStatus(RCC_FLAG_HSERDY)` |
+| 5 | Elegir el HSE dividido como reloj del RTC | `RTCSEL = 11` | `RCC_RTCCLKConfig(RCC_RTCCLKSource_HSE_Div128)`: el nombre dice 128, pero tu chip divide por 512 |
+| 6 | Encender el RTC | `RTCEN = 1` | `RCC_RTCCLKCmd()` |
+| 7 | Esperar la sincronización y la última escritura | `RSF`, `RTOFF` | `RTC_WaitForSynchro()`, `RTC_WaitForLastTask()` |
+| 8 | Prescaler 0: el contador avanza con cada tic de `RTCCLK`, y esperar otra vez a `RTOFF` | `RTC_PSCR = 0` | `RTC_SetPrescaler()`, `RTC_WaitForLastTask()` |
+
+Al final, imprime `RCC->BDCTLR` y `RCC->CTLR`, y separa sus campos con la técnica del paso 1.
+
+### 2b. Medir: el primer número del HSI
+
+En un lazo: lee `RTC_GetCounter()`, llama a `Delay_Ms(1000)`, vuelve a leer el contador e imprime la diferencia y la `f_HSI` calculada. Piensa dónde va el `printf`.
+
+### 2c. Opcional: experimento de control
+
+Haz lo mismo con el reloj del sistema desde el cristal, con la configuración de `_v1a`. La regla se mide a sí misma: debería dar 15 625 ± 1. Si da eso, el método está validado.
+
+### Qué deberías ver
+
+| | Valor esperado |
+|---|---|
+| `RCC_BDCTLR` | `RTCSEL = 3` (`11`), `RTCEN = 1` |
+| `RCC_CTLR` | `HSEON = 1`, `HSERDY = 1`, pero con `PLLSRC = 0` y `SWS = 2`: el cristal está encendido, pero no maneja el sistema |
+| Tics por "segundo" (2b) | Unos **15 700**, no 15 625. Varían ±1–2 entre lecturas |
+| `f_HSI` | ≈ 7,96 MHz (≈ −0,5 %) |
+| Tics por segundo (2c, control) | 15 625 ± 1 |
+
+### Opcional: con el depurador
+
+Detén la CPU y mira el contador en el panel Watch: `RTC_CNTL` está en `*(unsigned short *)0x4000281C`, y `RTC_CNTH` en `0x40002818` (`RTC_BASE = 0x40002800`, `ch32v20x.h` l. 829). Avanza una línea y vuelve a mirar: ¿qué le pasó al contador mientras la CPU estaba detenida?
+
+### Preguntas para pensar
+
+1. ¿Por qué no da 15 625? ¿Quién mide a quién?
+2. ¿Por qué hay que resetear el dominio de respaldo (paso 3) cada vez que arranca el programa? Lee la nota de `RTCSEL` y piensa qué pasa al flashear de nuevo.
+3. La constante se llama `_HSE_Div128`, pero da 15 625 tics por segundo: es ÷512. ¿Cómo lo detecta el código de Claude? Mira el registro `0x40022030` en `rtc_init()`.
+4. ¿Dónde pones el `printf` para que su tiempo no entre en la medición? (A 115 200 baudios, 25 caracteres tardan unos 2 ms: unos 34 tics.)
+5. **Trampa para el paso 6:** al encender el cristal para usarlo de regla, ¿cambia el HSI que estás midiendo?
+
+### Para comparar
+
+`rtc_init()` (l. 243) y `esperar_flag()` (l. 218) en `claude/RelojHSI_CH32V203K8T/User/main.c`.
 
 ---
 
