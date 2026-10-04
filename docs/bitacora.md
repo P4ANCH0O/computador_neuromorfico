@@ -527,7 +527,7 @@ A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c
 - **Los tics por ventana no alternan solo entre dos valores vecinos,** como predecía la guía. Varían ±2 por la deriva y el ruido del propio HSI.
 
 ### Pendientes
-- [ ] Probar si la salida `MCO = HSI` en PA8 cambia la frecuencia del HSI: el mismo v3 con `RCC_MCOConfig(RCC_MCO_HSI)` y PA8 en modo alternativo.
+- [x] Probar si la salida `MCO = HSI` en PA8 cambia la frecuencia del HSI: no la cambia (+7 ppm, paso 6c).
 - [ ] Medir unos minutos seguidos para ver cuánto dura la aceleración inicial y si se estabiliza.
 - [ ] El usuario revisa el v3 en MRS2 y responde las preguntas del paso 3.
 - [x] Paso 4: barrer `HSITRIM` (hecho, ver la entrada "Paso 4" más abajo). **Detallado en la guía** el 2026-10-04, con datos verificados en [L10]: calibración de fábrica y ajuste del usuario (pág. 35–36); `HSITRIM` se suma a `HSICAL`, con 16 "8 MHz ±0,25 %" y "unos 20 kHz por paso" según el manual (pág. 42). En el SDK [L1], `RCC_AdjustHSICalibrationValue()` hace lectura-modificación-escritura de `RCC_CTLR[7:3]`. Proyecto sugerido: `CLK_projects/CLK_CH32V203K8T_v4`.
@@ -632,5 +632,45 @@ Paso promedio: 17779 Hz
 
 ### Pendientes
 - [ ] Medir la tolerancia del receptor de un **CH32**: lazo USART1 TX (PA9) → USART2 RX (PA3) con un jumper.
-- [ ] Paso 6: HSE encendido y apagado, con el LSI como regla (el enganche).
+- [x] Paso 6: HSE encendido y apagado, con el LSI como regla (ver la entrada "Paso 6" más abajo).
 - [ ] El usuario responde las preguntas del paso 5.
+
+---
+
+## 2026-10-04 — Paso 6: el enganche HSI↔HSE (`manual/CLK_projects/CLK_CH32V203K8T_v6`)
+
+**Objetivo:** el último paso del plan. Medir si el cristal, cuando oscila, cambia al HSI (con el LSI como regla), repetir la prueba de fase del trim 18 y, como extra, comprobar si la salida MCO influye en el HSI.
+
+### Qué se hizo
+1. **Guía:** se detalló el paso 6 con datos verificados en [L10]: `RCC_RSTSCKR` (`LSION`/`LSIRDY`) y `RTCSEL` = 10 para el LSI, con la fuente fija hasta un `BDRST` (pág. 56); MCO por PA8 (pág. 39 y 43). El LSI va de 25 a 60 kHz según [L11, pág. 47]. Las 7 preguntas se agregaron a `firmware/manual/CLK_projects/README.md`.
+2. **Proyecto:** el usuario creó `CLK_CH32V203K8T_v6` (plantilla [L1], nombre coherente, `.cproject` igual al del v5) y pidió "haz lo tuyo".
+3. **Código, escrito por Claude** a partir del v5:
+   - `rtc_init(fuente)` acepta el LSI o el HSE y hace un `BDRST` en cada cambio;
+   - `medir_n()`, `hse_encender()` y `corrimiento_ppm()`, que calcula (a + c − 2b) / 2b para cancelar la deriva de la regla;
+   - `e6a_lsi()`: trims 15 a 21, con el cristal apagado, encendido y apagado, 8 ventanas cada uno;
+   - `e6b_fase()`: trims 17 a 19, 64 ventanas, contando las ventanas repetidas;
+   - `mco_hsi()` y `e6c_mco()`: trim 16 con MCO apagado, encendido y apagado.
+
+   CRLF y ASCII; `make` sin avisos (12 428 bytes). Después, `make clean` y respaldo en `firmware/claude/CLK_projects/CLK_CH32V203K8T_v6` (`_v6_claude`), que compila sin avisos y tiene código idéntico.
+4. **Resultado (`make flash`, ~3,5 min):**
+   - **6a** (regla LSI, `RCC_BDCTLR = 0x00008200`, ~150 000 tics en 4 s, o sea un LSI de ~37 kHz): con el HSE encendido, el HSI se acelera **+651, +889, +841, +234, +194, +500 y +451 ppm** en los trims 15 a 21.
+   - **6b** (regla HSE, 64 ventanas, 500 000 tics esperados):
+     - trim 17: 501 146 tics (+1146, −0,23 %), 23 ventanas repetidas;
+     - **trim 18: 499 993 tics (−7, +14 ppm), 9 repetidas**;
+     - trim 19: 498 786 tics (−1214, +0,24 %), 26 repetidas.
+   - **6c** (trim 16, regla HSE): tics con MCO apagado, encendido y apagado: 62 806, 62 805 y 62 805, o sea **+7 ppm**. El f_HSI con MCO apagado es 7 961 150 Hz (−0,49 %).
+
+### Lo que se aprendió
+- **El HSE acelera al HSI** de +194 a +889 ppm. Se confirma la E2b de `claude/RelojHSI` (+300 a +950); los trims 18 y 19 se aceleran menos.
+- **El trim 18 está en el borde del enganche.** En el paso 4 estuvo enganchado durante 23 s sin desvío. En el 6b quedó a +14 ppm, ~150 veces más cerca de 8 MHz que sus vecinos, pero con 7 tics de deslizamiento en 32 s. 💡 Interpolando entre los trims 17 y 19, el trim 18 libre estaría cerca de +74 ppm, en el límite del rango de enganche: a veces se engancha y a veces solo queda "tironeado" (*pulling*).
+- **La salida MCO no influye** (+7 ppm, menos que la resolución de ~16 ppm). Los ~700 ppm de diferencia con RelojHSI no vienen ni del método (paso 3) ni del MCO: son un corrimiento global del HSI entre días (paso 4), quizás por temperatura o alimentación, sin comprobar. Se actualizó la nota del esquema lógico y se regeneró el PDF.
+- La guía de conceptos (paso 11) quedó con estos datos, y la pregunta 6.4 se reescribió para distinguir el enganche del *pulling*.
+
+### Estado del plan
+**Los 6 pasos del estudio del reloj quedaron hechos y verificados en la placa** (v1a a v6, cada uno con su respaldo en `claude/`). Solo falta el 1c con el depurador, que es del usuario.
+
+### Pendientes
+- [ ] El usuario responde las 36 preguntas de `firmware/manual/CLK_projects/README.md`.
+- [ ] Medir el HSI a distintas temperaturas (en caliente y en frío) para explicar los ~700 ppm entre días, y para ver cómo cambia el rango de enganche del trim 18.
+- [ ] Tolerancia del receptor de un CH32 (lazo PA9 → PA3).
+- [ ] E4: dos placas. ¿Dos CH32V203 conectados se enganchan entre sí?

@@ -1231,7 +1231,7 @@ POR_CONFIRMAR = [
     ('RCC_CFGR0[31:28] (ADCDUTY y otros) se marcaron "ver RM": no se revisó bit a bit si aplican al D6.', 'rm_cfgr0'),
     ('RCC_CTLR bit 2 y bits 20–23 se dibujan como reservados porque el manual no les asigna función.', 'rm_ctlr'),
     ('La Fig. 6-1 del manual llama RTC_PRL al registro de recarga del prescaler; en la descripción de registros se llama RTC_PSCRH/RTC_PSCRL.', 'rm_rtc'),
-    ('Diferencia de ~700 ppm entre la medición de RelojHSI (−0,55 %) y la del paso 2 (−0,48 %): sin explicar todavía.', 'med_rtc'),
+    ('Diferencia de ~700 ppm entre RelojHSI (−0,55 %) y los pasos 2 a 6 (−0,48 %): no viene del método (paso 3) ni de la salida MCO (paso 6c); es un corrimiento global del HSI entre días (paso 4), quizás por temperatura o alimentación, sin comprobar.', 'med_rtc'),
 ]
 
 

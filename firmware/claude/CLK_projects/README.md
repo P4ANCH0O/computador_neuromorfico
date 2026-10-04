@@ -13,6 +13,7 @@ La **guía de estudio** de todos estos pasos está en [`firmware/manual/CLK_CH32
 | `CLK_CH32V203K8T_v3/` | `CLK_projects/CLK_CH32V203K8T_v3/` | `CLK_CH32V203K8T_v3_claude` | 3 | Ventanas de 500 ms hechas por TIM1 con interrupción; mide el HSI contra el RTC |
 | `CLK_CH32V203K8T_v4/` | `CLK_projects/CLK_CH32V203K8T_v4/` | `CLK_CH32V203K8T_v4_claude` | 4 | Barrido de HSITRIM de 0 a 31 con la regla del paso 3; deja el trim más cercano a 8 MHz |
 | `CLK_CH32V203K8T_v5/` | `CLK_projects/CLK_CH32V203K8T_v5/` | `CLK_CH32V203K8T_v5_claude` | 5 | Trim 18 como referencia y BRR desajustado de a 1 hasta ±9 % para encontrar el límite de la UART |
+| `CLK_CH32V203K8T_v6/` | `CLK_projects/CLK_CH32V203K8T_v6/` | `CLK_CH32V203K8T_v6_claude` | 6 | HSE encendido y apagado con el LSI como regla, prueba de fase en los trims 17–19, y efecto de MCO = HSI |
 
 ## En qué se diferencian de los originales
 

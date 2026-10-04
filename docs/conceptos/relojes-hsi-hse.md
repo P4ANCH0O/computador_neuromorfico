@@ -343,6 +343,13 @@ En trim 18, el RTC (cristal) y TIM1 (HSI) no se desfasaron **ni un tic en 64 s**
 >
 > 💡 **Interpretación:** es *injection locking*, es decir, dos osciladores acoplados (por la alimentación o el sustrato del chip) que se sincronizan. WCH no lo documenta. Que trim 19 casi no se mueva con el HSE (+6/+13 ppm) encaja con un "tirón" hacia 8 MHz que compensa la aceleración general. No está demostrado.
 
+### Repetido el 2026-10-04 (paso 6 del estudio manual, `CLK_projects/CLK_CH32V203K8T_v6`)
+
+- ✅ **Medido:** con el LSI como regla, el HSE encendido acelera el HSI entre **+194 y +889 ppm** en los trims 15 a 21. Se confirma lo de la E2b.
+- ✅ **Medido:** en una prueba de fase de 32 s, el trim 18 quedó a **+14 ppm** (−7 tics, 9 ventanas repetidas en 64), mientras que el 17 y el 19 corrían libres (−0,23 % y +0,24 %). Ese mismo día, en el paso 4, el trim 18 estuvo enganchado durante 23 s sin desvío.
+- 💡 **Interpretación:** el trim 18 está en el **borde del rango de enganche**: a veces se engancha del todo, y otras queda solo "tironeado" (*pulling*) hacia el cristal.
+- ✅ **Medido:** sacar el HSI por PA8 (MCO) lo cambia **+7 ppm**, que es menos que la resolución. No influye.
+
 ### Qué significa para el proyecto
 1. **La calibración con el HSE encendido está sesgada:** mide el HSI "con el cristal tirando de él". En un nodo **sin cristal**, el HSI en trim 18 iría a ≈ −0,08 %, no a 0. Para calibrar un nodo sin cristal hace falta una referencia que no lo perturbe (otra placa, o tramas de la UART o el USB de un PC).
 2. **Es un ejemplo en hardware de lo que busca el paso 8.3:** dos osciladores acoplados que se sincronizan solos al estar cerca en frecuencia. Es la base física de las redes de osciladores acoplados (Kuramoto) y de la sincronización tipo luciérnaga [R18]. La pregunta para E4: **¿dos CH32V203 conectados por un cable se enganchan entre sí?**

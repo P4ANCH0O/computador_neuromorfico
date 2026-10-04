@@ -66,9 +66,9 @@ Cada paso tiene siempre las mismas partes:
 | [3](#paso-3-ventana-precisa-con-tim1) | Ventana de 500 ms con TIM1 | ~7850 tics por ventana → f_HSI | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v3`): 7849–7853 tics, −0,49 % |
 | [4](#paso-4-hsitrim) | `HSITRIM` de 0 a 31 | Una tabla como la de E2 | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v4`): −4,01 % a +2,88 %, trim 18 enganchado |
 | [5](#paso-5-el-brr-de-la-uart) | `BRR` de la UART | Dónde se rompe la UART | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v5`): el WCH-LinkE aguanta −4,87 % a +6,16 % |
-| [6](#paso-6-hse-encendido-y-apagado) | HSE encendido/apagado, con el LSI como regla | El enganche HSI↔HSE | ⬜ |
+| [6](#paso-6-hse-encendido-y-apagado) | HSE encendido/apagado, con el LSI como regla | El enganche HSI↔HSE | ✅ 2026-10-04 (`CLK_projects/CLK_CH32V203K8T_v6`): el HSE acelera el HSI +194…+889 ppm; trim 18 al borde del enganche; MCO no influye |
 
-Los pasos 1 a 5 están detallados. El paso 6 está en versión resumida, y Claude los detalla con el mismo formato cuando llegues a cada uno.
+Los 6 pasos están detallados.
 
 ---
 
@@ -539,19 +539,101 @@ El CH32 solo transmite: no puede saber si la línea llegó bien. El límite se v
 
 ## Paso 6: HSE encendido y apagado
 
-**Objetivo:** ver si el cristal "tira" del HSI cuando sus frecuencias están cerca (enganche).
+**Objetivo:** comprobar si el cristal, cuando oscila, "tira" del HSI que está en el mismo chip, y si en el trim 18 lo **engancha en fase**. Es el hallazgo del paso 11 de la guía de conceptos, repetido con tus propios proyectos.
 
-**Lectura previa:** `RCC_RSTSCKR` (`LSION`/`LSIRDY`, pág. 56); `RTCSEL` = LSI (pág. 55); [paso 11 de la guía de conceptos](../../../docs/conceptos/relojes-hsi-hse.md).
+### La idea
 
-**Qué hacer:** usar el LSI como regla del RTC, que no depende del HSE, y medir el HSI con el HSE apagado, encendido y apagado otra vez. Después, una prueba de fase de 64 s contra el HSE en los trims 17, 18 y 19.
+```
+6a  regla = LSI (no depende del cristal)     HSE apagado → encendido → apagado     ¿cambia el HSI?
+6b  regla = HSE (el cristal)                 64 ventanas en los trims 17, 18 y 19  ¿se corre la fase?
+6c  regla = HSE                              MCO = HSI en PA8: no → sí → no        ¿la salida MCO cambia el HSI?
+```
 
-**Qué deberías ver:** con el HSE encendido, el HSI se acelera entre +300 y +950 ppm. En el trim 18 queda enganchado: 1 000 000 tics exactos en 64 s.
+- **6a:** para ver si el cristal cambia al HSI no se puede usar el cristal como regla. El **LSI** (RC interno de ~40 kHz) es impreciso, pero no depende del HSE. Su deriva lenta se cancela midiendo **apagado–encendido–apagado** y comparando el del medio con el promedio de los extremos.
+- **6b:** si el HSI está enganchado al cristal, en 64 ventanas (32 s) el RTC cuenta **exactamente** lo esperado y las ventanas alternan 7812/7813 sin repetirse. Si corre libre, el desvío crece con el tiempo.
+- **6c (extra):** `claude/RelojHSI` midió ~700 ppm menos que los pasos 2 a 4 y tenía MCO = HSI activo en PA8. Esta parte comprueba si eso influye.
 
-**Preguntas:**
-- ¿Por qué medir el HSI con el HSE encendido da un resultado sesgado?
-- ¿Qué tiene que ver esto con las redes de osciladores acoplados del paso 8.3 de la guía de conceptos?
+### Lectura previa
 
-**Para comparar:** `e2b_enganche()`, `e2c_fase()`.
+| Fuente | Qué buscar |
+|---|---|
+| RM pág. 56 | `RCC_RSTSCKR`: `LSION` (bit 0) y `LSIRDY` (bit 1). `RCC_BDCTLR.RTCSEL` = 10 para el LSI, y la nota de que la fuente no se puede cambiar sin un `BDRST` |
+| Datasheet pág. 47 | El LSI: de 25 a 60 kHz |
+| RM pág. 39 y 43 | MCO por PA8 en modo alternativo; `MCO[3:0]` = 0101 para el HSI; ciclos truncados al cambiar |
+| Guía de conceptos, paso 11 | E2b y E2c de `claude/RelojHSI`: lo que se encontró el 2026-10-02 |
+| Esquema lógico, láminas 3 y 7 | El multiplexor `RTCSEL` con la entrada del LSI, y el dominio de respaldo |
+
+### Proyecto
+
+Crea `CLK_CH32V203K8T_v6` en `firmware/manual/CLK_projects/`. Parte del `v5`, que trae la regla, `trim_ir_a()` y `ppm_de()`. El `rtc_init()` tiene que aceptar la fuente (`RCC_RTCCLKSource_LSI` o `RCC_RTCCLKSource_HSE_Div128`); para el LSI, `RCC_LSICmd(ENABLE)` y esperar `RCC_FLAG_LSIRDY`.
+
+> Hecho el 2026-10-04 en [`CLK_projects/CLK_CH32V203K8T_v6`](../CLK_projects/CLK_CH32V203K8T_v6/). A pedido del usuario, Claude escribió el código. El resultado está al final de este paso.
+
+### 6a. ¿El cristal cambia al HSI? (regla = LSI)
+
+- `rtc_init(LSI)` y después TIM1. Para cada trim de 15 a 21:
+  1. HSE apagado: descartar una ventana y sumar 8 (`a`);
+  2. HSE encendido, esperando `HSERDY`: igual (`b`);
+  3. HSE apagado otra vez: igual (`c`).
+- Corrimiento del HSI con el HSE encendido = (a + c − 2b) / 2b. Si es positivo, el HSI se aceleró: con el HSI más rápido, la ventana dura menos y el LSI cuenta menos.
+
+### 6b. Prueba de fase (regla = HSE)
+
+- `rtc_init(HSE)`: hace otro `BDRST` y cambia `RTCSEL`. Descarta 2 ventanas.
+- Para los trims 17, 18 y 19: descarta una ventana, cuenta el total de 64 ventanas (esperado: 64 × 7812,5 = **500 000**) y cuántas veces dos ventanas seguidas dan el mismo valor.
+
+### 6c. Extra: la salida MCO
+
+Con el trim 16 y la regla HSE: MCO apagado, encendido (`RCC_MCOConfig(RCC_MCO_HSI)`, con PA8 en modo alternativo push-pull) y apagado otra vez, 8 ventanas cada uno. El corrimiento se calcula igual que en 6a.
+
+### Qué deberías ver
+
+| | Referencia (`claude/RelojHSI`, 2026-10-02) |
+|---|---|
+| 6a: HSI con el HSE encendido | Se acelera de +300 a +950 ppm en casi todos los trims (el trim 19, ~0) |
+| 6b: trim 18 | Desvío de 0 tics y 0 ventanas repetidas: **enganchado** |
+| 6b: trims 17 y 19 | Corren libres: miles de ppm de desvío |
+| 6c | Sin referencia: es una prueba nueva |
+
+Dura unos 3,5 minutos y la salida aparece por partes.
+
+### Preguntas para pensar
+
+1. ¿Por qué el LSI sirve de regla aunque sea impreciso (de 25 a 60 kHz)? ¿Qué cancela la medición apagado–encendido–apagado?
+2. ¿Por qué hace falta un `BDRST` para pasar el RTC del LSI al HSE?
+3. Con el HSE encendido, ¿cuánto se acelera el HSI? ¿Es igual en todos los trims?
+4. En el paso 4, el trim 18 alternó 7813/7812 sin repetirse durante 23 s (desvío 0). En el 6b quedó a −7 tics y 9 ventanas repetidas en 32 s, mucho más cerca de 8 MHz que el 17 y el 19, pero sin desvío 0. ¿Qué diferencia hay entre estar **enganchado** y estar solo **"tironeado"** hacia la frecuencia del cristal (*pulling*)?
+5. ¿Por qué medir el HSI con el cristal encendido no da la frecuencia que tendría un nodo sin cristal?
+6. Para el computador neuromórfico: si dos osciladores cercanos se enganchan solos, ¿qué podría pasar con dos CH32 conectados (E4)? ¿Es bueno o malo para una red sin reloj global?
+7. (6c) ¿La salida MCO cambia la frecuencia del HSI? ¿Explica los ~700 ppm de diferencia con RelojHSI?
+
+### Para comparar
+
+`e2b_enganche()` (l. 413) y `e2c_fase()` (l. 456) en `claude/RelojHSI_CH32V203K8T/User/main.c`.
+
+### Resultado (2026-10-04, `CLK_projects/CLK_CH32V203K8T_v6`)
+
+**6a: regla = LSI** (`RCC_BDCTLR = 0x00008200`, `RTCSEL = 2`; ~150 000 tics de LSI en 4 s, o sea un LSI de ~37 kHz):
+
+| Trim | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+|---|---|---|---|---|---|---|---|
+| HSI con el HSE encendido | +651 | +889 | +841 | +234 | +194 | +500 | +451 ppm |
+
+Con el cristal oscilando, el HSI se **acelera en todos los trims**, igual que en la E2b de `claude/RelojHSI` (+300 a +950 ppm). Los trims 18 y 19 se aceleran menos.
+
+**6b: prueba de fase, regla = HSE** (64 ventanas = 32 s, esperado 500 000 tics):
+
+| Trim | Total | Desvío | f_HSI − 8 MHz | Ventanas repetidas |
+|---|---|---|---|---|
+| 17 | 501 146 | +1146 tics | −0,23 % | 23 |
+| **18** | **499 993** | **−7 tics** | **+14 ppm** | **9** |
+| 19 | 498 786 | −1214 tics | +0,24 % | 26 |
+
+- Los trims 17 y 19 corren libres.
+- El trim 18 quedó a +14 ppm, ~150 veces más cerca de 8 MHz que sus vecinos, pero **sin enganche completo**: la fase se corrió 7 tics en 32 s y hubo 9 ventanas repetidas. En el paso 4, minutos antes, estuvo enganchado durante 23 s sin desvío.
+- 💡 **Interpretación:** interpolando entre los trims 17 y 19, el trim 18 "libre" estaría cerca de +74 ppm, en el **borde del rango de enganche**. A veces se engancha del todo, y otras queda solo "tironeado" hacia la frecuencia del cristal (*pulling*). No está comprobado.
+
+**6c: salida MCO** (trim 16, regla = HSE): con MCO = HSI en PA8, el HSI cambia **+7 ppm**, por debajo de la resolución (~16 ppm en 8 ventanas). **La salida MCO no explica los ~700 ppm** de diferencia con `claude/RelojHSI`. Con esto quedan descartados el método (paso 3) y el MCO; lo que queda es un corrimiento del HSI entre días, por temperatura o alimentación, sin comprobar.
 
 ---
 

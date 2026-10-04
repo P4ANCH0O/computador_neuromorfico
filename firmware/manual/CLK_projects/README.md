@@ -13,6 +13,7 @@ Aquí se juntan las **preguntas para pensar** de cada paso del estudio del reloj
 | 3 | `CLK_projects/CLK_CH32V203K8T_v3` | 6 | 0 |
 | 4 | `CLK_projects/CLK_CH32V203K8T_v4` | 6 | 0 |
 | 5 | `CLK_projects/CLK_CH32V203K8T_v5` | 6 | 0 |
+| 6 | `CLK_projects/CLK_CH32V203K8T_v6` | 7 | 0 |
 
 ---
 
@@ -157,5 +158,39 @@ Datos: la salida del v5 (bitácora del 2026-10-04), las págs. 294–295 y 303 d
 > Tu respuesta:
 
 **5.6** ⬜ Para el computador neuromórfico: ¿conviene la UART entre nodos con HSI, un protocolo que lleve su propio reloj (SPI), o calibrar cada nodo con `HSITRIM`?
+
+> Tu respuesta:
+
+---
+
+## Paso 6: HSE encendido y apagado (el enganche)
+
+Datos: la salida del v6 (bitácora del 2026-10-04), la pág. 56 del manual (LSI y `RTCSEL`), la pág. 47 del datasheet (LSI) y el paso 11 de la guía de conceptos.
+
+**6.1** ⬜ ¿Por qué el LSI sirve de regla aunque sea impreciso (de 25 a 60 kHz)? ¿Qué cancela la medición apagado–encendido–apagado?
+
+> Tu respuesta:
+
+**6.2** ⬜ ¿Por qué hace falta un `BDRST` para pasar el RTC del LSI al HSE?
+
+> Tu respuesta:
+
+**6.3** ⬜ Con el HSE encendido, ¿cuánto se acelera el HSI? ¿Es igual en todos los trims?
+
+> Tu respuesta:
+
+**6.4** ⬜ En el paso 4, el trim 18 alternó 7813/7812 sin repetirse durante 23 s (desvío 0). En el 6b quedó a −7 tics y 9 ventanas repetidas en 32 s, mucho más cerca de 8 MHz que el 17 y el 19, pero sin desvío 0. ¿Qué diferencia hay entre estar **enganchado** y estar solo **"tironeado"** hacia la frecuencia del cristal (*pulling*)?
+
+> Tu respuesta:
+
+**6.5** ⬜ ¿Por qué medir el HSI con el cristal encendido no da la frecuencia que tendría un nodo sin cristal?
+
+> Tu respuesta:
+
+**6.6** ⬜ Para el computador neuromórfico: si dos osciladores cercanos se enganchan solos, ¿qué podría pasar con dos CH32 conectados (E4)? ¿Es bueno o malo para una red sin reloj global?
+
+> Tu respuesta:
+
+**6.7** ⬜ (6c) ¿La salida MCO cambia la frecuencia del HSI? ¿Explica los ~700 ppm de diferencia con RelojHSI?
 
 > Tu respuesta:
