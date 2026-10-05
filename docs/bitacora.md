@@ -768,3 +768,34 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 - [ ] Conseguir la segunda placa y, si se puede, un segundo WCH-LinkE o un adaptador USB-serie (etapas 4 a 6).
 - [ ] Al cablear, actualizar `docs/hardware.md` con el jumper PA5 → PA6 y, después, el cableado entre placas.
 - [ ] Siguen los del CLK: las 37 preguntas, medir en caliente y en frío, y la tolerancia del receptor de un CH32.
+
+## 2026-10-05 — Recopilatorio de relojes para imprimir (`manual/NEU_projects/Recopilatorio_relojes_CH32V203K8T6.pdf`)
+
+**Objetivo:** el usuario quiere imprimir solo las páginas útiles de los PDF, no los documentos completos, para dibujar a mano el circuito lógico de la placa, con foco en los relojes HSE, HSI, LSE y LSI ("creo que hay uno que no va"). Pidió un PDF de 30 páginas como máximo, hecho sobre todo con páginas copiadas de las fuentes, en `NEU_projects`.
+
+### Qué se hizo
+1. **Fuentes revisadas y elegidas:**
+   - **Encontrado:** el paquete EVT trae los esquemáticos oficiales de las placas (`CH32V20xSCH.pdf`). La pág. 14 es la de la CH32x203K (la 15 es idéntica) [L17].
+   - **Datasheet** [L11]: diagrama de bloques (9), pinout (21), tabla de pines (23), HSE con cristal (46), HSI y LSI (47).
+   - **Manual** [L10]: árbol de relojes (33), §3.3.2–3.3.6 (36–39), `RCC_CTLR` (41–42), `RCC_CFGR0` (43–46), `RCC_BDCTLR`/`RCC_RSTSCKR` (55–57) y `EXTEN_CTR` (618–619).
+   - **Placa** [L6, pág. 6].
+   - **Esquema lógico del proyecto:** láminas 3, 4, 5, 6 y 7.
+2. **El PDF** (30 páginas, 3,9 MB), en cuatro partes: la placa (3–4), el chip por fuera (5–7), los relojes por dentro (8–18) y los registros (19–30). Las págs. 1 y 2 son propias:
+   - **pág. 1:** portada, índice y fuentes;
+   - **pág. 2:** tabla de los cuatro osciladores más el PLL (qué es, frecuencia, pines, ON/RDY, uso, si existe en el K8T6, páginas), un orden sugerido para dibujar, tu configuración HSI (`RCC_CTLR = 0x03006E83`, `RCC_CFGR0 = 0x0028040A`, `EXTEN_CTR = 0x00000A50`) y la leyenda de las láminas.
+3. **Cada página copiada** se achica un poco y lleva arriba una franja con su número, el título, qué mirar y la fuente exacta. Los resaltados van en amarillo (lo que usa el chip) y en rojo (lo que no existe en el K8T6: el LSE, sus pines y VBAT). Se ubican buscando el texto con `pdftotext -bbox` al generar, salvo algunos rectángulos fijos.
+4. **Generador** en `firmware/claude/NEU_projects/recopilatorio/` (`generar_recopilatorio.py` y `paginas_propias.html`). Se revisaron las 30 páginas renderizadas.
+5. **Documentación:** `docs/hardware.md` (HSE de 8 MHz con C7/C8 de 22 pF según el esquemático, y sin cristal de 32,768 kHz), `docs/referencias.md` (L17 nueva; L6, L10 y L11 con las páginas), `docs/instalacion/` (fila 15, Linux §12 ✅ y Windows §11 ⚠️), la guía NEU y los README.
+
+### Problemas y cómo se resolvieron
+- **`~/.venvs/esquema` no existía**, aunque la instalación §9 lo daba como verificado. Se creó de nuevo con schemdraw, pypdf, reportlab y cryptography.
+- **Los PDF de WCH vienen cifrados** (AES, contraseña de usuario vacía). pypdf necesita `cryptography` para abrirlos.
+- **Permisos de los PDF de WCH** (`qpdf --show-encryption`): imprimir y "extraer texto y gráficos para cualquier fin" están permitidos, pero "armar el documento" (insertar, rotar o borrar páginas del original) no. El recopilatorio no modifica los originales: copia contenido a un documento nuevo, con la fuente en cada página, para estudio personal.
+- **Repo privado** (`gh repo view`): por eso el PDF (3,9 MB) se sube al repo, aunque los PDF oficiales completos sigan fuera de git por tamaño. Si el repo se hiciera público, habría que sacarlo.
+- **`RCC_CFGR0` ocupa 4 páginas, no 3:** `HPRE`, `SWS` y `SW` están en la pág. 46. Para no pasar de 30, se dejó fuera la portada del esquema lógico, y su leyenda se resumió en la pág. 2.
+- **La pág. 35 del manual** (el comienzo del §3.3.2) no se incluyó, porque casi toda es la figura del V208. Su primera frase está citada en la franja de la pág. 9.
+- **El índice de la pág. 1 desbordaba** sobre la pág. 2. Se usaron títulos cortos en el índice, y las páginas propias ahora recortan lo que desborda.
+
+### Pendientes
+- [ ] El usuario imprime el recopilatorio. Las págs. 3 y 15 a 19 son apaisadas: conviene dejar que la impresora las rote sola.
+- [ ] Siguen los de la guía NEU y del CLK.

@@ -97,3 +97,13 @@ py firmware\claude\NEU_projects\sim_lif.py
 
 Solo usa la biblioteca estándar de Python, así que no hay que instalar nada más.
 
+## 11. Recopilatorio PDF de los relojes
+
+⚠️ Sin verificar en Windows. Es el mismo script de [linux-omarchy.md §12](linux-omarchy.md#12-recopilatorio-pdf-de-los-relojes-pypdf--reportlab), pero tiene tres dependencias que en Windows hay que resolver aparte:
+
+1. `py -m pip install pypdf reportlab cryptography`
+2. `pdftotext`, de poppler para Windows (`‹por confirmar›` cómo instalarlo; no hay una fuente oficial citada), en el `PATH`.
+3. Chrome o Edge, como en el §8 (variable `CHROME` si no está en el `PATH`).
+
+`‹por confirmar›`: el script busca la fuente Liberation Sans en `/usr/share/fonts/liberation/`. En Windows habría que cambiar esa ruta en `registrar_fuentes()` (por ejemplo, a Arial en `C:\Windows\Fonts\`).
+

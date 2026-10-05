@@ -7,6 +7,7 @@ Carpeta de Claude para el tema NEU (neuronas y *spikes* con dos CH32V203K8T6). L
 | Archivo | Qué es |
 |---|---|
 | `sim_lif.py` | Simulación en Python de la neurona LIF de la guía, con la misma aritmética entera que se propone para el chip. De aquí salen los valores de *Qué deberías ver* de las etapas 3, 5 y 6 |
+| `recopilatorio/` | `generar_recopilatorio.py` y `paginas_propias.html`: arman [`firmware/manual/NEU_projects/Recopilatorio_relojes_CH32V203K8T6.pdf`](../../manual/NEU_projects/Recopilatorio_relojes_CH32V203K8T6.pdf), las 30 páginas para imprimir sobre los relojes. Cómo correrlo: `docs/instalacion/linux-omarchy.md` §12 |
 
 Cuando se cierre cada versión de `firmware/manual/NEU_projects/`, su respaldo se copiará aquí con el sufijo `_claude`, igual que en `CLK_projects` (ver `CLAUDE.md`).
 

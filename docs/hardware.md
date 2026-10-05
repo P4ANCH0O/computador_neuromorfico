@@ -9,8 +9,8 @@
     - **Medido en esta placa** (2026-10-02, temperatura ambiente, [`RelojHSI_CH32V203K8T`](../firmware/claude/RelojHSI_CH32V203K8T/README.md)): `HSICAL = 110` (0x6E). Con el trim de fábrica (16) va a **−0,55 %** (≈7,955 MHz). `HSITRIM` cubre de −4,05 % a +2,81 %, en pasos de ~17,7 kHz. Con el HSE encendido, el HSI se acelera +300 a +950 ppm, y en trim 18 se **engancha en fase** al cristal.
     - Este chip divide el HSE por **512** hacia el RTC (registro `0x40022030`, bits 27:24 = 0).
   - **LSI**: RC interno de ~40 kHz (de 25 a 60 kHz) [R15, pág. 47].
-  - **HSE**: cristal Y1 en OSC_IN/OSC_OUT (PD0/PD1). Es de **8 MHz**: así lo asume `HSE_VALUE` del SDK, y `SystemClk:96000000` con UART legible lo confirma de forma indirecta. ‹por confirmar› la marca impresa en el cristal. Si no se usa el HSE, PD0/PD1 se pueden remapear como GPIO [R14, pág. 135–136].
-  - **LSE**: **no disponible**. El encapsulado LQFP32 no tiene pines OSC32_IN/OUT ni VBAT [R15, pág. 23].
+  - **HSE**: cristal Y1 en OSC_IN/OSC_OUT (PD0/PD1, pines 2 y 3 del LQFP32). Es de **8 MHz**, con C7 y C8 de **22 pF** a GND: así está en el esquemático oficial de la placa [L17, pág. 14]. También lo asume `HSE_VALUE` del SDK, y lo confirma `SystemClk:96000000` con la UART legible. Si no se usa el HSE, PD0/PD1 se pueden remapear como GPIO [R14, pág. 135–136].
+  - **LSE**: **no disponible**. El encapsulado LQFP32 no tiene pines OSC32_IN/OUT ni VBAT [R15, pág. 23], y la placa no trae el cristal de 32,768 kHz [L17, pág. 14].
   - **MCO** (salida de reloj): PA8, en el header P1 [R15, pág. 25].
 - Plantilla de MRS2: `CH32V203K8T.zip`, startup `startup_ch32v20x_D6.S`, toolchain por defecto GCC8
 

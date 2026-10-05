@@ -219,3 +219,23 @@ python3 firmware/claude/NEU_projects/sim_lif.py
 
 Solo usa la biblioteca estándar (`math`, `heapq`, `bisect`): no hace falta un entorno virtual ni instalar paquetes. Imprime los valores esperados de las etapas 3, 5 y 6 de [`firmware/manual/NEU_projects/GUIA.md`](../../firmware/manual/NEU_projects/GUIA.md).
 
+## 12. Recopilatorio PDF de los relojes (pypdf + reportlab)
+
+Verificado el 2026-10-05. Arma `firmware/manual/NEU_projects/Recopilatorio_relojes_CH32V203K8T6.pdf` (30 páginas) a partir de los PDF de WCH y del esquema lógico.
+
+- **Entorno:** el mismo venv del §9. El 2026-10-05 no existía, así que se creó de nuevo con todo lo necesario:
+
+  ```bash
+  python3 -m venv ~/.venvs/esquema
+  ~/.venvs/esquema/bin/pip install schemdraw pypdf reportlab cryptography
+  ```
+
+  Versiones instaladas: pypdf 6.19.0, reportlab 5.0.1, cryptography 50.0.2 y schemdraw 0.23. `cryptography` hace falta porque los PDF de WCH vienen cifrados (AES, sin contraseña de usuario): sin ella, pypdf no los abre.
+- **Herramientas del sistema:** `pdftotext` (poppler) para ubicar el texto que se resalta, Chromium para las páginas propias y la fuente Liberation Sans. Las tres vienen con Omarchy.
+- **Fuentes que lee:** `docs/CH32V203DS0-V2.8-EN.pdf`, `docs/CH32FV2x_V3xRM-V2.5-EN.pdf` y `docs/CH32V20x-Evaluation-Board-Reference-EN.pdf` (no están en git), `~/Downloads/CH32V20xEVT/EVT/PUB/CH32V20xSCH.pdf` (del paquete EVT) y el esquema lógico.
+- **Generar**, desde la raíz del repo:
+
+  ```bash
+  ~/.venvs/esquema/bin/python firmware/claude/NEU_projects/recopilatorio/generar_recopilatorio.py
+  ```
+

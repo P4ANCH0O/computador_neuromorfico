@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Recopilatorio de relojes CH32V203K8T6: páginas propias</title>
+<style>
+  @page { size: A4; margin: 13mm 13mm 12mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Liberation Sans', Arial, sans-serif; color: #1f2933; font-size: 9pt; line-height: 1.32; margin: 0; }
+  .pagina { page-break-after: always; position: relative; height: 270mm; overflow: hidden; }
+  .pagina:last-child { page-break-after: auto; }
+  h1 { font-size: 19pt; margin: 0 0 1mm 0; }
+  h2 { font-size: 11pt; margin: 3mm 0 1.2mm 0; border-bottom: 1.2px solid #9aa5b1; padding-bottom: 0.6mm; }
+  .sub { font-size: 10pt; color: #3e4c59; margin: 0 0 2mm 0; }
+  .meta { font-size: 8pt; color: #52606d; margin-bottom: 2mm; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 0.6px solid #c3cad2; padding: 0.9mm 1.4mm; vertical-align: top; text-align: left; }
+  th { background: #eef1f4; font-size: 8pt; }
+  .indice td { font-size: 7.9pt; padding: 0.42mm 1.4mm; }
+  .indice td.n { text-align: right; width: 7mm; font-weight: bold; }
+  .osc td, .osc th { font-size: 7.7pt; }
+  .si { background: #fff3b0; }
+  .no { background: #fbe3e2; }
+  .caja { border: 1px solid #c3cad2; border-radius: 2mm; padding: 1.6mm 2.4mm; margin-top: 2mm; font-size: 8.3pt; }
+  .pie { position: absolute; bottom: 0; left: 0; right: 0; font-size: 7pt; color: #7b8794; display: flex; justify-content: space-between; }
+  ol { margin: 0.5mm 0 0 0; padding-left: 5mm; }
+  li { margin-bottom: 0.6mm; }
+  code { font-family: 'Liberation Mono', monospace; font-size: 7.9pt; }
+  .dos { display: flex; gap: 3mm; }
+  .dos > div { flex: 1; }
+  .muestra { display: inline-block; width: 7mm; height: 3mm; vertical-align: middle; border: 0.6px solid #c3cad2; }
+</style>
+</head>
+<body>
+
+<div class="pagina">
+  <h1>Los relojes del CH32V203K8T6</h1>
+  <p class="sub">Recopilatorio para imprimir: las páginas de los documentos oficiales de WCH y del esquema lógico del proyecto que hacen falta para dibujar a mano el circuito de los relojes de la placa. Están el HSI, el HSE, el LSI y el LSE, este último el que <b>no</b> existe en tu chip.</p>
+  <p class="meta">Placa CH32V203K-R0-1v0 (EVT de WCH) · chip CH32V203K8T6, LQFP32, familia CH32V20x_D6 · Proyecto computador neuromórfico · armado con Claude Code el {{FECHA}} · {{TOTAL}} páginas</p>
+
+  <div class="caja">
+    <b>Cómo usarlo.</b> Las páginas 1 y 2 son propias: el índice y el resumen. Las demás son copias de las fuentes originales, un poco achicadas. Cada una lleva arriba una franja con su número, qué mirar y la fuente exacta (página del visor PDF).
+    Los resaltados: <span class="muestra si"></span> amarillo = lo que usa tu chip; <span class="muestra no"></span> rojo = lo que no existe en el K8T6 (el LSE y sus pines).
+    Empieza por la página 2 y sigue su orden para dibujar.
+  </div>
+
+  <h2>Índice</h2>
+  <table class="indice">
+    <tr><th>Pág.</th><th>Parte</th><th>Qué es</th><th>Fuente</th></tr>
+    <tr><td class="n">1</td><td>—</td><td>Portada e índice</td><td>Propia</td></tr>
+    <tr><td class="n">2</td><td>—</td><td>Resumen: los cuatro osciladores y cómo dibujar</td><td>Propia</td></tr>
+{{FILAS}}
+  </table>
+
+  <h2>Fuentes</h2>
+  <table class="indice">
+    <tr><td><b>Esquemáticos EVT</b></td><td><code>CH32V20xSCH.pdf</code>, del paquete EVT de WCH (<code>EVT/PUB/</code>), pág. 14: CH32x203K. La pág. 15 es idéntica [L17]</td></tr>
+    <tr><td><b>Evaluation Board Reference</b></td><td>CH32V20x Evaluation Board Reference, V1.3 [R1, L6]</td></tr>
+    <tr><td><b>Datasheet</b></td><td>CH32V203DS0, V2.8 [R15, L11]</td></tr>
+    <tr><td><b>Manual de referencia</b></td><td>CH32FV2x_V3x Reference Manual, V2.5 [R14, L10]. Las páginas son las del visor; las impresas son 5 menos</td></tr>
+    <tr><td><b>Esquema lógico</b></td><td><code>docs/esquema_logico/CH32V203K8T6_esquema_logico.pdf</code>, láminas 3 a 7 (generado con Claude Code)</td></tr>
+  </table>
+  <p class="meta" style="margin-top:1.5mm">Los IDs [R#]/[L#] son los de <code>docs/referencias.md</code>. Para regenerar: <code>firmware/claude/NEU_projects/recopilatorio/generar_recopilatorio.py</code>.</p>
+
+  <div class="pie"><span>Recopilatorio de relojes · CH32V203K8T6</span><span>1 de {{TOTAL}}</span></div>
+</div>
+
+<div class="pagina">
+  <h1 style="font-size:15pt">Los cuatro osciladores de tu chip, en una página</h1>
+  <table class="osc">
+    <tr><th>Fuente</th><th>Qué es</th><th>Frecuencia</th><th>Dónde está</th><th>Encender / listo</th><th>Para qué sirve</th><th>¿En tu K8T6?</th><th>Págs.</th></tr>
+    <tr class="si"><td><b>HSI</b></td><td>Oscilador RC interno, calibrado de fábrica</td><td>8 MHz. Precisión −1,0/+1,6 % de 0 a 70 °C. El tuyo: −0,48 %</td><td>Dentro del chip</td><td><code>HSION</code> / <code>HSIRDY</code> (<code>RCC_CTLR</code> bits 0 y 1). Ajuste: <code>HSITRIM</code>, <code>HSICAL</code></td><td>El chip siempre arranca con él. Con el PLL ×12 da tus 96 MHz</td><td>✅ El que usas</td><td>8, 9, 14, 20, 21</td></tr>
+    <tr class="si"><td><b>HSE</b></td><td>Oscilador con cristal externo</td><td>8 MHz (Y1)</td><td>Y1 + C7/C8 de 22 pF, en OSC_IN (pin 2) y OSC_OUT (pin 3)</td><td><code>HSEON</code> / <code>HSERDY</code> (<code>RCC_CTLR</code> bits 16 y 17)</td><td>Reloj preciso, regla del RTC (HSE/512 = 15 625 Hz en tu chip) y entrada del PLL. Lo vigila el CSS</td><td>✅ En la placa; apagado en tu configuración HSI</td><td>3, 6, 8, 9, 13, 21</td></tr>
+    <tr class="si"><td><b>LSI</b></td><td>Oscilador RC interno lento</td><td>~40 kHz (de 25 a 60 kHz). El tuyo: ~37 kHz</td><td>Dentro del chip</td><td><code>LSION</code> / <code>LSIRDY</code> (<code>RCC_RSTSCKR</code> bits 0 y 1)</td><td>Siempre el IWDG; el RTC si <code>RTCSEL</code> = 10</td><td>✅</td><td>10, 12, 14, 28</td></tr>
+    <tr class="no"><td><b>LSE</b></td><td>Oscilador con cristal de 32,768 kHz</td><td>32,768 kHz</td><td>Iría en OSC32_IN/OSC32_OUT (PC14/PC15)</td><td><code>LSEON</code> / <code>LSERDY</code> (<code>RCC_BDCTLR</code> bits 0 y 1)</td><td>RTC preciso, con <code>RTCSEL</code> = 01</td><td>❌ <b>Este es el que no va.</b> El LQFP32 no tiene esos pines ni VBAT, y la placa no trae el cristal</td><td>6, 8, 10, 27</td></tr>
+    <tr><td><b>PLL</b></td><td>No es un oscilador: multiplica la frecuencia</td><td>Tuyo: 8 MHz × 12 = 96 MHz</td><td>Dentro del chip</td><td><code>PLLON</code> / <code>PLLRDY</code> (<code>RCC_CTLR</code> bits 24 y 25)</td><td>Entrada: HSI (÷2 o entero, según <code>HSIPRE</code>) o HSE (<code>PLLSRC</code>). Factor: <code>PLLMUL</code></td><td>✅</td><td>10, 23, 24, 29, 30</td></tr>
+  </table>
+
+  <div class="dos">
+    <div>
+      <h2>Cómo dibujar el circuito a mano (orden sugerido)</h2>
+      <ol>
+        <li><b>La placa</b> (pág. 3): 5 V → S2 → F1 → U1 (regulador de 3,3 V) → VDD y VDDA. El cristal Y1 con C7 y C8 a GND, hacia OSC_IN y OSC_OUT. S1 y C11 hacia NRST. Los headers P1/P2 y los LED con R2/R3.</li>
+        <li><b>El chip como caja negra</b> (págs. 5 y 6): solo los pines del reloj, OSC_IN (2), OSC_OUT (3) y NRST (4), más VDD/VSS. Sin OSC32 ni VBAT.</li>
+        <li><b>Las fuentes</b> (pág. 8): HSI y LSI dentro del chip; HSE conectado a Y1; el LSE tachado.</li>
+        <li><b>Los selectores, cada uno con su campo:</b> <code>PLLSRC</code> (+ <code>HSIPRE</code>/<code>PLLXTPRE</code>) → PLL × <code>PLLMUL</code> → <code>SW</code> elige HSI, HSE o PLL → SYSCLK, y <code>SWS</code> lo confirma. <code>RTCSEL</code> → RTC. <code>MCO</code> → PA8.</li>
+        <li><b>Los divisores</b> (págs. 11 y 16): <code>HPRE</code> → HCLK; <code>PPRE1</code> → PCLK1 (×2 hacia TIM2–TIM4 si no es ÷1); <code>PPRE2</code> → PCLK2.</li>
+        <li><b>Los pares ON/RDY de cada bloque</b>, anotando el registro y el bit (págs. 20–30).</li>
+        <li><b>Compara</b> tu dibujo con las láminas 3, 4 y 7 (págs. 15–17).</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Tu configuración (CLK v1b, <code>SYSCLK_FREQ_96MHz_HSI</code>)</h2>
+      <table class="osc">
+        <tr><td>HSI 8 MHz → <code>HSIPRE</code> = 1 → PLL ×12</td><td>96 MHz</td></tr>
+        <tr><td><code>SW</code> = <code>SWS</code> = 10 (PLL) → SYSCLK = HCLK = PCLK2</td><td>96 MHz</td></tr>
+        <tr><td><code>PPRE1</code> = ÷2 → PCLK1</td><td>48 MHz</td></tr>
+        <tr><td>Reloj de TIM2/TIM3 (PCLK1 ×2)</td><td>96 MHz</td></tr>
+        <tr><td>HSE</td><td>apagado</td></tr>
+        <tr><td><code>RCC_CTLR</code> / <code>RCC_CFGR0</code> / <code>EXTEN_CTR</code></td><td><code>0x03006E83</code> / <code>0x0028040A</code> / <code>0x00000A50</code></td></tr>
+      </table>
+      <div class="caja" style="font-size:7.9pt">
+        <b>Para leer las láminas del proyecto</b> (págs. 15–19): caja negra = solo se dibujan las entradas y salidas que documenta WCH. Trapecio = multiplexor, donde el campo SEL elige la entrada con ese código. ÷N = divisor. La compuerta AND con <code>xxxEN</code> es la habilitación del reloj de un periférico. El color de cada línea dice qué es: reloj, control (un bit que escribe el software), estado (un bit que escribe el hardware), datos o alimentación. En gris: lo que no existe en el K8T6 o no se usa. [N] = referencia de la lámina de referencias del esquema lógico.
+      </div>
+    </div>
+  </div>
+
+  <div class="caja">
+    <b>La idea de fondo:</b> cada bloque de reloj sigue el mismo "protocolo". El software escribe ON, el hardware avisa con RDY cuando el oscilador está estable, y recién entonces un selector puede elegirlo. Para cambiar de fuente: encender → esperar RDY → seleccionar (<code>SW</code>) → confirmar (<code>SWS</code>). Así lo hace <code>SetSysClockTo96_HSI()</code> (lámina 6, pág. 18).
+  </div>
+
+  <div class="pie"><span>Recopilatorio de relojes · CH32V203K8T6</span><span>2 de {{TOTAL}}</span></div>
+</div>
+
+</body>
+</html>
