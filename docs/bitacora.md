@@ -799,3 +799,32 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 ### Pendientes
 - [ ] El usuario imprime el recopilatorio. Las págs. 3 y 15 a 19 son apaisadas: conviene dejar que la impresora las rote sola.
 - [ ] Siguen los de la guía NEU y del CLK.
+
+## 2026-10-05 — Glosario de siglas (`manual/NEU_projects/Glosario_siglas_CH32V203K8T6.pdf`)
+
+**Objetivo:** el usuario pidió un PDF aparte con el significado de todas las siglas (SWS, SW, PLL, PLLMUL, HSIPRE, HSICAL…).
+
+### Qué se hizo
+1. **La lista de siglas** salió de la documentación del proyecto: se buscaron las palabras en mayúsculas de la guía del CLK, la guía NEU, las preguntas, la guía de conceptos, la sesión del 2026-10-03, `hardware.md` y el recopilatorio.
+2. **Las descripciones de los campos de registro** se sacaron del texto del RM, campo por campo [L10]:
+   - **Reloj y RCC:** `RCC_CTLR`, `RCC_CFGR0`, `RCC_BDCTLR`, `RCC_RSTSCKR`, `RCC_APBxPCENR` y `EXTEN_CTR`.
+   - **Respaldo y energía:** RTC y `PWR_CTLR.DBP`.
+   - **Interrupciones:** PFIC/NVIC/VTF, EXTI y DBGMCU.
+   - **Periféricos:** GPIO/AFIO, TIM2–TIM4 y USART.
+
+   Se verificaron los números de bit de los campos de los timers y del RTC. En la columna *Viene de*, lo que va entre comillas es literal del RM, y lo demás es la lectura del nombre.
+3. **El PDF (9 páginas, 187 entradas):**
+   - **pág. 1:** "Cómo se arma un nombre de WCH", con piezas como ON/RDY/EN/PRE/MUL/SRC/SEL/S/BYP/CAL/TRIM/IE/IF/OF, `[m:n]`, `R32_` y RW/RO/RW0; y "Cómo se lee CH32V203K8T6", según la regla de nombres del datasheet [L11, pág. 64];
+   - **págs. 2–9:** el glosario de la A a la Z, con columnas sigla (color por tema), viene de, qué significa, dónde (registro y bits, dirección o pin) y fuente (página del RM o del DS, o página del recopilatorio).
+4. **Generador** en `firmware/claude/NEU_projects/glosario/` (`generar_glosario.py` con los datos y `plantilla.html`), con el mismo venv. Se revisaron las 9 páginas renderizadas.
+5. Se actualizaron la guía NEU, los README, `docs/instalacion/` (fila 15, Linux §12 y Windows §11) y `docs/referencias.md` (L10 y L11).
+
+### Lo que se aprendió (y se verificó)
+- **El nombre del chip se decodifica con la regla del DS, pág. 64:** CH32 + V (QingKe RISC-V) + 2 (QingKe V4 **sin punto flotante**) + 03 (uso general) + K (32 pines) + 8 (64 KB de flash) + T (LQFP) + 6 (−40 a 85 °C).
+- **`PLLMUL` en el V20x_D6** va de ×2 a ×16, y el código 1111 da ×18: no hay ×17 [L10, pág. 44].
+- **PFIC = Programmable Fast Interrupt Controller** [L11, pág. 16]. El SDK conserva el nombre NVIC de los ARM (`NVIC_Init`), aunque configura el PFIC.
+- **`HB` y `PB1`/`PB2` son los nombres de WCH para el AHB y el APB1/APB2 de ARM:** el RM llama "HB Peripheral Clock Enable Register" a `RCC_AHBPCENR` [L10, pág. 40].
+- **`RCC_RSTSCKR`:** el RM lo llama solo "Control/Status Register", y ahí están `LSION`/`LSIRDY`.
+
+### Pendientes
+- [ ] Si en las etapas NEU aparecen siglas nuevas, se agrega una fila a `SIGLAS` y se regenera el glosario.

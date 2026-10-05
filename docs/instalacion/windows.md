@@ -107,3 +107,5 @@ Solo usa la biblioteca estándar de Python, así que no hay que instalar nada m�
 
 `‹por confirmar›`: el script busca la fuente Liberation Sans en `/usr/share/fonts/liberation/`. En Windows habría que cambiar esa ruta en `registrar_fuentes()` (por ejemplo, a Arial en `C:\Windows\Fonts\`).
 
+El glosario de siglas (`firmware/claude/NEU_projects/glosario/generar_glosario.py`) solo necesita pypdf, reportlab y Chrome o Edge (no usa `pdftotext`). Tiene el mismo `‹por confirmar›` de la ruta de la fuente, en `numerar()`. ⚠️ Sin probar.
+

@@ -238,4 +238,9 @@ Verificado el 2026-10-05. Arma `firmware/manual/NEU_projects/Recopilatorio_reloj
   ```bash
   ~/.venvs/esquema/bin/python firmware/claude/NEU_projects/recopilatorio/generar_recopilatorio.py
   ```
+- **El glosario de siglas** (`firmware/manual/NEU_projects/Glosario_siglas_CH32V203K8T6.pdf`) usa el mismo venv, Chromium y Liberation Sans, pero no lee los PDF de WCH (los datos están en el script). Verificado el 2026-10-05:
+
+  ```bash
+  ~/.venvs/esquema/bin/python firmware/claude/NEU_projects/glosario/generar_glosario.py
+  ```
 

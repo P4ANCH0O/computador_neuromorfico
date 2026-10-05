@@ -8,6 +8,7 @@ Proyecto **manual**: el código lo escribes tú. La meta del tema es llegar a **
 - **Ejemplos oficiales de WCH (EVT):** `~/Downloads/CH32V20xEVT/EVT/EXAM/`. Míralos **después** de escribir tu versión, no antes.
 - **Preguntas para pensar:** se responden en [`README.md`](README.md), en esta misma carpeta.
 - **Para imprimir:** [`Recopilatorio_relojes_CH32V203K8T6.pdf`](Recopilatorio_relojes_CH32V203K8T6.pdf), en esta misma carpeta. Son 30 páginas, entre el esquemático de la placa, el datasheet, el manual y las láminas del proyecto, con lo justo para dibujar a mano el circuito de los relojes (HSI, HSE, LSI y LSE).
+- **Glosario:** [`Glosario_siglas_CH32V203K8T6.pdf`](Glosario_siglas_CH32V203K8T6.pdf), con el significado de cada sigla, registro y bit (SW, SWS, PLLMUL, HSIPRE, CC1S…), dónde está y su fuente.
 - **Simulación de la neurona:** [`firmware/claude/NEU_projects/sim_lif.py`](../../claude/NEU_projects/sim_lif.py). De ahí salen los valores esperados de las etapas 3, 5 y 6. Puedes cambiarle los parámetros para predecir.
 
 > Si MRS2 muestra caracteres raros en este archivo, es porque abre los archivos como GBK. Léelo en GitHub o en otro editor.
