@@ -24,6 +24,7 @@ Dos placas iguales, cada una con su propio WCH-LinkE (firmware 2.18, modo RISC-V
 | **B** (la nueva) | `77568F06FCF3` | `/dev/serial/by-id/usb-wch.cn_WCH-Link_77568F06FCF3-if01` (hoy `ttyACM1`) | `1a26abcd 823dbc4a e339e339` | 190 (`0xBE`) | **8 000 000 Hz exactos**: ventanas 7813/7812 alternadas sin repetirse en 18 s. 💡 Muy probablemente **enganchado** a su cristal, como el trim 18 de la placa A; sin comprobar |
 
 - Para flashear una en particular: `make flash LINK=<serie>`.
+- **Cableado actual (2026-10-06):** un cable directo del **PA5 de la placa B** (salida, el axón) al **PA6 de la placa A** (entrada, la dendrita), sin resistor en serie y sin cable de GND propio: las dos placas comparten GND a través del USB, porque sus dos Links están en el mismo hub del PC. La guía NEU pide además un resistor de 1 kΩ en serie y un GND común explícito (*Para las etapas 4 a 6*). Es el sentido contrario al de la etapa 4 de la guía (A → B).
 - 💡 El HSI de la placa B **sin** cristal (como va a correr en NEU) no se puede medir con el cristal de la misma placa como regla, porque el cristal encendido lo engancha. Hace falta una regla que no lo perturbe: el LSI (como el CLK v6) o la otra placa (etapa 4 de NEU).
 
 ### LEDs integrados: NO están conectados a ningún GPIO

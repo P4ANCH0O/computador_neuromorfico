@@ -892,3 +892,9 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 - [ ] Poner el jumper PA5 → PA6 (en la placa A, que además tiene el jumper del LED1 en PA0) y comprobar que recibidos = emitidos; después, las perillas de 1b y 1c.
 - [ ] Medir el HSI de la placa B **libre** (con el cristal apagado): con el LSI como regla (el método del CLK v6) o con la otra placa (etapa 4).
 - [ ] Sigue pendiente dónde va el respaldo de las versiones del usuario de NEU.
+
+### Primer *spike* entre las dos placas (mismo día)
+- El usuario conectó un cable del **PA5 de la placa B al PA6 de la placa A** (directo, sin resistor ni GND propio; el GND se comparte por el USB del hub). Primero lo describió al revés, y lo corrigió en el mensaje siguiente; los datos coinciden con la versión corregida.
+- Con la NEU v1 en las dos placas, se leyeron los dos puertos a la vez durante 12 s: en la **placa A**, `recibidos` sube **de a 1 por segundo** (de 131 a 141, mientras `emitidos` va de 450 a 460), y en la **placa B** sigue en 0, porque su PA6 no tiene cable. **Los *spikes* de B llegan a A**: la EXTI6 de A los cuenta uno por uno.
+- `docs/hardware.md` describe el cableado. Pendiente: agregar el resistor de 1 kΩ y un GND explícito, como pide la guía.
+
