@@ -6,6 +6,7 @@ Proyecto **manual**: el código lo escribes tú. La meta del tema es llegar a **
 - **Lo que ya sabes del reloj:** la guía del CLK, [`../CLK_CH32V203K8T_v1a/README.md`](../CLK_CH32V203K8T_v1a/README.md). Esta guía usa su método de medición (paso 3) y sus hallazgos (pasos 4 y 6).
 - **Manual de referencia (RM):** `docs/CH32FV2x_V3xRM-V2.5-EN.pdf`. **Datasheet (DS):** `docs/CH32V203DS0-V2.8-EN.pdf`. Las páginas que cita esta guía son **las del visor PDF**.
 - **Ejemplos oficiales de WCH (EVT):** `~/Downloads/CH32V20xEVT/EVT/EXAM/`. Míralos **después** de escribir tu versión, no antes.
+- **Versión de referencia de Claude:** a pedido del usuario (2026-10-06), Claude escribe primero su versión de cada etapa en [`firmware/claude/NEU_projects/`](../../claude/NEU_projects/README.md), con el mismo nombre (`NEU_CH32V203K8T_v<etapa>`) y el nombre interno terminado en `_claude`. Igual que con los EVT: mírala **después** de escribir la tuya.
 - **Preguntas para pensar:** se responden en [`README.md`](README.md), en esta misma carpeta.
 - **Para imprimir:** [`Recopilatorio_relojes_CH32V203K8T6.pdf`](Recopilatorio_relojes_CH32V203K8T6.pdf), en esta misma carpeta. Son 30 páginas, entre el esquemático de la placa, el datasheet, el manual y las láminas del proyecto, con lo justo para dibujar a mano el circuito de los relojes (HSI, HSE, LSI y LSE).
 - **Glosario:** [`Glosario_siglas_CH32V203K8T6.pdf`](Glosario_siglas_CH32V203K8T6.pdf), con el significado de cada sigla, registro y bit (SW, SWS, PLLMUL, HSIPRE, CC1S…), dónde está y su fuente.
@@ -62,7 +63,7 @@ PA5 y PA6 están **lado a lado** en el header P1 (fila `PA5 | PA6`, ver `docs/ha
 
 | Etapa | Placas | Qué se hace | Qué se debería ver | Estado |
 |---|---|---|---|---|
-| [1](#etapa-1-el-spike-salida-por-pa5-entrada-por-pa6-con-exti) | 1 | Emitir un *spike* por PA5 y recibirlo por PA6 con EXTI | Recibidos = emitidos | ⬜ |
+| [1](#etapa-1-el-spike-salida-por-pa5-entrada-por-pa6-con-exti) | 1 | Emitir un *spike* por PA5 y recibirlo por PA6 con EXTI | Recibidos = emitidos | ⬜ · referencia de Claude (`claude/NEU_projects/NEU_CH32V203K8T_v1`): compila ✅, sin probar en la placa ⚠️ |
 | [2](#etapa-2-medir-el-tiempo-entre-spikes-con-la-captura-de-tim3) | 1 | Medir el intervalo entre *spikes* (ISI) con la captura de entrada de TIM3 | 10 000 tics exactos (el mismo reloj se mide a sí mismo) | ⬜ |
 | [3](#etapa-3-una-neurona-lif) | 1 | Una neurona LIF que integra *spikes* y dispara | ISI de 16 tics con `I = 100`; nunca dispara con `I = 60` | ⬜ |
 | [4](#etapa-4-e4a-el-reloj-de-la-otra-placa) | 2 | E4a: B mide los *spikes* de A con su propio reloj | La diferencia entre los dos HSI, en ppm | ⬜ |
@@ -149,6 +150,8 @@ Pon un breakpoint dentro de `EXTI9_5_IRQHandler` y mira `EXTI_INTFR` en el panel
 ### Para comparar
 
 EVT `EXTI/EXTI0/User/main.c` (`EXTI0_INT_INIT`: PA0, pull-up, flanco de bajada) y `EXTI/EXTI0/User/ch32v20x_it.c` (el manejador: la declaración en la l. 16 y el cuerpo en la l. 54). Tu proyecto `manual/EXTI_CH32V203K8T` puede servir de calentamiento: reproduce ahí el ejemplo EXTI0 tal cual antes de empezar.
+
+La versión de Claude: `firmware/claude/NEU_projects/NEU_CH32V203K8T_v1/User/main.c`. Las tres perillas de 1b y 1c son `#define` (l. 40–43); el manejador está en la l. 64, la configuración en `spike_init()` (l. 81), y `imprimir_config()` (l. 135) muestra, campo por campo, los registros de GPIO, AFIO y EXTI que quedaron configurados.
 
 ---
 

@@ -828,3 +828,37 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 
 ### Pendientes
 - [ ] Si en las etapas NEU aparecen siglas nuevas, se agrega una fila a `SIGLAS` y se regenera el glosario.
+
+## 2026-10-05/06 — Repaso guiado del CLK (v1a a v3) y versión de referencia de la etapa 1 de NEU
+
+**Objetivo:** antes de empezar con las dos placas, el usuario pidió entender para qué sirvió cada versión del CLK y la matemática del *spike*, y repasar el código versión por versión "como alguien que no entiende nada", avanzando solo cuando dijera "siguiente código". Al terminar el v3 pidió pasar a NEU, y que Claude escribiera primero su propia versión.
+
+### Qué se hizo
+1. **Para qué sirvió el CLK** (en el chat): el puente entre cada versión y las etapas de NEU. v1 = elegir el reloj, v2–v3 = medirlo, v4 = moverlo, v5 = qué se rompe, v6 = qué lo perturba.
+2. **La matemática del *spike*** (en el chat): el LIF como un RC con comparador [R22, §1.3]; la solución con corriente constante y la reobase; la versión entera del chip (`u -= u >> 4`, τ ≈ 15,5 tics, u∞ = 16·I, u[n] = 16·I·(1 − (15/16)ⁿ), ISI = 16 con I = 100); la detección de coincidencias (con w = 300, la entrada cada 5 tics llega a 1088 y dispara, y cada 6 tics se queda en 934 y no); los códigos por frecuencia y temporal; el error entre relojes, ISI·(1 + ε_B − ε_A); y la sincronización por la subida cóncava. Los números se comprobaron con `sim_lif.py`.
+3. **Recorrido del código, del v1a al v3**, con archivo y línea en cada fragmento, y preguntas cortas para la hoja del usuario. Dudas que aparecieron y cómo se aclararon:
+   - **"¿96 MHz a partir del cristal?":** en el v1a sí, porque la plantilla viene con el HSE (`system_ch32v20x.c`, l. 25). El cambio al HSI es el v1b.
+   - **`HSICAL` y `HSITRIM`:** la calibración de fábrica (solo lectura, 110 en este chip) y la perilla del usuario, que se suman [L10, pág. 36 y 42]. Se usó la tabla del v4.
+   - **`>>` corre bits, no bytes;** la máscara y el corrimiento son dos cosas separadas (`0xF8` = unos en los bits 7..3).
+   - **`while ((CFGR0 & RCC_SWS) != 0x08)`:** como no se corre, `SWS = 2` en los bits 3..2 vale 8. Las dos formas de comparar un campo: bajar el campo o subir el valor.
+   - **El usuario se perdió** cuando se mezcló código de `startup_ch32v20x_D6.S`, `system_ch32v20x.c` y `main.c` sin decir de qué archivo era cada parte. Se rehízo con el recorrido del arranque archivo por archivo. Desde entonces, cada fragmento lleva su archivo y su línea.
+   - **Qué son TIM1…TIM4 y por qué hay varios:** contadores de hardware alimentados por el SYSCLK (por eso miden "según el HSI"), con 4 canales cada uno (captura, comparación, PWM, un pulso, enlace entre timers). Hay varios para hacer cosas en paralelo, porque cada uno va a pines fijos y tienen capacidades distintas. Tabla de todos los timers del K8T6 [L11, pág. 6 y 18].
+   - El usuario respondió las preguntas del v1a y del v1b. El v1c le quedó a medias y decidió seguir. Del v1c, para NEU, alcanza con la traza (grabar e imprimir después) y con que el depurador detiene la CPU y no los relojes. Los v4 a v6 no se repasaron.
+4. **Versión de referencia de Claude de la etapa 1:** `firmware/claude/NEU_projects/NEU_CH32V203K8T_v1/` (nombre interno `NEU_CH32V203K8T_v1_claude`).
+   - **Base:** `claude/CLK_projects/CLK_CH32V203K8T_v3`, un proyecto creado con el asistente de MRS2. Se comprobó que `Core/`, `Debug/`, `Ld/`, `Peripheral/` y `Startup/` son idénticos a la plantilla del SDK; el `.cproject` y el `.launch` son los que genera el asistente. Se copió con `cp` (CRLF intacto), se corrigió el nombre interno en `.project`, `.template` y `.launch`, se renombró el `.wvproj`, y quedó el reloj desde el HSI (l. 25 y 32).
+   - **`User/main.c`** (ASCII, CRLF): PA5 como salida push-pull (el axón), PA6 como entrada con pull-down y EXTI6 por flanco de subida (la dendrita), `EXTI9_5_IRQHandler` con el atributo de WCH, `volatile` y el borrado del flag, y el flag borrado también antes de habilitar el PFIC (la lección del UIF del CLK v3). PA0 cambia con cada *spike* recibido (LED1). `imprimir_config()` muestra `GPIOA_CFGLR` (`MODE`/`CNF` de PA5 y PA6), `OUTDR.ODR6`, `AFIO_EXTICR2.EXTI6` y los bits de la línea 6 de EXTI, con la técnica del v1a [L10, pág. 101–103 y 145]. Las perillas de 1b y 1c son `#define` (l. 40–43); con `ANCHO_US = 0` no se llama a `Delay_Us`. `main()` espera `PERIODO_MS` antes de leer el contador, para que la interrupción ya haya contado el pulso más corto.
+   - **Compila sin avisos con `make`.** Con `-Wall` solo aparecen los dos avisos de formato de las líneas de la plantilla de WCH (`SystemClk` y `ChipID`), como en todos los proyectos. La variante con las tres perillas cambiadas (0 µs, flotante, los dos flancos) también compila. Al final, `make clean`.
+   - **No se probó en la placa:** el WCH-LinkE no estaba conectado (`lsusb` sin `1a86:`).
+5. Documentación: la guía NEU (versión de referencia, mapa de etapas y *Para comparar* de la etapa 1), el README de `claude/NEU_projects`, el README principal, `CLAUDE.md` y `docs/referencias.md` (L10 y L11).
+
+### Decisiones
+- **Modo tutoría:** una versión por vez, con archivo y línea en cada fragmento, y avanzando solo con "siguiente código" (guardado en la memoria de Claude).
+- **El orden de NEU se mantiene:** las etapas 1 a 3 son con una placa, y las dos placas se conectan en la etapa 4, cuyo código (A emite con TIM2, B captura con TIM3) sale de la etapa 2. La segunda placa se puede usar desde ya para caracterizarla: flashear el CLK v1a (su `HSICAL`) y el v3 (su error, ε_B).
+- **En NEU, Claude escribe primero su versión** y el usuario la suya después (pedido del usuario). Queda anotado en `CLAUDE.md` y en la guía.
+
+### Pendientes
+- [ ] Probar `NEU_CH32V203K8T_v1` en la placa, con el jumper PA5 → PA6: emitidos = recibidos, y las perillas de 1b (el pulso más corto) y 1c.
+- [ ] El usuario crea su `firmware/manual/NEU_projects/NEU_CH32V203K8T_v1` con el asistente y escribe su versión.
+- [ ] Definir dónde va el respaldo de las versiones del usuario de NEU, que chocaría con las carpetas de referencia de Claude.
+- [ ] Opcional: repasar los v4 a v6 del CLK, y las preguntas pendientes del v1c al v3.
+- [ ] Opcional: caracterizar la segunda placa con el CLK v1a y el v3.

@@ -1,4 +1,4 @@
-# NEU_projects: respaldo y herramientas de Claude para el estudio de las neuronas
+# NEU_projects: versiones de referencia y herramientas de Claude para el estudio de las neuronas
 
 Carpeta de Claude para el tema NEU (neuronas y *spikes* con dos CH32V203K8T6). La **guía de estudio** está en [`firmware/manual/NEU_projects/GUIA.md`](../../manual/NEU_projects/GUIA.md), y las preguntas, en [`firmware/manual/NEU_projects/README.md`](../../manual/NEU_projects/README.md).
 
@@ -6,11 +6,17 @@ Carpeta de Claude para el tema NEU (neuronas y *spikes* con dos CH32V203K8T6). L
 
 | Archivo | Qué es |
 |---|---|
+| `NEU_CH32V203K8T_v1/` | **Etapa 1, versión de referencia de Claude** (nombre interno `NEU_CH32V203K8T_v1_claude`). Emite un *spike* por PA5 cada segundo y lo recibe por PA6 con EXTI6 (`EXTI9_5_IRQHandler`); cuenta emitidos y recibidos, cambia el LED1 (PA0) con cada *spike* recibido, e imprime campo por campo los registros de GPIO, AFIO y EXTI que quedaron configurados. Las perillas de 1b y 1c son `#define` en `User/main.c`, l. 40–43. Montaje: un jumper de PA5 a PA6. Compila sin avisos (🐧 ✅, 2026-10-06); en la placa, ⚠️ sin probar |
 | `sim_lif.py` | Simulación en Python de la neurona LIF de la guía, con la misma aritmética entera que se propone para el chip. De aquí salen los valores de *Qué deberías ver* de las etapas 3, 5 y 6 |
 | `glosario/` | `generar_glosario.py` (los datos de cada sigla) y `plantilla.html`: arman [`firmware/manual/NEU_projects/Glosario_siglas_CH32V203K8T6.pdf`](../../manual/NEU_projects/Glosario_siglas_CH32V203K8T6.pdf). Para agregar una sigla, se suma una fila a `SIGLAS` y se vuelve a correr |
 | `recopilatorio/` | `generar_recopilatorio.py` y `paginas_propias.html`: arman [`firmware/manual/NEU_projects/Recopilatorio_relojes_CH32V203K8T6.pdf`](../../manual/NEU_projects/Recopilatorio_relojes_CH32V203K8T6.pdf), las 30 páginas para imprimir sobre los relojes. Cómo correrlo: `docs/instalacion/linux-omarchy.md` §12 |
 
-Cuando se cierre cada versión de `firmware/manual/NEU_projects/`, su respaldo se copiará aquí con el sufijo `_claude`, igual que en `CLK_projects` (ver `CLAUDE.md`).
+## Cómo se trabaja en NEU
+
+- **Claude escribe primero su versión de cada etapa** (pedido del usuario, 2026-10-06), como referencia. Después, el usuario escribe la suya en `firmware/manual/NEU_projects/`, con el mismo nombre de carpeta, y la compara con esta al terminar.
+- **Cada versión de Claude es un proyecto MRS2 completo.** Se armó a partir de un proyecto creado con el asistente (`claude/CLK_projects/CLK_CH32V203K8T_v3`, idéntico a la plantilla del SDK en `Core/`, `Debug/`, `Ld/`, `Peripheral/`, `Startup/` y `User/`, salvo el reloj desde el HSI). Lleva el nombre interno con el sufijo `_claude` en `.project`, `.template`, `.launch` y `.wvproj`, para que se pueda abrir en MRS2 junto con la del usuario sin chocar. Los archivos de WCH conservan el CRLF, y los comentarios van sin tildes, porque MRS2 los abre como GBK.
+- **Compilar y flashear:** `make` / `make flash` desde la carpeta de la versión, y después `make clean`; o F7/F8 abriéndola en MRS2.
+- **El respaldo de las versiones cerradas del usuario** (la regla de `CLAUDE.md`) chocaría con estas carpetas, porque tienen el mismo nombre. Dónde va: ‹por confirmar con el usuario›.
 
 ## Correr la simulación
 
