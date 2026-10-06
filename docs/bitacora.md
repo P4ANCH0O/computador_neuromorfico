@@ -898,3 +898,8 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 - Con la NEU v1 en las dos placas, se leyeron los dos puertos a la vez durante 12 s: en la **placa A**, `recibidos` sube **de a 1 por segundo** (de 131 a 141, mientras `emitidos` va de 450 a 460), y en la **placa B** sigue en 0, porque su PA6 no tiene cable. **Los *spikes* de B llegan a A**: la EXTI6 de A los cuenta uno por uno.
 - `docs/hardware.md` describe el cableado. Pendiente: agregar el resistor de 1 kΩ y un GND explícito, como pide la guía.
 
+### Etapa 1a con el lazo en la placa A (mismo día)
+- El usuario sacó el cable B → A y puso un jumper entre el **PA5 y el PA6 de la placa A**. Claude reinició la placa por OpenOCD (`adapter serial 6A578F06EFF4`, `halt` y `wlink_reset_resume`) y leyó el puerto: **`recibidos` = `emitidos` en todas las líneas, de 1 a 14**. Es la etapa 1a ✅.
+- La última línea antes del reinicio decía `851 514`: los recibidos acumulados de los *spikes* de B, más los propios desde que se puso el jumper.
+- Falta que el usuario confirme a la vista que el LED1 cambia de estado una vez por segundo.
+
