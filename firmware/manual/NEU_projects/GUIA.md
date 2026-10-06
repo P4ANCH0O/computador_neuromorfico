@@ -24,7 +24,7 @@ El mismo ciclo del CLK: **leer** las páginas indicadas → **predecir** en pape
 
 - Con el asistente *New Project* de MRS2: chip CH32V203K8T6, *Location* en `firmware/manual/NEU_projects/` y nombre `NEU_CH32V203K8T_v<etapa>` (`_v1`, `_v2`…). Si una etapa tiene partes que conviene guardar por separado, agrégale la letra (`_v3a`, `_v3b`).
 - Copia el código de la versión anterior. Las versiones cerradas no se modifican.
-- Pídele a Claude el `Makefile`. Si compilas o flasheas con `make`, termina con `make clean`.
+- Pídele a Claude el `Makefile`. Si compilas o flasheas con `make`, termina con `make clean`. Con las dos placas conectadas, elige cuál flashear con `make flash LINK=<serie del WCH-LinkE>` (ver *Para las etapas 4 a 6*).
 - **Desde la etapa 1, el reloj del sistema va desde el HSI**, como en el `CLK_CH32V203K8T_v1b`: en `User/system_ch32v20x.c`, comenta la línea 25 (`SYSCLK_FREQ_96MHz_HSE`) y descomenta la 32 (`SYSCLK_FREQ_96MHz_HSI`). La red tiene que funcionar sin cristal, y con el cristal oscilando el HSI se acelera (CLK, paso 6).
 
 ### Herramientas
@@ -55,6 +55,7 @@ PA5 y PA6 están **lado a lado** en el header P1 (fila `PA5 | PA6`, ver `docs/ha
 - **El cable del *spike*:** PA5 de una placa → PA6 de la otra, con un **resistor de 1 kΩ en serie**. 💡 Si por un error de programa los dos pines quedan como salida en niveles opuestos, el resistor limita la corriente a ~3,3 mA.
 - **Alimentación de la placa B:** por su USB-C (P7) o por un segundo WCH-LinkE.
 - **Programar:** con un solo WCH-LinkE alcanza: se cambia el cable SWD (SWDIO, SWCLK, GND) de una placa a la otra.
+- **Montaje actual (2026-10-06): dos WCH-LinkE**, uno por placa. La placa A (la del CLK) está en el Link `6A578F06EFF4` y la B en el `77568F06FCF3`; cada uno da su propio puerto serie (`docs/hardware.md`, *Dos placas*). Se flashea con `make flash LINK=<serie>` (`docs/instalacion/linux-omarchy.md` §13).
 - **Ver las dos salidas serie a la vez:** hace falta un segundo WCH-LinkE o un adaptador USB-serie (CH340 o CP2102) conectado al PA9 de la segunda placa. En las etapas 4 y 5 alcanza con ver la placa B, que es la que mide.
 
 ---
@@ -63,7 +64,7 @@ PA5 y PA6 están **lado a lado** en el header P1 (fila `PA5 | PA6`, ver `docs/ha
 
 | Etapa | Placas | Qué se hace | Qué se debería ver | Estado |
 |---|---|---|---|---|
-| [1](#etapa-1-el-spike-salida-por-pa5-entrada-por-pa6-con-exti) | 1 | Emitir un *spike* por PA5 y recibirlo por PA6 con EXTI | Recibidos = emitidos | ⬜ · referencia de Claude (`claude/NEU_projects/NEU_CH32V203K8T_v1`): compila ✅, sin probar en la placa ⚠️ |
+| [1](#etapa-1-el-spike-salida-por-pa5-entrada-por-pa6-con-exti) | 1 | Emitir un *spike* por PA5 y recibirlo por PA6 con EXTI | Recibidos = emitidos | ⏳ `manual/NEU_projects/NEU_CH32V203K8T_v1` (código escrito por Claude a pedido del usuario, 2026-10-06): flasheado en las dos placas, registros correctos; sin jumper, recibidos = 0 en las dos (1c ✅). Falta probarlo con el jumper PA5 → PA6 |
 | [2](#etapa-2-medir-el-tiempo-entre-spikes-con-la-captura-de-tim3) | 1 | Medir el intervalo entre *spikes* (ISI) con la captura de entrada de TIM3 | 10 000 tics exactos (el mismo reloj se mide a sí mismo) | ⬜ |
 | [3](#etapa-3-una-neurona-lif) | 1 | Una neurona LIF que integra *spikes* y dispara | ISI de 16 tics con `I = 100`; nunca dispara con `I = 60` | ⬜ |
 | [4](#etapa-4-e4a-el-reloj-de-la-otra-placa) | 2 | E4a: B mide los *spikes* de A con su propio reloj | La diferencia entre los dos HSI, en ppm | ⬜ |
@@ -339,6 +340,8 @@ GND ─────────────────────────�
 ### 4a. Predecir
 
 Flashea el `CLK_projects/CLK_CH32V203K8T_v3` en cada placa y anota el error de su HSI: ε_A y ε_B. B debería contar unos 50 000 × (1 + ε_B − ε_A) tics.
+
+> **Medido el 2026-10-06** (Claude, con los dos Links): ε_A = **−0,60 %** (placa A, `HSICAL` = 110); en la placa B (`HSICAL` = 190), el v3 da **8 000 000 Hz exactos**, con ventanas 7813/7812 alternadas sin repetirse. Ojo con ese valor antes de usarlo como ε_B (pregunta 2).
 
 ### 4b. Medir
 

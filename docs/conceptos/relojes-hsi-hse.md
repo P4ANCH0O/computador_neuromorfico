@@ -350,6 +350,11 @@ En trim 18, el RTC (cristal) y TIM1 (HSI) no se desfasaron **ni un tic en 64 s**
 - 💡 **Interpretación:** el trim 18 está en el **borde del rango de enganche**: a veces se engancha del todo, y otras queda solo "tironeado" (*pulling*) hacia el cristal.
 - ✅ **Medido:** sacar el HSI por PA8 (MCO) lo cambia **+7 ppm**, que es menos que la resolución. No influye.
 
+### La placa B (2026-10-06)
+
+- ✅ **Medido:** la segunda placa (`HSICAL` = 190) con el CLK v3, es decir, el trim de fábrica (16) y su propio cristal encendido como regla, da **8 000 000 Hz exactos**: 36 ventanas que alternan 7813/7812 sin repetirse (18 s, desvío 0). La placa A, el mismo día y con el mismo programa, da −0,60 %.
+- 💡 **Interpretación:** el HSI de la placa B está **enganchado** a su cristal ya en el trim de fábrica, como el trim 18 de la placa A. No está comprobado: para eso hay que medirlo con una regla que no lo perturbe (el LSI, como en el CLK v6, o la otra placa).
+
 ### Qué significa para el proyecto
 1. **La calibración con el HSE encendido está sesgada:** mide el HSI "con el cristal tirando de él". En un nodo **sin cristal**, el HSI en trim 18 iría a ≈ −0,08 %, no a 0. Para calibrar un nodo sin cristal hace falta una referencia que no lo perturbe (otra placa, o tramas de la UART o el USB de un PC).
 2. **Es un ejemplo en hardware de lo que busca el paso 8.3:** dos osciladores acoplados que se sincronizan solos al estar cerca en frecuencia. Es la base física de las redes de osciladores acoplados (Kuramoto) y de la sincronización tipo luciérnaga [R18]. La pregunta para E4: **¿dos CH32V203 conectados por un cable se enganchan entre sí?**

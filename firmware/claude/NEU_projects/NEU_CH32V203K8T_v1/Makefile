@@ -15,6 +15,15 @@ TOOLCHAIN ?= /opt/wch/mounriver-studio-toolchain-riscv-gcc/bin
 OPENOCD   ?= openocd-mrs2-riscv
 endif
 
+# With two WCH-LinkE connected, choose one by its serial number:
+#   make flash LINK=6A578F06EFF4
+# The serial numbers are listed in /dev/serial/by-id/ (Linux). Without LINK,
+# OpenOCD uses the first WCH-LinkE it finds.
+LINK ?=
+ifneq ($(LINK),)
+LINKSEL := -c "adapter serial $(LINK)"
+endif
+
 PREFIX    := $(TOOLCHAIN)/riscv-none-embed-
 CC        := "$(PREFIX)gcc"
 OBJCOPY   := "$(PREFIX)objcopy"
@@ -51,7 +60,7 @@ $(BUILD)/$(TARGET).hex: $(BUILD)/$(TARGET).elf
 	$(OBJCOPY) -O ihex $< $@
 
 flash: $(BUILD)/$(TARGET).hex
-	$(OPENOCD) -c init -c halt -c "flash erase_sector wch_riscv 0 last" \
+	$(OPENOCD) $(LINKSEL) -c init -c halt -c "flash erase_sector wch_riscv 0 last" \
 	  -c "program $< verify" -c wlink_reset_resume -c exit
 
 clean:

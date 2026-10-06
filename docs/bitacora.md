@@ -862,3 +862,33 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 - [ ] Definir dónde va el respaldo de las versiones del usuario de NEU, que chocaría con las carpetas de referencia de Claude.
 - [ ] Opcional: repasar los v4 a v6 del CLK, y las preguntas pendientes del v1c al v3.
 - [ ] Opcional: caracterizar la segunda placa con el CLK v1a y el v3.
+
+## 2026-10-06 — Las dos placas conectadas; NEU etapa 1 del usuario (código de Claude) flasheada
+
+**Objetivo:** el usuario creó `firmware/manual/NEU_projects/NEU_CH32V203K8T_v1` con el asistente de MRS2 y pidió que Claude escribiera el código, comentado, y el `Makefile`. También conectó las dos placas al PC y pidió revisar las conexiones y probar lo que se pudiera.
+
+### Qué se hizo
+1. **El proyecto del usuario** es la plantilla del asistente sin cambios (`Core/` a `User/` idénticos al zip del SDK). Esta versión de MRS2 genera un `.wvproj` de 12 KB, no vacío. Nombre interno correcto en `.project`, `.template` y `.launch`.
+   - **Reloj desde el HSI:** l. 25 comentada y l. 32 activa de `User/system_ch32v20x.c`, con `sed` de línea completa (CRLF intacto).
+   - **`User/main.c`** (ASCII, CRLF), a pedido explícito del usuario: la misma lógica que la versión de referencia de Claude, pero con un comentario en cada paso, pensado para estudiar (qué registro escribe cada función de la biblioteca, con la página del RM; por qué `volatile`; por qué el flag se borra en dos lugares; qué hace el `#if`). Se corrigieron dos citas antes de escribirlo: `OUTDR` está en la pág. 146 y `BSHR`/`BCR` en la 147; el lazo de los manejadores por defecto está en las l. 199–200 del arranque.
+   - **`Makefile`:** el de siempre, más una variable `LINK` (abajo). El mismo cambio se hizo en el de `claude/NEU_projects/NEU_CH32V203K8T_v1`. Compila sin avisos; el `.text` mide igual que la referencia (9460 bytes).
+2. **Dos WCH-LinkE conectados** (`lsusb`: dos `1a86:8010`, en un hub), con números de serie `6A578F06EFF4` (`ttyACM0`) y `77568F06FCF3` (`ttyACM1`), según `/dev/serial/by-id/`.
+   - **Elegir el Link en OpenOCD:** `wlink_set_index` (encontrado con `strings` en el binario de WCH) **no** cambió de Link: con los índices 0, 1 y 2, y también antes del `.cfg`, se leyó siempre el mismo chip. **`adapter serial <serie>` sí** [L4].
+   - **Identificar cada placa:** a través de cada Link se leyó el ID único del chip (`0x1FFFF7E8`, ESIG [L10, pág. 600]) y `RCC_CTLR`. La placa A, la de todo el estudio del CLK (`device id 0x1b21abcd` en `docs/hardware.md`), está en el Link `6A57…`, con `HSICAL` = 110. La placa B, la nueva, está en el `7756…`, con **`HSICAL` = 190**. Sin `adapter serial`, OpenOCD toma el de la placa B.
+   - **`Makefile`:** `LINK ?=` y, si tiene valor, `-c "adapter serial $(LINK)"` antes de `init` en `make flash`. Uso: `make flash LINK=6A578F06EFF4`. Sin `LINK`, funciona como antes.
+3. **NEU etapa 1 en las dos placas** (`make flash LINK=…`, leyendo cada puerto desde antes de flashear):
+   - Los registros quedaron como se esperaba en las dos: `GPIOA_CFGLR = 0x48344443` (PA5: `MODE` 3, `CNF` 0; PA6: `MODE` 0, `CNF` 2; PA0: salida), `OUTDR.ODR6` = 0 (pull-down), `AFIO_EXTICR2.EXTI6` = 0 (puerto A), y la línea 6 con `INTENR` = 1, `RTENR` = 1 y `FTENR` = 0.
+   - **`recibidos` = 0 en las dos** durante 12 *spikes*: ninguna placa tiene el jumper PA5 → PA6. Coincide con la fila "1c sin jumper, con pull-down" de la guía. Falta la prueba con el jumper.
+4. **El HSI de cada placa contra su propio cristal** (`claude/CLK_projects/CLK_CH32V203K8T_v3`, flasheado en las dos con `OPENOCD='openocd-mrs2-riscv -c "adapter serial …"'`):
+   - **Placa A:** de 7858 a 7861 tics por ventana. El promedio de 37 ventanas es **7 951 982 Hz → −0,60 %**, más lento que el −0,49 % del 2026-10-04 y el −0,55 % del 2026-10-02: sigue la deriva entre días. Además se va frenando de a poco durante la corrida (−0,59 → −0,60 %).
+   - **Placa B:** **8 000 000 Hz exactos**: 36 ventanas que alternan 7813/7812 sin repetirse (18 s, desvío 0), con el trim de fábrica (16). 💡 Muy probablemente el HSI de la placa B está **enganchado** a su cristal ya en el trim 16, como el trim 18 de la placa A (paso 11 de la guía de conceptos). No está comprobado. Consecuencia: el ε_B de la etapa 4a no se puede sacar del v3, porque con el cristal encendido no se ve el HSI libre de B.
+   - Al final se volvió a flashear la NEU v1 en las dos placas, y `make clean` en los dos proyectos.
+5. **Documentación:** `docs/hardware.md` (sección *Dos placas*), `docs/instalacion/` (fila 16; Linux §13 ✅, Windows §12 ⚠️), la guía NEU (montaje, estado de la etapa 1 y lo medido en 4a), la guía de conceptos (la placa B en el paso 11), los README, `CLAUDE.md` (`LINK` en el `Makefile`; el usuario también puede pedirle a Claude su versión) y `docs/referencias.md` (L4 y L10).
+
+### Decisiones
+- **Nombres de las placas:** A = la del CLK (Link `6A578F06EFF4`) y B = la nueva (Link `77568F06FCF3`). Para los puertos se usan las rutas de `/dev/serial/by-id/`, porque `ttyACM0/1` pueden cambiar de orden.
+
+### Pendientes
+- [ ] Poner el jumper PA5 → PA6 (en la placa A, que además tiene el jumper del LED1 en PA0) y comprobar que recibidos = emitidos; después, las perillas de 1b y 1c.
+- [ ] Medir el HSI de la placa B **libre** (con el cristal apagado): con el LSI como regla (el método del CLK v6) o con la otra placa (etapa 4).
+- [ ] Sigue pendiente dónde va el respaldo de las versiones del usuario de NEU.

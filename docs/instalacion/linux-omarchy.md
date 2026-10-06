@@ -244,3 +244,29 @@ Verificado el 2026-10-05. Arma `firmware/manual/NEU_projects/Recopilatorio_reloj
   ~/.venvs/esquema/bin/python firmware/claude/NEU_projects/glosario/generar_glosario.py
   ```
 
+## 13. Dos WCH-LinkE conectados a la vez
+
+Verificado el 2026-10-06, con dos WCH-LinkE (firmware 2.18, modo RISC-V) en un hub USB, cada uno conectado a una placa.
+
+- **Cada Link tiene su número de serie**, y Linux crea un puerto serie para cada uno. Los nombres estables están en `/dev/serial/by-id/`; los `ttyACM0`/`ttyACM1` pueden cambiar de orden al reconectar:
+
+  ```bash
+  ls -l /dev/serial/by-id/
+  # usb-wch.cn_WCH-Link_6A578F06EFF4-if01 -> ../../ttyACM0
+  # usb-wch.cn_WCH-Link_77568F06FCF3-if01 -> ../../ttyACM1
+  ```
+- **Elegir el Link en OpenOCD:** con `-c "adapter serial <serie>"`, antes de `init`. Sin eso, OpenOCD toma el primero que encuentra. `wlink_set_index`, el comando propio de WCH, **no** cambió de Link: con los índices 0, 1 y 2 se leyó siempre el mismo chip.
+
+  ```bash
+  openocd-mrs2-riscv -c "adapter serial 6A578F06EFF4" -c init -c halt -c "mdw 0x1FFFF7E8 3" -c wlink_reset_resume -c exit
+  ```
+
+  `0x1FFFF7E8` es el ID único del chip (`R32_ESIG_UNIID1` a `UNIID3` [L10, pág. 600]): sirve para saber qué placa está detrás de cada Link.
+- **Con `make`:** el `Makefile` de las versiones NEU acepta `LINK`:
+
+  ```bash
+  make flash LINK=6A578F06EFF4
+  ```
+
+  Sin `LINK`, funciona como antes. En los proyectos que no tienen esa variable, se puede pasar el comando completo: `make flash OPENOCD='openocd-mrs2-riscv -c "adapter serial 6A578F06EFF4"'`.
+- **Leer los dos puertos:** un `picocom` por placa, cada uno en su terminal, con la ruta de `/dev/serial/by-id/`.

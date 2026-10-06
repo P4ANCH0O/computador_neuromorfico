@@ -15,7 +15,7 @@ Carpeta de Claude para el tema NEU (neuronas y *spikes* con dos CH32V203K8T6). L
 
 - **Claude escribe primero su versión de cada etapa** (pedido del usuario, 2026-10-06), como referencia. Después, el usuario escribe la suya en `firmware/manual/NEU_projects/`, con el mismo nombre de carpeta, y la compara con esta al terminar.
 - **Cada versión de Claude es un proyecto MRS2 completo.** Se armó a partir de un proyecto creado con el asistente (`claude/CLK_projects/CLK_CH32V203K8T_v3`, idéntico a la plantilla del SDK en `Core/`, `Debug/`, `Ld/`, `Peripheral/`, `Startup/` y `User/`, salvo el reloj desde el HSI). Lleva el nombre interno con el sufijo `_claude` en `.project`, `.template`, `.launch` y `.wvproj`, para que se pueda abrir en MRS2 junto con la del usuario sin chocar. Los archivos de WCH conservan el CRLF, y los comentarios van sin tildes, porque MRS2 los abre como GBK.
-- **Compilar y flashear:** `make` / `make flash` desde la carpeta de la versión, y después `make clean`; o F7/F8 abriéndola en MRS2.
+- **Compilar y flashear:** `make` / `make flash` desde la carpeta de la versión, y después `make clean`; o F7/F8 abriéndola en MRS2. Con las dos placas conectadas: `make flash LINK=<serie del WCH-LinkE>`. El `Makefile` de las versiones NEU agrega esa variable al de los proyectos anteriores (`docs/instalacion/linux-omarchy.md` §13).
 - **El respaldo de las versiones cerradas del usuario** (la regla de `CLAUDE.md`) chocaría con estas carpetas, porque tienen el mismo nombre. Dónde va: ‹por confirmar con el usuario›.
 
 ## Correr la simulación

@@ -109,3 +109,12 @@ Solo usa la biblioteca estándar de Python, así que no hay que instalar nada m�
 
 El glosario de siglas (`firmware/claude/NEU_projects/glosario/generar_glosario.py`) solo necesita pypdf, reportlab y Chrome o Edge (no usa `pdftotext`). Tiene el mismo `‹por confirmar›` de la ruta de la fuente, en `numerar()`. ⚠️ Sin probar.
 
+## 12. Dos WCH-LinkE conectados a la vez
+
+⚠️ Sin verificar en Windows. OpenOCD es el mismo de WCH, así que `adapter serial` debería funcionar igual que en [linux-omarchy.md §13](linux-omarchy.md#13-dos-wch-linke-conectados-a-la-vez):
+
+```bash
+make flash LINK=<serie>
+```
+
+`‹por confirmar›`: dónde ver el número de serie de cada Link en Windows (posiblemente en el Administrador de dispositivos, en las propiedades del dispositivo; no hay una fuente oficial citada). Cada Link aparece como un `COMx` distinto.

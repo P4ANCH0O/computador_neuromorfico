@@ -2,7 +2,7 @@
 
 ## Placa: CH32V203K-R0-1v0 (EVT oficial WCH)
 
-- MCU: **CH32V203K8T6**, LQFP32, RISC-V (QingKe V4B), 64 KB flash, 20 KB SRAM, `device id = 0x1b21abcd`
+- MCU: **CH32V203K8T6**, LQFP32, RISC-V (QingKe V4B), 64 KB flash, 20 KB SRAM, `device id = 0x1b21abcd` (placa A; la placa B es `0x1a26abcd`, ver *Dos placas*)
 - Cristal externo Y1, interruptor de alimentación S2, botón RST S1, USB-A (P6) y USB-C (P7) en PA11/PA12
 - **Relojes** (detalle en [conceptos/relojes-hsi-hse.md](conceptos/relojes-hsi-hse.md)):
   - **HSI**: RC interno de 8 MHz, calibrado de fábrica. Precisión de −1,0/+1,6 % entre 0 y 70 °C [R15, pág. 47]. Es el reloj con el que el chip **siempre arranca**.
@@ -13,6 +13,18 @@
   - **LSE**: **no disponible**. El encapsulado LQFP32 no tiene pines OSC32_IN/OUT ni VBAT [R15, pág. 23], y la placa no trae el cristal de 32,768 kHz [L17, pág. 14].
   - **MCO** (salida de reloj): PA8, en el header P1 [R15, pág. 25].
 - Plantilla de MRS2: `CH32V203K8T.zip`, startup `startup_ch32v20x_D6.S`, toolchain por defecto GCC8
+
+### Dos placas (desde el 2026-10-06)
+
+Dos placas iguales, cada una con su propio WCH-LinkE (firmware 2.18, modo RISC-V), conectadas al PC por un hub USB. Se identificaron leyendo el ID único del chip (`0x1FFFF7E8` [L10, pág. 600]) y `RCC_CTLR` a través de cada Link (ver [instalacion/linux-omarchy.md §13](instalacion/linux-omarchy.md#13-dos-wch-linke-conectados-a-la-vez)):
+
+| Placa | WCH-LinkE (serie) | Puerto (Linux) | ID único del chip | `HSICAL` | HSI con el trim 16, contra su propio cristal (CLK v3, 2026-10-06) |
+|---|---|---|---|---|---|
+| **A** (la de todo el estudio del CLK) | `6A578F06EFF4` | `/dev/serial/by-id/usb-wch.cn_WCH-Link_6A578F06EFF4-if01` (hoy `ttyACM0`) | `1b21abcd 8338bc4a e339e339` | 110 (`0x6E`) | **−0,60 %** (7 951 982 Hz, 37 ventanas) |
+| **B** (la nueva) | `77568F06FCF3` | `/dev/serial/by-id/usb-wch.cn_WCH-Link_77568F06FCF3-if01` (hoy `ttyACM1`) | `1a26abcd 823dbc4a e339e339` | 190 (`0xBE`) | **8 000 000 Hz exactos**: ventanas 7813/7812 alternadas sin repetirse en 18 s. 💡 Muy probablemente **enganchado** a su cristal, como el trim 18 de la placa A; sin comprobar |
+
+- Para flashear una en particular: `make flash LINK=<serie>`.
+- 💡 El HSI de la placa B **sin** cristal (como va a correr en NEU) no se puede medir con el cristal de la misma placa como regla, porque el cristal encendido lo engancha. Hace falta una regla que no lo perturbe: el LSI (como el CLK v6) o la otra placa (etapa 4 de NEU).
 
 ### LEDs integrados: NO están conectados a ningún GPIO
 
