@@ -56,12 +56,12 @@ Con PA9 conectado al RX del Link, abre el puerto `COMx` a 115200 baudios con cua
 
 ## 7. Monitor de puerto serie: equivalente a `picocom` / `screen`
 
-En 🐧 Omarchy, para revisar los mensajes UART (por ejemplo `led on` / `led off`) se usan `picocom` y `screen` (ver [linux-omarchy.md §7](linux-omarchy.md#7-monitor-de-puerto-serie-picocom--screen)). Son programas de terminal de Unix/Linux; **no tienen instalador nativo para Windows**, así que no se documentan acá como tal.
+En 🐧 Linux, para revisar los mensajes UART (por ejemplo `led on` / `led off`) se usan `picocom` y `screen` (ver [linux.md §7](linux.md#7-monitor-de-puerto-serie-picocom--screen)). Son programas de terminal de Unix/Linux; **no tienen instalador nativo para Windows**, así que no se documentan acá como tal.
 
 El equivalente en Windows es el mismo que ya está en el §6 de esta guía: abrir el `COMx` a 115200 baudios con **PuTTY** (modo *Serial*) o con el monitor serie del IDE de Arduino / MounRiver Studio. Cualquiera de esos muestra los mensajes recibidos igual que `picocom`/`screen` en Linux.
 
 - ⚠️ Sin verificar en un PC con Windows real.
-- **Monitor serie de MounRiver Studio II:** en Linux no está en los menús; se abre con `Ctrl+Shift+P` → `open serial terminal` → elegir el puerto (ver [linux-omarchy.md §8](linux-omarchy.md#8-dentro-de-mounriver-studio-ii-compilar-flashear-monitor-serie-y-terminal)). En Windows debería ser igual, eligiendo el `COMx` del WCH-LinkE. ⚠️ Verificado solo en Linux.
+- **Monitor serie de MounRiver Studio II:** en Linux no está en los menús; se abre con `Ctrl+Shift+P` → `open serial terminal` → elegir el puerto (ver [linux.md §8](linux.md#8-dentro-de-mounriver-studio-ii-compilar-flashear-monitor-serie-y-terminal)). En Windows debería ser igual, eligiendo el `COMx` del WCH-LinkE. ⚠️ Verificado solo en Linux.
 - `‹por confirmar›`: si se instala Git for Windows / MSYS2 (§5), en teoría trae o se le puede instalar `screen` vía `pacman` de MSYS2; no se probó ni hay fuente oficial citada para eso, así que no se recomienda como reemplazo mientras no se confirme.
 
 ## 8. Herramienta para el esquema lógico: schemdraw + Chrome o Edge
@@ -77,7 +77,7 @@ El equivalente en Windows es el mismo que ya está en el §6 de esta guía: abri
 
 ## 9. Depurar desde la terminal: OpenOCD + GDB
 
-⚠️ Sin verificar en Windows. Es lo mismo que en [linux-omarchy.md §10](linux-omarchy.md#10-depurar-desde-la-terminal-openocd--gdb), con los programas que trae MounRiver Studio II:
+⚠️ Sin verificar en Windows. Es lo mismo que en [linux.md §10](linux.md#10-depurar-desde-la-terminal-openocd--gdb), con los programas que trae MounRiver Studio II:
 
 - **Servidor:** el `openocd.exe` del IDE con su configuración, igual que en `make flash`. Usa las rutas del `Makefile`, en Git Bash:
   ```bash
@@ -99,7 +99,7 @@ Solo usa la biblioteca estándar de Python, así que no hay que instalar nada m�
 
 ## 11. Recopilatorio PDF de los relojes
 
-⚠️ Sin verificar en Windows. Es el mismo script de [linux-omarchy.md §12](linux-omarchy.md#12-recopilatorio-pdf-de-los-relojes-pypdf--reportlab), pero tiene tres dependencias que en Windows hay que resolver aparte:
+⚠️ Sin verificar en Windows. Es el mismo script de [linux.md §12](linux.md#12-recopilatorio-pdf-de-los-relojes-pypdf--reportlab), pero tiene tres dependencias que en Windows hay que resolver aparte:
 
 1. `py -m pip install pypdf reportlab cryptography`
 2. `pdftotext`, de poppler para Windows (`‹por confirmar›` cómo instalarlo; no hay una fuente oficial citada), en el `PATH`.
@@ -111,7 +111,7 @@ El glosario de siglas (`firmware/claude/NEU_projects/glosario/generar_glosario.p
 
 ## 12. Dos WCH-LinkE conectados a la vez
 
-⚠️ Sin verificar en Windows. OpenOCD es el mismo de WCH, así que `adapter serial` debería funcionar igual que en [linux-omarchy.md §13](linux-omarchy.md#13-dos-wch-linke-conectados-a-la-vez):
+⚠️ Sin verificar en Windows. OpenOCD es el mismo de WCH, así que `adapter serial` debería funcionar igual que en [linux.md §13](linux.md#13-dos-wch-linke-conectados-a-la-vez):
 
 ```bash
 make flash LINK=<serie>

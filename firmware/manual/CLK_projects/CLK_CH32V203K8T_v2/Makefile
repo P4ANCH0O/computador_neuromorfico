@@ -10,7 +10,7 @@ MRS_WCH   ?= C:/MounRiver/MounRiver_Studio2/resources/app/resources/win32/compon
 TOOLCHAIN ?= $(MRS_WCH)/Toolchain/RISC-V Embedded GCC/bin
 OPENOCD   ?= "$(MRS_WCH)/OpenOCD/OpenOCD/bin/openocd.exe" -f "$(MRS_WCH)/OpenOCD/OpenOCD/bin/wch-riscv.cfg"
 else
-# Linux (Omarchy/Arch): AUR package mounriver-studio-toolchain-riscv-gcc-bin + wrapper from mounriverstudio-bin
+# Linux: AUR package mounriver-studio-toolchain-riscv-gcc-bin + wrapper from mounriverstudio-bin
 TOOLCHAIN ?= /opt/wch/mounriver-studio-toolchain-riscv-gcc/bin
 OPENOCD   ?= openocd-mrs2-riscv
 endif

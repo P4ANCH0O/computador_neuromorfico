@@ -28,10 +28,10 @@ Las láminas también están sueltas como SVG en [`laminas/`](laminas/); GitHub 
 
 Las láminas se dibujan por código con **schemdraw** ([github.com/cdelker/schemdraw](https://github.com/cdelker/schemdraw), licencia MIT). El PDF se arma imprimiendo un HTML con Chromium sin ventana. Para corregir o agregar algo, se edita [`fuente/generar_esquema.py`](fuente/generar_esquema.py) y se vuelve a correr. Los datos están en el mismo archivo: la lista `REFS` (referencias), una función por lámina, y las listas `NO_APLICA` y `POR_CONFIRMAR`.
 
-| | 🐧 Omarchy / Arch | Estado | 🪟 Windows | Estado |
+| | 🐧 Linux | Estado | 🪟 Windows | Estado |
 |---|---|---|---|---|
 | Instalar schemdraw | `python3 -m venv ~/.venvs/esquema` y `~/.venvs/esquema/bin/pip install schemdraw` (o `sudo pacman -S python-schemdraw`, repo `extra`) | ✅ (venv, schemdraw 0.23) | `py -m pip install schemdraw` | ⚠️ |
-| Navegador para el PDF | Chromium (viene con Omarchy) | ✅ | Chrome o Edge; si no los encuentra, definir la variable `CHROME` con la ruta del ejecutable | ⚠️ |
+| Navegador para el PDF | Chromium (ya instalado en el sistema) | ✅ | Chrome o Edge; si no los encuentra, definir la variable `CHROME` con la ruta del ejecutable | ⚠️ |
 | Generar | `~/.venvs/esquema/bin/python docs/esquema_logico/fuente/generar_esquema.py` | ✅ | `py docs\esquema_logico\fuente\generar_esquema.py` | ⚠️ |
 
 El script escribe las láminas en `laminas/`, un HTML intermedio en `fuente/esquema_logico.html` (ignorado por git) y el PDF en esta carpeta.

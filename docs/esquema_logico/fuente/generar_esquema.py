@@ -732,7 +732,7 @@ def lamina_montaje():
     h = Hoja('L1_montaje')
     # PC
     h.caja(0.4, 5.6, 6.8, 12.6, '', usado=False)
-    h.texto(3.6, 12.25, 'PC · Omarchy (Arch Linux)', tam=11.5)
+    h.texto(3.6, 12.25, 'PC · Linux', tam=11.5)
     h.caja(0.8, 9.4, 6.4, 11.4, 'MounRiver Studio II · OpenOCD', 'F7/F8, make flash, depurador', tam=9.5)
     h.caja(0.8, 6.2, 6.4, 8.2, 'Monitor serie', 'picocom o MRS2 · /dev/ttyACM0 · 115 200 8N1', tam=9.5)
     # USB
@@ -1385,7 +1385,7 @@ def construir_html(laminas):
         '<p>Las láminas son SVG generados por código; para corregir o agregar algo, se edita '
         '<code>fuente/generar_esquema.py</code> y se vuelve a correr. Detalle en '
         '<code>docs/esquema_logico/README.md</code>.</p>'
-        '<p><b>Omarchy / Arch</b> (verificado): '
+        '<p><b>Linux</b> (verificado): '
         '<code>python3 -m venv ~/.venvs/esquema</code>, '
         '<code>~/.venvs/esquema/bin/pip install schemdraw</code> y '
         '<code>~/.venvs/esquema/bin/python docs/esquema_logico/fuente/generar_esquema.py</code>. '

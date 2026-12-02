@@ -44,7 +44,7 @@ computador_neuromorfico/
 │   ├── bitacora.md            ← registro cronológico de la investigación
 │   ├── instalacion/
 │   │   ├── README.md          ← tabla paso a paso Linux ↔ Windows
-│   │   ├── linux-omarchy.md   ← guía Omarchy/Arch (verificada)
+│   │   ├── linux.md           ← guía Linux (verificada)
 │   │   └── windows.md         ← guía Windows (⚠️ sin verificar)
 │   ├── hardware.md            ← placa, programador, cableado, pinout
 │   ├── conceptos/             ← explicaciones de fondo (p. ej. relojes HSI vs HSE)
@@ -82,16 +82,16 @@ Cada etapa del firmware va en su propia carpeta dentro de `firmware/manual/` o `
 
 Cada proyecto se puede trabajar desde MounRiver Studio II o desde la terminal:
 
-| | MounRiver Studio II | 🐧 Terminal Omarchy / Arch | 🪟 Terminal Windows (Git Bash) |
+| | MounRiver Studio II | 🐧 Terminal Linux | 🪟 Terminal Windows (Git Bash) |
 |---|---|---|---|
 | Compilar | F7 | `make` | `make` ⚠️ |
 | Flashear | F8 | `make flash` | `make flash` ⚠️ |
 | Limpiar | — | `make clean` | `make clean` ⚠️ |
 | Ver la salida serie (115200) | `Ctrl+Shift+P` → `open serial terminal` → puerto del WCH-LinkE | `picocom -b 115200 /dev/ttyACM0` | PuTTY en el `COMx` del Link ⚠️ |
-| Requisitos | — | [linux-omarchy.md](docs/instalacion/linux-omarchy.md) | [windows.md](docs/instalacion/windows.md) |
+| Requisitos | — | [linux.md](docs/instalacion/linux.md) | [windows.md](docs/instalacion/windows.md) |
 
 - **Son dos sistemas de compilación independientes.** MRS2 compila con el `.cproject` y genera su propio `obj/makefile`, que no se edita ni va a git. Graba según el `.wvproj`. El `Makefile` de cada proyecto es solo para la terminal: el mismo archivo funciona en Linux y en Windows, y no afecta a F7/F8. En `obj/` conviven `<Proyecto>.hex` (de F7) y `CH32V203K8T6.hex` (de `make`).
-- **MRS2 no muestra el menú *Terminal*.** El monitor serie y la terminal se abren desde la paleta de comandos (`Ctrl+Shift+P`). La pestaña *Output* solo muestra los registros de compilación y flasheo. Detalle en [linux-omarchy.md §8](docs/instalacion/linux-omarchy.md).
+- **MRS2 no muestra el menú *Terminal*.** El monitor serie y la terminal se abren desde la paleta de comandos (`Ctrl+Shift+P`). La pestaña *Output* solo muestra los registros de compilación y flasheo. Detalle en [linux.md §8](docs/instalacion/linux.md).
 - **Solo un programa a la vez puede abrir el puerto serie.** Si el monitor de MRS2 está abierto, ni `picocom` ni Claude pueden leer.
 
 ## Cómo se estudian los proyectos `manual/`

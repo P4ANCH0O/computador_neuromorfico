@@ -40,7 +40,7 @@ Cada paso tiene siempre las mismas partes:
 
 ## Herramientas del flujo
 
-| Qué | 🐧 Omarchy / Arch | 🪟 Windows |
+| Qué | 🐧 Linux | 🪟 Windows |
 |---|---|---|
 | Compilar | F7 en MRS2, o `make` | F7, o `make` en Git Bash ⚠️ |
 | Flashear | F8 en MRS2, o `make flash` | F8, o `make flash` en Git Bash ⚠️ |

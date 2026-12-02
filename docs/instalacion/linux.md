@@ -1,4 +1,4 @@
-# Entorno en Omarchy / Arch Linux
+# Entorno en Linux
 
 Guía reproducible. Probada el 2026-09-26 con `yay v13.0.1`.
 
@@ -151,7 +151,7 @@ Verificado el 2026-10-03 con el proyecto `firmware/manual/CLK_CH32V203K8T_v1a`, 
 
 ### Monitor serie (equivalente a `picocom`) ✅
 
-MRS2 **no muestra el menú *Terminal*** (la barra tiene *File, Edit, Project, Debug, Tools, Flash, Window, Help*), y el atajo de VS Code ``Ctrl+Shift+` `` no hace nada con el teclado `latam` de Omarchy. Todo se abre desde la **paleta de comandos**:
+MRS2 **no muestra el menú *Terminal*** (la barra tiene *File, Edit, Project, Debug, Tools, Flash, Window, Help*), y el atajo de VS Code ``Ctrl+Shift+` `` no hace nada con el teclado `latam`. Todo se abre desde la **paleta de comandos**:
 
 1. `Ctrl+Shift+P` y escribir `terminal`.
 2. Elegir **`open serial terminal`**.
@@ -164,7 +164,7 @@ Cuidados:
 
 ### Terminal de comandos integrada ⚠️
 
-MRS2 está construido sobre VS Code 1.80 y trae el componente de terminal (`node-pty`) [L14]. La paleta muestra **`Terminal: Create New Terminal`** (un shell dentro del IDE, en la carpeta del proyecto) y **`Open New External Terminal`** (`Ctrl+Shift+C`, abre un programa de terminal del sistema). ⚠️ Ninguna de las dos se probó todavía. Usar la terminal de Omarchy es equivalente.
+MRS2 está construido sobre VS Code 1.80 y trae el componente de terminal (`node-pty`) [L14]. La paleta muestra **`Terminal: Create New Terminal`** (un shell dentro del IDE, en la carpeta del proyecto) y **`Open New External Terminal`** (`Ctrl+Shift+C`, abre un programa de terminal del sistema). ⚠️ Ninguna de las dos se probó todavía. Usar una terminal del sistema es equivalente.
 
 ## 9. Herramienta para el esquema lógico: schemdraw + Chromium
 
@@ -178,9 +178,9 @@ Verificado el 2026-10-04 al generar [`docs/esquema_logico/`](../esquema_logico/R
   ```
 
   Alternativa del sistema (la ejecuta el usuario): `sudo pacman -S python-schemdraw`.
-- **Chromium** ya viene con Omarchy. El script lo usa en modo sin ventana (`--headless --print-to-pdf`) para pasar el HTML a PDF.
+- **Chromium** ya estaba instalado en el sistema. El script lo usa en modo sin ventana (`--headless --print-to-pdf`) para pasar el HTML a PDF.
 - **Generar:** `~/.venvs/esquema/bin/python docs/esquema_logico/fuente/generar_esquema.py`.
-- **Fuente de letra:** DejaVu Sans no está instalada en Omarchy; el script usa `Liberation Sans` (instalada) con respaldos.
+- **Fuente de letra:** DejaVu Sans no está instalada en el sistema; el script usa `Liberation Sans` (instalada) con respaldos.
 
 ## 10. Depurar desde la terminal: OpenOCD + GDB
 
@@ -231,7 +231,7 @@ Verificado el 2026-10-05. Arma `firmware/manual/NEU_projects/Recopilatorio_reloj
   ```
 
   Versiones instaladas: pypdf 6.19.0, reportlab 5.0.1, cryptography 50.0.2 y schemdraw 0.23. `cryptography` hace falta porque los PDF de WCH vienen cifrados (AES, sin contraseña de usuario): sin ella, pypdf no los abre.
-- **Herramientas del sistema:** `pdftotext` (poppler) para ubicar el texto que se resalta, Chromium para las páginas propias y la fuente Liberation Sans. Las tres vienen con Omarchy.
+- **Herramientas del sistema:** `pdftotext` (poppler) para ubicar el texto que se resalta, Chromium para las páginas propias y la fuente Liberation Sans. Las tres ya estaban instaladas en el sistema.
 - **Fuentes que lee:** `docs/CH32V203DS0-V2.8-EN.pdf`, `docs/CH32FV2x_V3xRM-V2.5-EN.pdf` y `docs/CH32V20x-Evaluation-Board-Reference-EN.pdf` (no están en git), `~/Downloads/CH32V20xEVT/EVT/PUB/CH32V20xSCH.pdf` (del paquete EVT) y el esquema lógico.
 - **Generar**, desde la raíz del repo:
 

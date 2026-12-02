@@ -29,7 +29,7 @@ El mismo ciclo del CLK: **leer** las páginas indicadas → **predecir** en pape
 
 ### Herramientas
 
-Las mismas del CLK (F7/F8 o `make`/`make flash`, y el monitor serie de MRS2 o `picocom`). Para depurar desde la terminal: `docs/instalacion/linux-omarchy.md` §10. **Cuidado:** si una sesión de depuración se corta con el programa corriendo, puede quedar un breakpoint escrito en la flash. Se revisa con `compare-sections .text` y se arregla volviendo a flashear (CLK, paso 1c).
+Las mismas del CLK (F7/F8 o `make`/`make flash`, y el monitor serie de MRS2 o `picocom`). Para depurar desde la terminal: `docs/instalacion/linux.md` §10. **Cuidado:** si una sesión de depuración se corta con el programa corriendo, puede quedar un breakpoint escrito en la flash. Se revisa con `compare-sections .text` y se arregla volviendo a flashear (CLK, paso 1c).
 
 ---
 
@@ -55,7 +55,7 @@ PA5 y PA6 están **lado a lado** en el header P1 (fila `PA5 | PA6`, ver `docs/ha
 - **El cable del *spike*:** PA5 de una placa → PA6 de la otra, con un **resistor de 1 kΩ en serie**. 💡 Si por un error de programa los dos pines quedan como salida en niveles opuestos, el resistor limita la corriente a ~3,3 mA.
 - **Alimentación de la placa B:** por su USB-C (P7) o por un segundo WCH-LinkE.
 - **Programar:** con un solo WCH-LinkE alcanza: se cambia el cable SWD (SWDIO, SWCLK, GND) de una placa a la otra.
-- **Montaje actual (2026-10-06): dos WCH-LinkE**, uno por placa. La placa A (la del CLK) está en el Link `6A578F06EFF4` y la B en el `77568F06FCF3`; cada uno da su propio puerto serie (`docs/hardware.md`, *Dos placas*). Se flashea con `make flash LINK=<serie>` (`docs/instalacion/linux-omarchy.md` §13).
+- **Montaje actual (2026-10-06): dos WCH-LinkE**, uno por placa. La placa A (la del CLK) está en el Link `6A578F06EFF4` y la B en el `77568F06FCF3`; cada uno da su propio puerto serie (`docs/hardware.md`, *Dos placas*). Se flashea con `make flash LINK=<serie>` (`docs/instalacion/linux.md` §13).
 - **Ver las dos salidas serie a la vez:** hace falta un segundo WCH-LinkE o un adaptador USB-serie (CH340 o CP2102) conectado al PA9 de la segunda placa. En las etapas 4 y 5 alcanza con ver la placa B, que es la que mide.
 
 ---

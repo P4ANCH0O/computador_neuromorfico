@@ -16,7 +16,7 @@
 
 ### Dos placas (desde el 2026-10-06)
 
-Dos placas iguales, cada una con su propio WCH-LinkE (firmware 2.18, modo RISC-V), conectadas al PC por un hub USB. Se identificaron leyendo el ID único del chip (`0x1FFFF7E8` [L10, pág. 600]) y `RCC_CTLR` a través de cada Link (ver [instalacion/linux-omarchy.md §13](instalacion/linux-omarchy.md#13-dos-wch-linke-conectados-a-la-vez)):
+Dos placas iguales, cada una con su propio WCH-LinkE (firmware 2.18, modo RISC-V), conectadas al PC por un hub USB. Se identificaron leyendo el ID único del chip (`0x1FFFF7E8` [L10, pág. 600]) y `RCC_CTLR` a través de cada Link (ver [instalacion/linux.md §13](instalacion/linux.md#13-dos-wch-linke-conectados-a-la-vez)):
 
 | Placa | WCH-LinkE (serie) | Puerto (Linux) | ID único del chip | `HSICAL` | HSI con el trim 16, contra su propio cristal (CLK v3, 2026-10-06) |
 |---|---|---|---|---|---|

@@ -26,7 +26,7 @@ MCO = HSI sale por **PA8**, por si quieres verlo con un osciloscopio.
 
 ## Cómo correrlo
 
-| | 🐧 Omarchy / Arch | 🪟 Windows (Git Bash) |
+| | 🐧 Linux | 🪟 Windows (Git Bash) |
 |---|---|---|
 | Compilar y flashear | `make flash` | `make flash` ⚠️ |
 | Ver la salida | `picocom -b 115200 /dev/ttyACM0` | PuTTY en `COMx`, 115200 ⚠️ |

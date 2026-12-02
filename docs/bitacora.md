@@ -2,7 +2,7 @@
 
 Registro cronológico de la investigación del computador neuromórfico. La entrada más reciente va al final.
 Las fuentes se citan con su ID de [referencias.md](referencias.md), por ejemplo [R1, pág. 6].
-Cuando un paso cambia según el sistema, se separa en **🐧 Omarchy** y **🪟 Windows**, y se indica si se verificó.
+Cuando un paso cambia según el sistema, se separa en **🐧 Linux** y **🪟 Windows**, y se indica si se verificó.
 
 ---
 
@@ -13,7 +13,7 @@ Cuando un paso cambia según el sistema, se separa en **🐧 Omarchy** y **🪟 
 ### Pasos
 1. **Revisión inicial.** yay v13.0.1 ya instalado, sin paquetes previos de MounRiver, sin `lsusb`, y el usuario no estaba en el grupo `uucp`.
 2. **Revisión de los PKGBUILD** (`yay -G`) [R8, R9]. Los dos usan el mismo dummy vacío de IPFS (`QmbFMke1KX…`, sha256 `e3b0c442…`). El trick está también en `mounriverstudio-bin`, no solo en el toolchain.
-3. **IPFS respondió 429** [R10]. Se clonaron los repos en `~/.cache/yay/` y se creó el archivo vacío en ambos (ver [linux-omarchy.md §2](instalacion/linux-omarchy.md#2-particularidad-de-los-pkgbuild-dummy-en-ipfs)). Ya existía un intento previo fallido a las 23:17.
+3. **IPFS respondió 429** [R10]. Se clonaron los repos en `~/.cache/yay/` y se creó el archivo vacío en ambos (ver [linux.md §2](instalacion/linux.md#2-particularidad-de-los-pkgbuild-dummy-en-ipfs)). Ya existía un intento previo fallido a las 23:17.
 4. **Precompilación sin sudo** con `makepkg -d`, que descarga desde la API de MounRiver [R11], en la caché de yay: toolchain V240 (~392 MB) e IDE 2.5.0 (~638 MB). Ambos compilaron bien (exit 0).
 5. **Instalación** por el usuario: `yay -S mounriverstudio-bin mounriver-studio-toolchain-riscv-gcc-bin usbutils`. Java: `jdk-openjdk`. yay terminó con código ≠ 0 al final, lo que cortó el `&& usermod …` encadenado, pero los paquetes quedaron instalados.
 6. **udev** [L5]: `60-openocd-mrs2.rules` dejó `/dev/bus/usb/…` como `root:uucp rw-rw-rw-+` con ACL para el usuario. Se detectó el bug `=` vs `==` en `50-mrs2.rules` (sin impacto).
@@ -34,12 +34,12 @@ Cuando un paso cambia según el sistema, se separa en **🐧 Omarchy** y **🪟 
 
 ---
 
-## 2026-09-26 — Documentación paralela Omarchy ↔ Windows
+## 2026-09-26 — Documentación paralela Linux ↔ Windows
 
-**Objetivo:** documentar cada paso para los dos sistemas. El trabajo se hace en Omarchy porque es el equipo disponible, pero todo debe poder repetirse en Windows.
+**Objetivo:** documentar cada paso para los dos sistemas. El trabajo se hace en Linux porque es el equipo disponible, pero todo debe poder repetirse en Windows.
 
 ### Cambios
-1. `docs/instalacion.md` → `docs/instalacion/linux-omarchy.md`.
+1. `docs/instalacion.md` → `docs/instalacion/linux.md`.
 2. Nuevo `docs/instalacion/windows.md`, armado desde la documentación oficial [R5, R12]: instalador de MRS2, drivers, puerto COM, 3 formas de cambiar el modo del Link (IDE *Target Mode*, WCH-LinkUtility [R13], botón ModeS) [R12, pág. 2], compilación desde el IDE y desde Git Bash.
 3. Nuevo `docs/instalacion/README.md`: tabla paso a paso 🐧/🪟 con el estado de cada paso (✅/⚠️/❌).
 4. `Makefile` multiplataforma: con `OS=Windows_NT` usa el toolchain y el `openocd.exe` que trae MRS2 (variable `MRS_WCH`, que se puede cambiar).
@@ -55,7 +55,7 @@ Cuando un paso cambia según el sistema, se separa en **🐧 Omarchy** y **🪟 
 
 ## 2026-09-26 — Blink y printf verificados, registro fotográfico
 
-### 🐧 Omarchy (verificado)
+### 🐧 Linux (verificado)
 1. **Jumpers puestos:** LED1→PA0 y LED2→PA1 (cables morados). **LED1 y LED2 parpadean alternados** cada 500 ms.
 2. **Cable PA9 → RX del WCH-LinkE** (blanco). Se leyó el puerto serie después de un reset por OpenOCD (`wlink_reset_resume`):
    ```
@@ -124,7 +124,7 @@ Al explicarle al usuario por qué se excluyen `obj/`, `.mrs/` y `.wvproj` al cop
 **Objetivo:** el usuario está usando `picocom` y `screen` para revisar por terminal la recepción de mensajes UART (`led on` / `led off`) y pidió documentarlo en paralelo para los dos sistemas.
 
 ### Cambios
-1. **🐧 Omarchy** ([linux-omarchy.md §7](instalacion/linux-omarchy.md#7-monitor-de-puerto-serie-picocom--screen)): `picocom` y `screen` están en los repos oficiales (`extra`), no en AUR, así que se instalan con `sudo pacman -S picocom screen` (no `yay`). Se documentó cómo abrir cada uno sobre `/dev/ttyACM0` a 115200 baudios y cómo cerrarlos: `picocom` con `C-a C-x` (sale y resetea el puerto) o `C-a C-q` (sin resetear) [L8]; `screen` con `C-a k` (mata la ventana, cierra la sesión si es la única), `C-a d` (desengancha) y `screen -r`/`screen -X quit` para reenganchar o terminarla desde otra terminal [L9]. Las combinaciones se confirmaron leyendo `man picocom` y `man screen` en esta sesión, no de memoria.
+1. **🐧 Linux** ([linux.md §7](instalacion/linux.md#7-monitor-de-puerto-serie-picocom--screen)): `picocom` y `screen` están en los repos oficiales (`extra`), no en AUR, así que se instalan con `sudo pacman -S picocom screen` (no `yay`). Se documentó cómo abrir cada uno sobre `/dev/ttyACM0` a 115200 baudios y cómo cerrarlos: `picocom` con `C-a C-x` (sale y resetea el puerto) o `C-a C-q` (sin resetear) [L8]; `screen` con `C-a k` (mata la ventana, cierra la sesión si es la única), `C-a d` (desengancha) y `screen -r`/`screen -X quit` para reenganchar o terminarla desde otra terminal [L9]. Las combinaciones se confirmaron leyendo `man picocom` y `man screen` en esta sesión, no de memoria.
 2. **🪟 Windows** ([windows.md §7](instalacion/windows.md#7-monitor-de-puerto-serie-equivalente-a-picocom--screen)): `picocom`/`screen` no tienen instalador nativo para Windows. Se documentó que el equivalente es el mismo terminal serie ya descrito en el §6 (PuTTY, monitor del IDE de Arduino o de MounRiver Studio). No se inventó un reemplazo por MSYS2/Git for Windows sin fuente ni prueba: queda anotado como `‹por confirmar›`.
 3. `docs/instalacion/README.md`: nueva fila 10 en la tabla de pasos y una fila en "Diferencias clave" para el monitor de puerto serie.
 4. `docs/referencias.md`: `L8` (`man picocom`) y `L9` (`man screen`), ambas ✅ porque se leyeron en esta sesión para confirmar las teclas de salida, no solo porque aparecieron en una búsqueda.
@@ -272,7 +272,7 @@ El usuario preguntó si genera error compilar/flashear/debuggear un proyecto MRS
      - `obj/` y `.mrs/` quedan ignorados, y el CRLF está intacto.
      - El código es idéntico a la plantilla [L1], con el reloj del sistema desde el HSE (`SYSCLK_FREQ_96MHz_HSE`).
    - F7 + F8 → `Verify Finished`. La placa imprimió `SystemClk:96000000`, `ChipID:20320510` y `This is printf example`.
-4. **Terminal y monitor serie de MRS2:** documentados en [instalacion/linux-omarchy.md §8](instalacion/linux-omarchy.md) y en la fila 11 de [instalacion/README.md](instalacion/README.md). La fila 9 (compilar y flashear desde el IDE) pasa a ✅ en Linux.
+4. **Terminal y monitor serie de MRS2:** documentados en [instalacion/linux.md §8](instalacion/linux.md) y en la fila 11 de [instalacion/README.md](instalacion/README.md). La fila 9 (compilar y flashear desde el IDE) pasa a ✅ en Linux.
 5. **Guía de estudio del proyecto manual:** a pedido del usuario, que quiere seguir estudiando con este formato, se escribió [`firmware/manual/CLK_CH32V203K8T_v1a/README.md`](../firmware/manual/CLK_CH32V203K8T_v1a/README.md). Contiene:
    - el ciclo de estudio de cada paso: leer, predecir, escribir, flashear, verificar, comparar, responder, revisar con Claude y registrar;
    - una hoja de herramientas para Linux y Windows;
@@ -385,7 +385,7 @@ A pedido del usuario, el proyecto del paso 1a se renombró para formar serie con
   - El nombre interno, siguiendo el procedimiento de `CLAUDE.md`: `.project` (`<name>`), `.template` (`Target Path=obj/CLK_CH32V203K8T_v1a.hex`) y `.launch` (`PROGRAM_NAME`, `PROJECT_ATTR`, `MAPPED_RESOURCE_PATHS`). El `.cproject` de MRS2 2.5.0 no guarda el nombre del proyecto.
   - El archivo local `.mrs/*.mrs-workspace`, ignorado por git, se renombró y se le corrigió la ruta absoluta.
   - `make clean` borró `obj/`, que tenía rutas absolutas viejas. MRS2 lo regenera con F7.
-- **Referencias en la documentación:** se reemplazaron todas (`README.md`, esta bitácora, la sesión del 2026-10-03, `linux-omarchy.md` §8, `referencias.md`, la guía y el comentario de `_v1b/User/main.c`, con CRLF intacto). Las entradas anteriores de esta bitácora ya usan el nombre nuevo; en los commits anteriores a este, la carpeta se llama `CLK_CH32V203K8T6_v1`. `git grep` no encuentra el nombre viejo.
+- **Referencias en la documentación:** se reemplazaron todas (`README.md`, esta bitácora, la sesión del 2026-10-03, `linux.md` §8, `referencias.md`, la guía y el comentario de `_v1b/User/main.c`, con CRLF intacto). Las entradas anteriores de esta bitácora ya usan el nombre nuevo; en los commits anteriores a este, la carpeta se llama `CLK_CH32V203K8T6_v1`. `git grep` no encuentra el nombre viejo.
 - **Verificación:** el XML de `.project` y `.launch` es válido, el nombre interno coincide con la carpeta en los cuatro archivos, y `make` compila sin advertencias. Falta que el usuario abra el proyecto en MRS2 desde la ruta nueva y pruebe F7/F8. La lista de recientes de MRS2 todavía muestra la ruta vieja.
 - **Hallazgo: `make` y F7 comparten los `.o`.** Los dos sistemas de build escriben en las mismas rutas (`obj/User/main.o`, etc.), y `make` reutiliza un `.o` si es más nuevo que su fuente. Con el mismo código, el binario del 1a medía 8512 bytes antes de `make clean` y 8564 después. Lo más probable es que antes se enlazaran objetos compilados por MRS2 (`-march=rv32imacxw`). Funcionaba, pero el resultado de `make` dependía de cuál de los dos compiló al último. Hasta corregir el `Makefile`, conviene hacer `make clean` antes de `make flash` si se compiló con F7.
 
@@ -475,8 +475,8 @@ A pedido del usuario, Claude copió los cuatro proyectos CLK (`v1a`, `v1b`, `v1c
 ### Qué se hizo
 1. **Herramienta:** se eligió **schemdraw** ([R19], GitHub `cdelker/schemdraw`, MIT), que dibuja esquemas, compuertas y formas de onda en formato WaveDrom desde Python.
    - Está en el repo `extra` (`python-schemdraw` 0.19), pero `pacman` pide `sudo`, así que se instaló la 0.23 en un entorno virtual con `pip`.
-   - El PDF se arma imprimiendo un HTML con Chromium sin ventana, que viene con Omarchy.
-   - Quedó documentado en `instalacion/README.md` (fila 12), en `linux-omarchy.md` §9 (✅) y en `windows.md` §8 (⚠️).
+   - El PDF se arma imprimiendo un HTML con Chromium sin ventana, que ya estaba instalado en el sistema.
+   - Quedó documentado en `instalacion/README.md` (fila 12), en `linux.md` §9 (✅) y en `windows.md` §8 (⚠️).
 2. **Datos verificados antes de dibujar,** leyendo las páginas en las copias locales y renderizando como imagen las figuras y tablas que en texto salían desordenadas:
    - **Datasheet [L11]:** tabla 2-1, columna K8 (pág. 6): USBD sí, USBHD no, 2 USART, 1 SPI, 1 I2C, sin TIM5. Fig. 2-1, diagrama de bloques (pág. 9). Fig. 2-3, árbol de relojes propio del CH32V203 (pág. 12). Pinout del K8T6 (pág. 21): sin VBAT ni PC13–PC15. Funciones de pines (pág. 23 y 25): PA8 = MCO/TIM1_CH1/USART1_CK.
    - **Manual [L10]:** tabla de `PLLMUL` del D6 (`0000` = ×2 … `1111` = ×18, pág. 44); códigos de `MCO` del D6 (pág. 43); offsets del RCC (`APB2PCENR` +0x18, `APB1PCENR` +0x1C, `BDCTLR` +0x20, `RSTSCKR` +0x24); bits de habilitación (pág. 53–54); `LSION`/`LSIRDY` (pág. 56); `HSEBYP`/`CSSON` (pág. 41–42); Fig. 2-1 de dominios de alimentación (pág. 22: **el PLL está en el dominio VDDA**); Fig. 6-1 del RTC (pág. 71); `STK_CTLR.STCLK` (pág. 124: 0 = HCLK/8).
@@ -697,7 +697,7 @@ Paso promedio: 17779 Hz
    | l. 928–929 (`SW`) | `0x03006e83` | `0x0028040a` | `SW` = 2 **y ya `SWS` = 2** |
 
    La traza del programa en la corrida depurada tuvo 8 filas (0 a 7), con **0 vueltas** esperando `PLLRDY` y 0 esperando `SWS`. Corriendo libre (traza por la serie, después de volver a flashear), la fila 4 vale `0x01006e83` (`PLLRDY` = 0), con **184 vueltas** esperando `PLLRDY` y 0 esperando `SWS`. Flash `matched` al terminar.
-3. **Guion guardado** en `firmware/claude/CLK_projects/CLK_CH32V203K8T_v1c/depurar_1c.gdb`, en el respaldo de Claude, porque el original de `manual/` es del usuario. Sirve para los dos proyectos, porque el código es idéntico. Se documentó en la guía (paso 1, *Opcional: con el depurador*) y en el README del respaldo. Para la instalación, fila 13 de `docs/instalacion/README.md`, `linux-omarchy.md` §10 (✅) y `windows.md` §9 (⚠️). Las referencias son R20 y R21 (🔎, usadas de memoria).
+3. **Guion guardado** en `firmware/claude/CLK_projects/CLK_CH32V203K8T_v1c/depurar_1c.gdb`, en el respaldo de Claude, porque el original de `manual/` es del usuario. Sirve para los dos proyectos, porque el código es idéntico. Se documentó en la guía (paso 1, *Opcional: con el depurador*) y en el README del respaldo. Para la instalación, fila 13 de `docs/instalacion/README.md`, `linux.md` §10 (✅) y `windows.md` §9 (⚠️). Las referencias son R20 y R21 (🔎, usadas de memoria).
 4. Se agregó la pregunta **1.7** (el breakpoint pegado en la flash) a `firmware/manual/CLK_projects/README.md`. Al final, `make clean` en el v1c.
 
 ### Problemas y cómo se resolvieron
@@ -903,3 +903,23 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 - La última línea antes del reinicio decía `851 514`: los recibidos acumulados de los *spikes* de B, más los propios desde que se puso el jumper.
 - Falta que el usuario confirme a la vista que el LED1 cambia de estado una vez por segundo.
 
+
+## 2026-12-02 — La documentación dice solo "Linux"
+
+**Objetivo:** el usuario pidió que el repo no nombre la distribución de Linux que se usa: basta con decir que el trabajo se hizo en Linux. Él mismo empezó por el README, desde la web de GitHub (commit `04ba863`).
+
+### Qué se hizo
+1. `git pull` del commit del usuario.
+2. **Revisión de todos los archivos versionados, uno por uno:** el texto (`git grep -i`), los nombres de archivo, el texto de los PDF (`pdftotext`) y las 6 fotos.
+3. **Guía de Linux:** se renombró a `docs/instalacion/linux.md` (el nombre anterior incluía la distribución) y se corrigieron todos los enlaces, también los de las entradas anteriores de esta bitácora. Las anclas de las secciones no cambian.
+4. **Textos:** los títulos y encabezados de tabla dicen "🐧 Linux"; las frases del tipo "viene con la distribución" pasaron a "ya estaba instalado en el sistema"; en los 21 `Makefile` cambió solo el comentario de la rama de Linux (`# Linux: AUR package …`), sin tocar las reglas.
+5. **Esquema lógico:** `generar_esquema.py` (la lámina 1 dice "PC · Linux", y también la página de notas). Al regenerarlo, solo cambiaron `L1_montaje.svg` y el PDF; las otras láminas salieron idénticas.
+6. **Fotos:** las de las placas no muestran el sistema. En `2026-09-26_01-puesto-de-trabajo.jpeg`, el monitor muestra la terminal y MRS2 sin el nombre; el notebook muestra el README de GitHub de ese día, pero a la resolución de la foto el texto es ilegible. No se modificó.
+7. Los comandos de paquetes (AUR, `yay`, `pacman`) se mantienen, porque son los pasos que se usaron.
+
+### Decisiones
+- **En el repo se dice solo "Linux".** Quedó como regla en `CLAUDE.md`.
+- **El historial de git no se reescribió.** Los mensajes de 4 commits antiguos y el contenido de las versiones anteriores todavía nombran la distribución; cambiarlos exigiría reescribir el historial y hacer `push --force`.
+
+### Pendientes
+- [ ] Decidir si se reescribe el historial de git (ver *Decisiones*).
