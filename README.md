@@ -2,7 +2,7 @@
 
 Investigación paso a paso para construir un computador neuromórfico con microcontroladores **WCH CH32 (RISC-V)**, desarrollado con **MounRiver Studio II** y el programador **WCH-LinkE**.
 
-Se documenta **en paralelo para 🐧 Omarchy/Arch Linux y 🪟 Windows**. El trabajo práctico se hace en Omarchy, y los pasos de Windows se marcan como ⚠️ sin verificar hasta probarlos.
+Se documenta **en paralelo para Linux y Windows**. El trabajo práctico se hizo en Linux, y los pasos de Windows se marcan como ⚠️ sin verificar hasta probarlos.
 
 Todo el proceso queda documentado en [docs/bitacora.md](docs/bitacora.md), desde la preparación del entorno. Lo revisado y aprendido en cada sesión de estudio queda en [docs/bitacoras_de_sesiones_/](docs/bitacoras_de_sesiones_/README.md). El **esquema lógico** del chip (relojes, registros y montaje de medición, con la fuente de cada bloque) está en [docs/esquema_logico/](docs/esquema_logico/README.md).
 
