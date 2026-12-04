@@ -969,3 +969,17 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 - [ ] NEU etapas 1b y 1c, con el jumper PA5 → PA6 en una sola placa o usando la otra placa como emisor.
 - [ ] Revisar con el usuario, en MRS2, el código de la etapa 1 que hace la comunicación.
 - [ ] Pasar `docs/pendiente_avance_2026-12-03.md` al avance.
+
+## 2026-12-04 — Guía para escribir a mano la comunicación entre placas, y F8 con dos WCH-LinkE
+
+**Objetivo:** que el usuario escriba él mismo, en MRS2, el código de la etapa 1 que comunica las dos placas, con un registro de pantallazos y explicaciones. Se trabajó por voz, con Jarvis.
+
+### Qué se hizo
+1. **Guía paso a paso:** `docs/paso_a_paso_comunicacion_placas.md`. Tiene 8 pasos: proyecto nuevo, reloj HSI, perillas, axón, dendrita con EXTI, el mismo programa en B, experimentos y cierre. Cada paso tiene qué hacer, por qué (con páginas del RM), cómo comprobarlo, el nombre del pantallazo y un espacio para la explicación del usuario. No trae el código hecho. Mientras el usuario escribe su versión en A, la placa B sigue con la versión de Claude y hace de instrumento. Los pantallazos van en `docs/img/paso_a_paso/`.
+2. **El usuario creó su proyecto** con el asistente de MRS2: `firmware/manual/NEU_projects/CH32V203K8T/`, con el nombre por defecto. La plantilla compila.
+3. **F8 con dos WCH-LinkE conectados:** MRS2 no deja elegir cuál usar. F8 llama a `MRSFunc_FlashOperation()` de `libmcuupdate.so`, que no recibe número de Link ni de serie y abre el primer WCH-Link que encuentra en el USB. Las formas seguras quedaron en la guía: desconectar el USB del otro Link, o `make flash LINK=<serie>`. Sin probar: agregar `-c "adapter serial <serie>"` a las opciones de OpenOCD de la depuración de cada proyecto.
+4. **`NEU_CH32V203K8T_v1` salió de `manual/`:** el código lo escribió Claude, así que, a pedido del usuario, el proyecto se movió a `firmware/claude/NEU_projects/NEU_CH32V203K8T_v1_comentado/`. Es el que está grabado en las dos placas. Tiene el mismo código que la referencia `claude/NEU_projects/NEU_CH32V203K8T_v1` (comparados sin comentarios) y solo trae más comentarios. Se actualizaron las rutas en `GUIA.md`, `CLAUDE.md`, `docs/hardware.md`, las notas del avance y el estado local de MRS2 (`.mrs/`).
+
+### Pendientes
+- [ ] El usuario sigue la guía desde el paso 2 y completa sus explicaciones.
+- [ ] El pantallazo `01a-asistente.png` (el que llegó muestra el árbol y el build, y quedó como `01b`).

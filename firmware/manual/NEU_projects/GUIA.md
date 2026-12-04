@@ -64,7 +64,7 @@ PA5 y PA6 están **lado a lado** en el header P1 (fila `PA5 | PA6`, ver `docs/ha
 
 | Etapa | Placas | Qué se hace | Qué se debería ver | Estado |
 |---|---|---|---|---|
-| [1](#etapa-1-el-spike-salida-por-pa5-entrada-por-pa6-con-exti) | 1 | Emitir un *spike* por PA5 y recibirlo por PA6 con EXTI | Recibidos = emitidos | ⏳ `manual/NEU_projects/NEU_CH32V203K8T_v1` (código escrito por Claude a pedido del usuario): **1a ✅ 2026-10-06** en la placa A con el jumper PA5 → PA6 (recibidos = emitidos, de 1 a 14); 1c sin jumper ✅ (recibidos = 0). Faltan 1b y el resto de 1c |
+| [1](#etapa-1-el-spike-salida-por-pa5-entrada-por-pa6-con-exti) | 1 | Emitir un *spike* por PA5 y recibirlo por PA6 con EXTI | Recibidos = emitidos | ⏳ `claude/NEU_projects/NEU_CH32V203K8T_v1_comentado` (código escrito y comentado por Claude a pedido del usuario; estaba en `manual/` y se movió el 2026-12-04, porque `manual/` es solo para código del usuario): **1a ✅ 2026-10-06** en la placa A con el jumper PA5 → PA6 (recibidos = emitidos, de 1 a 14); 1c sin jumper ✅ (recibidos = 0). Faltan 1b y el resto de 1c |
 | [2](#etapa-2-medir-el-tiempo-entre-spikes-con-la-captura-de-tim3) | 1 | Medir el intervalo entre *spikes* (ISI) con la captura de entrada de TIM3 | 10 000 tics exactos (el mismo reloj se mide a sí mismo) | ⬜ |
 | [3](#etapa-3-una-neurona-lif) | 1 | Una neurona LIF que integra *spikes* y dispara | ISI de 16 tics con `I = 100`; nunca dispara con `I = 60` | ⬜ |
 | [4](#etapa-4-e4a-el-reloj-de-la-otra-placa) | 2 | E4a: B mide los *spikes* de A con su propio reloj | La diferencia entre los dos HSI, en ppm | ⬜ |

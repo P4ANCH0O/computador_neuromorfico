@@ -28,7 +28,7 @@ Dos placas iguales, cada una con su propio WCH-LinkE (firmware 2.18, modo RISC-V
   - **PA5 de A → PA6 de B** y **PA5 de B → PA6 de A**, los dos en el header P1.
   - **GND común** con un cable propio.
   - **Un resistor en serie en cada cable**, como pide la guía: los dos son café-rojo-rojo-rojo (**1,2 kΩ**, 2 %). Sirve cualquiera entre 1 y 2,2 kΩ.
-  - Verificado con `NEU_CH32V203K8T_v1` en las dos placas: cada una cuenta un *spike* por segundo de la otra (ver `docs/pendiente_avance_2026-12-03.md`).
+  - Verificado con `claude/NEU_projects/NEU_CH32V203K8T_v1_comentado` en las dos placas: cada una cuenta un *spike* por segundo de la otra (ver `docs/pendiente_avance_2026-12-03.md`).
   - Si siguen los jumpers LED1 → PA0: ‹por confirmar›.
 - **Antes (2026-10-06):** un jumper entre PA5 y PA6 de la placa A (el lazo de la etapa 1 de NEU), además del jumper LED1 → PA0. La placa B no tenía nada conectado.
 - **Antes, el mismo día:** un cable directo del PA5 de la placa B al PA6 de la placa A, sin resistor y sin GND propio (el GND se compartía por el USB del hub). Para las etapas 4 a 6, la guía pide un resistor de 1 kΩ en serie y un GND común explícito.

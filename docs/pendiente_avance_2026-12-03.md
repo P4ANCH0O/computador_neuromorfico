@@ -16,7 +16,7 @@ PA6 ─► AFIO_EXTICR2 (EXTI6 = puerto A) ─► EXTI línea 6: flanco de subid
 3. **El PFIC atiende el pedido.** Es el controlador de interrupciones del núcleo; la biblioteca de WCH lo llama NVIC. Las líneas EXTI 5 a 9 comparten una sola interrupción, `EXTI9_5` [RM, págs. 88–89]. Por eso hay que habilitarla en dos lugares: en EXTI y en el PFIC (`NVIC_Init`).
 4. **El manejador.** La CPU busca la dirección en la tabla de vectores (`Startup/startup_ch32v20x_D6.S`, l. 64) y ejecuta `EXTI9_5_IRQHandler()`. Adentro, el código revisa que haya sido la línea 6, suma 1 a `recibidos` y borra el flag escribiendo un 1. Si no lo borra, la interrupción se repite sin parar.
 
-El código comentado línea por línea está en `firmware/manual/NEU_projects/NEU_CH32V203K8T_v1/User/main.c` (`EXTI9_5_IRQHandler` y `spike_init()`).
+El código comentado línea por línea está en `firmware/claude/NEU_projects/NEU_CH32V203K8T_v1_comentado/User/main.c` (lo escribió Claude a pedido del usuario; hasta el 2026-12-04 estaba en `manual/`) (`EXTI9_5_IRQHandler` y `spike_init()`).
 
 ### Cuáles se usan
 
