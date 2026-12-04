@@ -923,3 +923,49 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 
 ### Pendientes
 - [ ] Decidir si se reescribe el historial de git (ver *Decisiones*).
+
+## 2026-12-02 — Registro de horas y carta Gantt (`docs/registro_horas.md`)
+
+**Objetivo:** el usuario pidió una bitácora corta de lo realizado, con las horas por semana y el avance parte por parte en una carta Gantt, y una forma de seguir registrando.
+
+### Qué se hizo
+1. **Fuentes de tiempo revisadas:** ActivityWatch (local, desde el 2026-10-03 a las 18:21), los 53 commits del repo, el temporizador de sesiones del usuario y las conversaciones de Claude Code. Estas últimas no sirven para septiembre y octubre, porque Claude Code borra las de más de 30 días.
+2. **`docs/registro_horas.py`** (Python 3, solo biblioteca estándar). Clasifica las ventanas de ActivityWatch por su título en desarrollo (MRS2, PDF del CH32, el repo, las conversaciones de Claude Code sobre el proyecto) e investigación (papers y videos de computación neuromórfica y RTC). Une esa evidencia con los commits (30 min antes de cada uno) y con dos anotaciones de esta bitácora en bloques de trabajo, que se cortan tras 30 min sin actividad del proyecto.
+   - Da dos cifras por día: **sesión** (duración de los bloques) y **activo frente al PC** (solo ActivityWatch, un mínimo).
+   - Cada jornada va de 06:00 a 06:00, para que la madrugada cuente en el día en que empezó.
+   - Una ventana vista menos de 1 minuto no alarga la sesión. Sin esto, un Alt+Tab por el PDF del esquema alargaba los bloques de la tarde del 2-dic.
+   - Escribe las tablas y la carta Gantt (Mermaid) en `docs/registro_horas.md`, entre marcadores; lo demás de ese archivo se escribe a mano. Las partes del proyecto se editan en la lista `PARTES` del script.
+3. **Resultado al 2026-12-02:** 29 h de sesión en 9 días (11 h 42 min medidas frente al PC desde el 3-oct), casi todo entre el 25-sep y el 6-oct. Entre el 12-oct y el 29-nov hubo 7 semanas casi sin avance.
+4. **Página para presentarlo:** un dashboard privado en claude.ai con las mismas cifras, el gráfico por semana, la carta Gantt y las tablas. No forma parte del repo.
+
+### Decisiones
+- Los días anteriores al 3-oct quedan como **estimados**, sin rellenar huecos que no estén respaldados. El 2-oct, por ejemplo, queda en 1 h, aunque los archivos de RelojHSI muestran trabajo hasta las 17:59.
+- Las terminales tituladas solo "Claude Code" no se cuentan, porque no dicen de qué proyecto son. Eso subestima algo los días del 3 al 6 de octubre.
+
+### Pendientes
+- [ ] Correr `python3 docs/registro_horas.py` al final de cada semana, con ActivityWatch encendido.
+
+## 2026-12-03 — Conexión entre las dos placas en los dos sentidos
+
+**Objetivo:** probar el cableado entre las placas que armó el usuario (PA5 ↔ PA6 en los dos sentidos, GND común y resistores en serie) y dejar anotadas las interrupciones del proyecto. Se trabajó por voz, con Jarvis.
+
+### Qué se hizo
+1. **Los resistores.** Los dos son café-rojo-rojo-rojo: 1,2 kΩ, 2 %. Sirven en lugar del de 1 kΩ de la guía: con 3,3 V, un choque entre dos salidas queda en ~2,75 mA, y con el pull-down interno de 30 a 50 kΩ [DS, pág. 49] a PA6 llegan ~3,2 V.
+2. **Prueba con el firmware de la etapa 1.** Se compiló `NEU_CH32V203K8T_v1` en una copia aparte, para no mezclar sus `obj/` con los de MRS2, y se flasheó en las dos placas (`make flash LINK=<serie>`). Cada una emite un *spike* por segundo por PA5 y cuenta los que llegan a PA6. Primer resultado: **0 recibidos en las dos**.
+3. **Diagnóstico con el depurador.** Se abrieron dos OpenOCD a la vez, uno por WCH-LinkE, con el puerto Tcl en 6666 y 6667. Con todos los pines libres como entrada con pull-down, se puso en alto un pin a la vez en una placa y se leyó `GPIOx_INDR` de la otra [RM, pág. 147]:
+   - En la placa A, el cable estaba en **PB5** (header P2) en vez de PA5 (header P1). Ocupan la misma posición en los dos headers: fila 6, a la izquierda.
+   - El cable de vuelta, PA5 de B → PA6 de A, no hacía contacto con ningún pin de A.
+4. **Arreglos del usuario y nueva prueba.** Primero movió el cable de A a PA5, y B empezó a contar un *spike* por segundo. Después revisó el cable de vuelta, y A también. En 7 lecturas seguidas, cada placa sumó exactamente uno por cada *spike* de la otra.
+5. **Notas para el avance:** `docs/pendiente_avance_2026-12-03.md`, con las interrupciones del proyecto (hoy solo EXTI9_5, n.º 39; TIM2 y TIM3 llegan desde la etapa 2) y el detalle de las pruebas. El cableado nuevo quedó en `docs/hardware.md`.
+
+### Problemas
+- Después de usar el depurador, las salidas serie se veían con basura. Se arregló volviendo a flashear las dos placas.
+- Al cerrar los OpenOCD, uno siguió con la interfaz USB tomada (`claim interface failed`), porque `pgrep openocd-mrs2` no encuentra el proceso real (`openocd`). Además, el primer flash de A después de eso falló al verificar; al repetirlo quedó bien.
+
+### Decisiones
+- La conexión en los dos sentidos queda armada desde ya, aunque las etapas 4 y 5 solo usan A → B. Se necesita recién en la etapa 6.
+
+### Pendientes
+- [ ] NEU etapas 1b y 1c, con el jumper PA5 → PA6 en una sola placa o usando la otra placa como emisor.
+- [ ] Revisar con el usuario, en MRS2, el código de la etapa 1 que hace la comunicación.
+- [ ] Pasar `docs/pendiente_avance_2026-12-03.md` al avance.

@@ -24,7 +24,13 @@ Dos placas iguales, cada una con su propio WCH-LinkE (firmware 2.18, modo RISC-V
 | **B** (la nueva) | `77568F06FCF3` | `/dev/serial/by-id/usb-wch.cn_WCH-Link_77568F06FCF3-if01` (hoy `ttyACM1`) | `1a26abcd 823dbc4a e339e339` | 190 (`0xBE`) | **8 000 000 Hz exactos**: ventanas 7813/7812 alternadas sin repetirse en 18 s. 💡 Muy probablemente **enganchado** a su cristal, como el trim 18 de la placa A; sin comprobar |
 
 - Para flashear una en particular: `make flash LINK=<serie>`.
-- **Cableado actual (2026-10-06):** un jumper entre **PA5 y PA6 de la placa A** (el lazo de la etapa 1 de NEU), además del jumper LED1 → PA0. La placa B no tiene nada conectado.
+- **Cableado actual (2026-12-03), las dos placas conectadas en los dos sentidos:**
+  - **PA5 de A → PA6 de B** y **PA5 de B → PA6 de A**, los dos en el header P1.
+  - **GND común** con un cable propio.
+  - **Un resistor en serie en cada cable**, como pide la guía: los dos son café-rojo-rojo-rojo (**1,2 kΩ**, 2 %). Sirve cualquiera entre 1 y 2,2 kΩ.
+  - Verificado con `NEU_CH32V203K8T_v1` en las dos placas: cada una cuenta un *spike* por segundo de la otra (ver `docs/pendiente_avance_2026-12-03.md`).
+  - Si siguen los jumpers LED1 → PA0: ‹por confirmar›.
+- **Antes (2026-10-06):** un jumper entre PA5 y PA6 de la placa A (el lazo de la etapa 1 de NEU), además del jumper LED1 → PA0. La placa B no tenía nada conectado.
 - **Antes, el mismo día:** un cable directo del PA5 de la placa B al PA6 de la placa A, sin resistor y sin GND propio (el GND se compartía por el USB del hub). Para las etapas 4 a 6, la guía pide un resistor de 1 kΩ en serie y un GND común explícito.
 - 💡 El HSI de la placa B **sin** cristal (como va a correr en NEU) no se puede medir con el cristal de la misma placa como regla, porque el cristal encendido lo engancha. Hace falta una regla que no lo perturbe: el LSI (como el CLK v6) o la otra placa (etapa 4 de NEU).
 
