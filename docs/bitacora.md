@@ -983,3 +983,28 @@ El paso 1 queda completo: 1a, 1b, 1c con traza y 1c con depurador. Con esto, **l
 ### Pendientes
 - [ ] El usuario sigue la guía desde el paso 2 y completa sus explicaciones.
 - [ ] El pantallazo `01a-asistente.png` (el que llegó muestra el árbol y el build, y quedó como `01b`).
+
+## 2026-12-04 — Cambio de rumbo: comunicación entre chips por I2C, un maestro y M esclavos
+
+**Objetivo:** reemplazar la conexión PA5 → PA6 entre placas por un bus I2C con un maestro y esclavos, ampliable a M esclavos, con un reloj que solo aparece cuando hay un evento en un esclavo (propuesta del profesor). Se trabajó por voz, con Jarvis.
+
+### Qué se hizo
+1. Se abrieron `docs/registro_horas.pdf`, el repo en GitHub y el proyecto en MRS2. `git pull`: el repo ya estaba al día.
+2. **Propuesta:** `docs/propuesta_i2c_maestro_esclavos.md`. En I2C el esclavo no puede iniciar una transferencia, porque SCL lo genera siempre el maestro [RM, pág. 312]. Para que el reloj aparezca solo con un evento, el esclavo avisa bajando la línea **SMBA** (colector abierto, compartida por todos los esclavos) y el maestro recién entonces genera SCL y lee el evento [RM, págs. 311, 318, 320 y 324]. Para saber quién avisó: sondeo o ARA (`0x0C`).
+3. **Pines del LQFP32:** SCL = PB6, SDA = PB7 y SMBA = PB5, los tres en el header P2 [DS, pág. 26]. Los ejemplos I2C de WCH [L13] usan el remap PB8/PB9, y PB9 no existe en el LQFP32. Tampoco hay I2C2 (PB10/PB11 no existen en este encapsulado [DS, pág. 24]).
+
+### Decisiones
+- La guía `docs/paso_a_paso_comunicacion_placas.md` queda en pausa. `NEU_CH32V203K8T_v1` sigue como versión cerrada de referencia.
+- El tema nuevo iría en `firmware/<autor>/I2C_projects/`, con versiones v1 (I2C básico) a v5 (M esclavos). Un solo programa para todos los chips: el rol y la dirección se eligen al compilar.
+
+### Pendientes
+- [ ] El usuario aprueba la propuesta o la ajusta con el profesor: SMBA o solo dos hilos, velocidad, quién escribe primero la v1.
+- [ ] Recablear: PB6, PB7 y PB5 entre las placas, GND y tres *pull-ups* a 3V3 en la placa A.
+- [x] Commit y push de la propuesta y esta entrada (hecho al cierre del 2026-12-04, sin `obj/` ni `.mrs/`).
+
+### Plan para la próxima sesión
+1. **Repaso:** qué es *open-drain* y por qué el bus necesita *pull-ups* externos (agregado a la propuesta, sección *Hardware*) [RM, pág. 134; DS, pág. 51].
+2. **Decidir con el profesor:** aviso por SMBA (tres hilos + GND) o solo SCL/SDA con el maestro sondeando; 100 o 400 kHz.
+3. **Recablear:** sacar los cables PA5 ↔ PA6. Unir PB6 ↔ PB6 (SCL), PB7 ↔ PB7 (SDA), PB5 ↔ PB5 (SMBA) y GND. Poner tres *pull-ups* de 1,2 kΩ a 3V3, solo en la placa A.
+4. **Crear `I2C_projects` y la v1:** I2C básico, el maestro (A) escribe un byte al esclavo (B) y lo vuelve a leer. SCL y SDA en `GPIO_Mode_AF_OD`, PB6/PB7 sin remap. Definir quién escribe primero la v1.
+5. ~~Hacer el commit y el push pendientes.~~ Hecho el 2026-12-04.
